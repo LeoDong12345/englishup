@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基础英语单词</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f0f4f8;margin:0;display:flex;justify-content:center}
+#app{width:100%;max-width:420px;padding:20px}
+h1{text-align:center;font-size:22px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px;border:0;border-radius:8px;background:#dde5ee;cursor:pointer;font-size:15px}
+.tabs button.on{background:#3b82f6;color:#fff}
+.card{background:#fff;border-radius:16px;padding:40px 20px;text-align:center;box-shadow:0 4px 12px #0001;min-height:140px;cursor:pointer;user-select:none}
+.en{font-size:38px;font-weight:700}.zh{font-size:26px;color:#3b82f6;margin-top:12px}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button,.opt{flex:1;padding:12px;border:0;border-radius:8px;font-size:16px;cursor:pointer;background:#fff;box-shadow:0 1px 3px #0002}
+.opt{display:block;width:100%;margin-top:10px}
+.ok{background:#bbf7d0!important}.bad{background:#fecaca!important}
+.stat{text-align:center;margin-top:16px;color:#555}
+select{width:100%;padding:8px;margin-bottom:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="app">
+<h1>📘 基础英语单词</h1>
+<div class="tabs"><button id="t1" class="on">学习卡片</button><button id="t2">测验</button></div>
+<select id="cat"></select>
+<div id="main"></div>
+<div class="stat" id="stat"></div>
+</div>
+<script>
+const W={
+"数字":[["one","一"],["two","二"],["three","三"],["four","四"],["five","五"],["six","六"],["seven","七"],["eight","八"],["nine","九"],["ten","十"]],
+"颜色":[["red","红色"],["blue","蓝色"],["green","绿色"],["yellow","黄色"],["black","黑色"],["white","白色"],["pink","粉色"],["orange","橙色"]],
+"家庭":[["father","父亲"],["mother","母亲"],["brother","兄弟"],["sister","姐妹"],["son","儿子"],["daughter","女儿"],["friend","朋友"],["family","家庭"]],
+"食物":[["apple","苹果"],["banana","香蕉"],["water","水"],["milk","牛奶"],["bread","面包"],["rice","米饭"],["egg","鸡蛋"],["fish","鱼"],["meat","肉"],["tea","茶"]],
+"动物":[["cat","猫"],["dog","狗"],["bird","鸟"],["pig","猪"],["cow","牛"],["horse","马"],["duck","鸭"],["rabbit","兔子"]],
+"动词":[["go","去"],["come","来"],["eat","吃"],["drink","喝"],["see","看见"],["look","看"],["like","喜欢"],["have","有"],["want","想要"],["make","做"],["read","读"],["write","写"],["speak","说"],["sleep","睡觉"],["run","跑"],["walk","走"]],
+"形容词":[["big","大的"],["small","小的"],["good","好的"],["bad","坏的"],["hot","热的"],["cold","冷的"],["new","新的"],["old","旧的/老的"],["happy","快乐的"],["long","长的"]],
+"日常":[["hello","你好"],["goodbye","再见"],["thanks","谢谢"],["please","请"],["sorry","对不起"],["yes","是"],["no","不"],["home","家"],["school","学校"],["book","书"],["day","天"],["time","时间"]]
+};
+const all=Object.values(W).flat();
+const known=new Set(JSON.parse(localStorage.known||"[]"));
+let mode=1,cat="全部",i=0,flip=false,score=0,total=0;
+const $=id=>document.getElementById(id);
+const cat$=$("cat");
+["全部",...Object.keys(W)].forEach(c=>cat$.add(new Option(c,c)));
+cat$.onchange=()=>{cat=cat$.value;i=0;render()};
+$("t1").onclick=()=>{mode=1;render()};$("t2").onclick=()=>{mode=2;render()};
+const list=()=>cat=="全部"?all:W[cat];
+const save=()=>localStorage.known=JSON.stringify([...known]);
+const speak=w=>{try{const u=new SpeechSynthesisUtterance(w);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+function render(){
+ $("t1").className=mode==1?"on":"";$("t2").className=mode==2?"on":"";
+ $("stat").textContent=`已掌握 ${known.size} / ${all.length}`+(mode==2?` | 得分 ${score}/${total}`:"");
+ mode==1?card():quiz();
+}
+function card(){
+ const L=list(),w=L[i%L.length];flip=false;
+ $("main").innerHTML=`<div class="card" id="c"><div class="en">${w[0]}</div><div class="zh" style="visibility:hidden">${w[1]}</div></div>
+ <div class="row"><button id="p">◀</button><button id="s">🔊</button><button id="k">${known.has(w[0])?"✅ 已掌握":"标记掌握"}</button><button id="n">▶</button></div>`;
+ speak(w[0]);
+ $("c").onclick=()=>$("c").querySelector(".zh").style.visibility="visible";
+ $("s").onclick=()=>speak(w[0]);
+ $("p").onclick=()=>{i=(i-1+L.length)%L.length;card()};
+ $("n").onclick=()=>{i=(i+1)%L.length;card()};
+ $("k").onclick=()=>{known.has(w[0])?known.delete(w[0]):known.add(w[0]);save();render()};
+}
+function quiz(){
+ const L=list(),w=L[Math.floor(Math.random()*L.length)];
+ const opts=[w,...all.filter(x=>x!=w).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+ $("main").innerHTML=`<div class="card" style="cursor:default"><div class="en">${w[0]}</div></div>`+opts.map((o,k)=>`<button class="opt" data-k="${k}">${o[1]}</button>`).join("");
+ speak(w[0]);
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const right=opts[b.dataset.k]==w;total++;
+  if(right){score++;known.add(w[0]);save();b.classList.add("ok")}else b.classList.add("bad");
+  document.querySelectorAll(".opt").forEach(x=>x.onclick=null);
+  setTimeout(render,800);
+ });
+}
+render();
+</script>
+</body>
+</html>

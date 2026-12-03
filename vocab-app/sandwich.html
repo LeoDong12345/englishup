@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三明治法背单词 (COCA 词频)</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f0f4f8;margin:0;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;padding:20px}
+h1{text-align:center;font-size:20px;margin:6px}
+.sub{text-align:center;color:#666;font-size:13px;margin-bottom:14px}
+.card{background:#fff;border-radius:16px;padding:28px 20px;box-shadow:0 4px 12px #0001;font-size:22px;line-height:1.9}
+.w{background:#fde68a;border-radius:6px;padding:0 6px;font-weight:700;color:#b45309}
+.blank{border-bottom:2px solid #3b82f6;padding:0 20px;color:#3b82f6;font-weight:700}
+.tag{font-size:12px;color:#fff;background:#3b82f6;border-radius:10px;padding:2px 10px;margin-bottom:10px;display:inline-block}
+.cr{font-size:12px;color:#92400e;background:#fef3c7;border-radius:10px;padding:2px 9px;margin:0 0 10px 6px;display:inline-block;font-weight:600}
+.spk{font-size:12px;color:#1d4ed8;background:#dbeafe;border:0;border-radius:10px;padding:3px 10px;margin:0 0 10px 6px;cursor:pointer;vertical-align:middle}
+.spk:hover{background:#bfdbfe}
+.opt,.btn{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;font-size:17px;cursor:pointer;background:#fff;box-shadow:0 1px 3px #0002}
+.btn{background:#3b82f6;color:#fff}
+.ok{background:#bbf7d0!important}.bad{background:#fecaca!important}
+input{width:100%;box-sizing:border-box;margin-top:12px;padding:12px;font-size:20px;border:2px solid #cbd5e1;border-radius:8px}
+.fb{margin-top:12px;font-size:16px;color:#444}
+.etym{margin-top:10px;padding:10px 12px;background:#eef2ff;border-left:4px solid #6366f1;border-radius:8px;font-size:14px;line-height:1.6;color:#334155;text-align:left}
+.etym b{color:#4338ca}
+.stat{text-align:center;margin-top:16px;color:#555;font-size:14px}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.bar select{flex:1;min-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:#fff}
+.bar button{margin:0;width:auto;padding:10px 12px;font-size:14px;white-space:nowrap}
+textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:10px;font-size:14px;border:2px solid #cbd5e1;border-radius:8px;font-family:inherit;min-height:110px}
+.wlist{margin-top:10px}
+.witem{border-bottom:1px solid #e2e8f0;padding:10px 4px;font-size:15px;line-height:1.5}
+.witem:last-child{border-bottom:0}
+.whead{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer}
+.wdet{display:none;margin-top:8px;font-size:14px;color:#475569;background:#f8fafc;padding:8px 10px;border-radius:8px}
+.witem.open .wdet{display:block}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ftabs button{border:0;background:#e2e8f0;color:#334155;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+.ftabs button.on{background:#3b82f6;color:#fff}
+</style></head><body><div id="app">
+<h1>🥪 三明治法背单词</h1>
+<div class="sub">Paul Nation:在中文语境里夹一个英文词 · 按词频/教材学习 · 先猜、再回忆、间隔复习</div>
+<div class="bar"><select id="book"></select><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button></div>
+<div id="main"></div><div class="stat" id="stat"></div>
+</div>
+<script src="vocab_data.js"></script>
+<script>
+// [COCA排名(内容词), 单词, 中文, 学习句(_ 处为该词), 回忆句(新语境)]
+const D=[
+[1,"time","时间","我今天没有_去看电影,因为工作太多了。","你有_的时候给我打个电话吧。"],
+[2,"people","人们","公园里有很多_在散步和聊天。","_都说,早睡早起身体好。"],
+[3,"year","年","他在北京住了三_,才搬到上海。","新的一_开始了,祝你好运。"],
+[4,"way","方式/路","去车站的_很远,我们打车吧。","她解决问题的_和别人不一样。"],
+[5,"day","天","今_天气很好,我们去爬山吧。","一_有二十四个小时。"],
+[6,"thing","东西/事情","桌子上有一件奇怪的_,你知道是什么吗?","最重要的一件_是保持健康。"],
+[7,"life","生活/生命","大城市的_节奏很快。","医生的工作是挽救人的_。"],
+[8,"child","孩子","这个_每天晚上八点就睡觉了。","每个_都喜欢听故事。"],
+[9,"world","世界","他梦想着环游_。","这是全_最高的山。"],
+[10,"school","学校","我的_离家只有十分钟。","孩子们早上七点去_上课。"],
+[11,"family","家庭","春节的时候,全_人聚在一起吃饭。","我的_很小,只有三口人。"],
+[12,"student","学生","这位_每次考试都得第一。","老师给每个_发了一本书。"],
+[13,"country","国家","中国是一个很大的_。","你去过多少个_旅游?"],
+[14,"problem","问题","这道数学题有一个大_,我不会做。","别担心,没有解决不了的_。"],
+[15,"hand","手","吃饭之前先把_洗干净。","他右_拿着一把伞。"],
+[16,"place","地方","这是个安静的_,适合读书。","你想去什么_度假?"],
+[17,"week","星期/周","我每_去健身房三次。","下_我们要考试。"],
+[18,"company","公司","他在一家大_工作了十年。","这家_生产手机。"],
+[19,"question","问题(提问)","老师问了一个很难的_,没人会答。","我可以问你一个_吗?"],
+[20,"work","工作/干活","爸爸每天九点去上班,晚上六点下_。","她很努力地_,所以升职了。"],
+[21,"government","政府","_决定在城市里修一条新地铁。","市_发布了新的交通规定。"],
+[22,"number","数字/号码","请把你的电话_写在这张纸上。","这个房间的_是三百零五。"],
+[23,"night","夜晚","昨天_我睡得很晚,现在好困。","夏天的_,天空中有很多星星。"],
+[24,"home","家","下班以后我马上回_做饭。","这里就像我自己的_一样温暖。"],
+[25,"water","水","天气很热,多喝_对身体好。","鱼不能离开_生活。"],
+[26,"money","钱","他存了很多_,打算买一辆车。","时间比_更宝贵。"],
+[27,"story","故事","奶奶晚上给我讲了一个有趣的_。","这本书的_很感人。"],
+[28,"friend","朋友","他是我最好的_,我们认识二十年了。","周末我和几个_一起去爬山。"],
+[29,"idea","想法/主意","我有一个好_:我们一起去海边吧!","你觉得这个_怎么样?"],
+[30,"health","健康","多运动对_有好处。","他最近_不太好,需要休息。"],
+[31,"book","书","我昨晚在床上看了一本有趣的_。","请把桌上的那本_递给我。"],
+[32,"room","房间/空间","这个_很宽敞，阳光也很好。","行李箱里已经没有多余的_放衣服了。"],
+[33,"mother","母亲","我的_每天早上六点就起床做饭。","每年五月都有一个属于_的节日。"],
+[34,"area","区域/面积","这个_禁止停车，请往前开一点。","这间教室的_大约有六十平方米。"],
+[35,"fact","事实","你必须面对这个_，不能再逃避了。","这是一个大家都知道的_。"],
+[36,"month","月","我每个_都会存下一部分工资。","距离放暑假还有两个_。"],
+[37,"study","学习/研究","弟弟正在书房里认真_数学。","这项医学_花了好几年时间。"],
+[38,"eye","眼睛","长时间看手机对_不好。","她有一双明亮的大_。"],
+[39,"job","工作/职位","毕业后他很快找到了一份满意的_。","这份_虽然累，但能学到很多东西。"],
+[40,"word","单词/话语","这个英文_太长了，我记不住拼写。","请把他说过的每一句_都记在心里。"],
+[41,"business","商业/生意","叔叔在温州做服装_已经二十年了。","下周爸爸要去上海出差谈_。"],
+[42,"issue","议题/问题","今天会议讨论的重点是环保_。","这个问题很复杂，不是一个小_。"],
+[43,"side","边/方面","请靠马路右_行走，注意安全。","每件事都有好的一_和坏的一_。"],
+[44,"kind","种类/善良的","这家店里卖很多不同_的水果。","她是一位非常_、乐于助人的姑娘。"],
+[45,"head","头/负责人","我今天有点感冒，感觉_很痛。","他是我们这个项目的_。"],
+[46,"house","房子","爷爷在乡下有一栋带院子的老_。","他们攒了很久的钱买了一套新_。"],
+[47,"service","服务","这家酒店的_非常周到，客人很满意。","地铁提供了非常便捷的出行_。"],
+[48,"father","父亲","小时候_经常骑自行车送我上学。","虽然_话不多，但他非常关心我。"],
+[49,"power","力量/电力","团结就是_，大家一起干效率更高。","昨晚台风把电线吹断了，小区停_了。"],
+[50,"hour","小时","从这里开车到机场需要一个_。","我每天坚持练习钢琴半个_。"],
+[51,"game","游戏/比赛","周末我们几个朋友一起玩桌游_。","昨晚那场篮球_打得非常精彩。"],
+[52,"line","线/队","买票的人很多，我们得排很长的_。","请沿着这条虚_把纸剪开。"],
+[53,"end","结束/尽头","电影快_的时候，大家都鼓起了掌。","沿着这条街走到_就是邮局。"],
+[54,"member","成员","他是我们学校篮球队的主力_。","每位家庭_都要分担一点家务。"],
+[55,"law","法律","每个公民都应该自觉遵守国家_。","姐姐大学学的专业是_。"],
+[56,"car","汽车","爸爸新买了一辆电动_。","早高峰路上堵满了_，走得很慢。"],
+[57,"city","城市","杭州是一座非常美丽的_。","越来越多的年轻人来到大_工作。"],
+[58,"community","社区","我们_周末经常组织环保志愿活动。","住在和谐的_里让人感到很安心。"],
+[59,"name","名字","请问你的_怎么写？","我一时想不起那位演员的_了。"],
+[60,"president","总统/总裁/校长","公司的_在年会上发表了重要演讲。","他曾当选过学生会的_。"],
+// 第6项为词频段(第 N 千词);省略则为 1000 段
+["2千","region","地区","这个_夏天很热,冬天很冷。","南方_的降雨比北方多。",2000],
+["2千","hospital","医院","他生病了,被送到_住了三天。","这家_的医生都很专业。",2000],
+["2千","journey","旅程","从北京到拉萨的_要走好几天。","这次_让我学到了很多东西。",2000],
+["2千","weather","天气","明天的_怎么样?会下雨吗?","今天_很冷,多穿点衣服。",2000],
+["2千","attention","注意","上课的时候要集中_听老师讲。","这个广告很吸引人们的_。",2000],
+["2千","library","图书馆","我周末常去_借书看。","_里很安静,大家都在认真学习。",2000],
+["2千","continue","继续","雨很大,但比赛还是_进行。","请_往前走,不要停。",2000],
+["2千","market","市场","妈妈早上去_买菜。","这个城市有一个很大的水果_。",2000],
+["2千","travel","旅行","我喜欢去不同的国家_。","他每年都要_很多地方。",2000],
+["2千","culture","文化","中国有五千年的历史和灿烂的_。","学习语言也是在了解那个国家的_。",2000],
+["3千","argue","争论","他们为一点小事大声_起来。","别再_了,我们好好谈谈。",3000],
+["3千","borrow","借(入)","我可以_你的笔用一下吗?","他向朋友_了一本书。",3000],
+["3千","convenient","方便的","住在地铁站附近很_。","网上购物让生活更_。",3000],
+["3千","courage","勇气","他有_站出来说真话。","面对困难需要很大的_。",3000],
+["3千","fashion","时尚","她很喜欢追求最新的_。","这种裙子现在很_。",3000],
+["3千","forecast","预报","天气_说明天有大雨。","经济学家做了一个新的_。",3000],
+["3千","garbage","垃圾","请把_扔进垃圾桶里。","路上到处都是_,太脏了。",3000],
+["3千","harvest","收获","秋天是农民_粮食的季节。","今年的_特别好。",3000],
+["3千","lecture","讲座","教授今天下午有一场关于历史的_。","我听了一个很有意思的_。",3000],
+["3千","muscle","肌肉","他经常锻炼,所以_很发达。","跑步可以让腿部的_更有力。",3000],
+["4千","arrogant","傲慢的","他取得了一点成绩就变得很_。","不要这么_,要虚心向别人学习。",4000],
+["4千","beneficial","有益的","适当的运动对健康很_。","这次交流对双方都是_的。",4000],
+["4千","compromise","妥协","双方各让一步,最后达成了_。","在这件事上,我不会_。",4000],
+["4千","diligent","勤奋的","这个学生非常_,每天都复习到很晚。","_的人总会得到回报。",4000],
+["4千","embrace","拥抱","久别重逢,他们紧紧地_在一起。","我们应该_新的变化。",4000],
+["4千","fluctuate","波动","股票价格每天都在_。","他的心情总是_不定。",4000],
+["4千","generous","慷慨的","他很_,经常帮助别人。","这位老板对员工非常_。",4000],
+["4千","inevitable","不可避免的","在这种情况下,失败是_的。","变老是_的。",4000],
+["4千","negotiate","谈判","两家公司正在_合同的价格。","他们试图通过_解决问题。",4000],
+["4千","obstacle","障碍","路上有一块大石头,是个_。","缺乏信心是成功的最大_。",4000],
+["5千","adjacent","相邻的","我家和学校是_的,走路就到。","两个_的房间之间有一扇门。",5000],
+["5千","contemplate","沉思","他坐在湖边_着人生的意义。","她正在_是否要换工作。",5000],
+["5千","deteriorate","恶化","由于天气_,航班都取消了。","他的健康状况在慢慢_。",5000],
+["5千","eloquent","雄辩的/口才好的","他是一位很_的演讲者。","她用_的语言说服了大家。",5000],
+["5千","frugal","节俭的","爷爷一辈子都很_,从不浪费。","过_的生活可以存下不少钱。",5000],
+["5千","inherent","固有的","每种工作都有其_的风险。","人人都有_的尊严。",5000],
+["5千","mundane","平凡的/乏味的","他厌倦了_的日常工作。","即使是_的小事,她也做得很认真。",5000],
+["5千","nostalgia","怀旧","看到老照片,他心里充满了_。","这首老歌让我感到一阵_。",5000],
+["5千","resilient","有韧性的","孩子们往往比大人更_。","这座城市在灾难后很快恢复,非常_。",5000],
+["5千","skeptical","怀疑的","我对他说的话持_态度。","科学家对这个结论仍然很_。",5000],
+["6千","accelerate","加速","这辆跑车能在三秒内_到一百公里。","新技术大大_了项目研发的进度。",6000],
+["6千","bizarre","古怪的","昨晚我做了一个非常_的梦。","这部电影的结局有点_，让人摸不着头脑。",6000],
+["6千","coincide","同时发生/一致","我的生日正好和国庆节_。","在这个问题上，我们的看法完全_。",6000],
+["6千","dedicate","奉献/致力于","张老师把一生都_给了乡村教育。","他决定每天_一小时来练习英语。",6000],
+["6千","evaporate","蒸发/消失","太阳一出来，地上的雨水很快就_了。","听到这个消息，他心里所有的希望瞬间_了。",6000],
+["6千","fragrant","芳香的","春天的桂花树开满了_的小花。","厨房里飘来一阵_的茶香。",6000],
+["6千","humiliate","羞辱","当众批评别人会让人觉得受到_。","他故意在大家面前_对手，显得很没风度。",6000],
+["6千","illuminate","照亮/阐明","柔和的灯光_了整条安静的小巷。","这个生动的例子很好地_了背后的道理。",6000],
+["6千","manifest","表明/显现","他的紧张情绪通过颤抖的双手_出来。","这份报告充分_了市场正在回暖。",6000],
+["6千","nourish","滋养/养育","均衡的饮食能够_身体、增强抵抗力。","阅读好书就像雨水一样_着我们的心灵。",6000],
+["7千","alleviate","缓解/减轻","喝点热姜茶可以_感冒带来的不适。","修建新地铁大大_了早高峰的交通压力。",7000],
+["7千","benevolent","仁慈的","村里人都很敬重那位_的老医生。","她露出一个温暖而_的微笑。",7000],
+["7千","clumsy","笨拙的","我刚学滑冰时动作非常_，老是摔跤。","他不小心打翻了杯子，显得有点_。",7000],
+["7千","deceive","欺骗","不要被华丽的广告词所_。","诚实的人从不轻易_自己的朋友。",7000],
+["7千","exquisite","精致的","橱窗里摆着一件做工非常_的瓷器。","这家餐厅的甜点不仅好吃，摆盘也很_。",7000],
+["7千","formidable","艰巨的/令人敬畏的","登顶珠峰对任何人来说都是一项_的挑战。","他们下一场比赛将面对一个实力_的对手。",7000],
+["7千","glimpse","一瞥","火车疾驰而过，我只透过车窗看到了大海的_。","翻看日记让我得以_他年轻时的生活。",7000],
+["7千","hinder","阻碍","突如其来的暴雪_了救援队伍的前进。","过度焦虑往往会_你在考场上的发挥。",7000],
+["7千","intricate","错综复杂的","这块古董手表内部有着极其_的齿轮结构。","这部悬疑小说的情节设计得非常_。",7000],
+["7千","jeopardize","危及/损害","疲劳驾驶会严重_自己和他人的生命安全。","一次失信的举动可能会_多年的合作关系。",7000],
+["8千","ambivalent","矛盾的/犹豫的","对于出国留学，她内心既期待又不舍，非常_。","大家对这项新政策的态度依然很_。",8000],
+["8千","candid","坦率的","我非常欣赏他那种直来直去、_的性格。","请给我一个_的评价，不用客气。",8000],
+["8千","dormant","休眠的/潜在的","这座火山已经_了几百年，最近却有了动静。","冬天的种子在泥土里保持_，等待春天发芽。",8000],
+["8千","eccentric","古怪的/特立独行的","那位老画家性格有点_，总爱半夜写生。","他穿着一身_的衣服走进了会场。",8000],
+["8千","fortitude","刚毅/坚韧","面对接连的挫折，她展现出了惊人的_。","长途徒步考验的不仅是体力，更是内心的_。",8000],
+["8千","gratify","使满足/使高兴","看到学生考上理想大学，老师心里非常_。","不要只顾着_眼前的短暂欲望。",8000],
+["8千","imminent","迫在眉睫的","乌云密布，一场大暴雨看来是_了。","随着考试日期_，教室里的气氛越来越紧张。",8000],
+["8千","lucrative","有利可图的","新能源行业近年来成了非常_的领域。","他辞掉旧工作，转去做一份更_的生意。",8000],
+["8千","meticulous","一丝不苟的","这位工程师对每个细节都非常_，从不马虎。","她用_的笔触完成了这幅工笔画。",8000],
+["8千","obsolete","过时的/淘汰的","智能手机普及后，老式胶卷相机几乎_了。","不持续学习，很多旧技能很快就会变得_。",8000]
+];
+const bandD=b=>D.filter(d=>(d[5]||1000)==b);
+const BOOKS={
+ coca:{name:"📚 COCA 词频（全部 1–8000 词）",tag:r=>`COCA 词库 · ${typeof r=="number"?"基础":"约"+r}`,words:D},
+ coca_1k:{name:"📚 COCA 1–1000 词（基础）",tag:()=>"COCA 1–1000",words:bandD(1000)},
+ coca_2k:{name:"📚 COCA 1000–2000 词",tag:()=>"COCA 1000–2000",words:bandD(2000)},
+ coca_3k:{name:"📚 COCA 2000–3000 词",tag:()=>"COCA 2000–3000",words:bandD(3000)},
+ coca_4k:{name:"📚 COCA 3000–4000 词",tag:()=>"COCA 3000–4000",words:bandD(4000)},
+ coca_5k:{name:"📚 COCA 4000–5000 词",tag:()=>"COCA 4000–5000",words:bandD(5000)},
+ coca_6k:{name:"📚 COCA 5000–6000 词",tag:()=>"COCA 5000–6000",words:bandD(6000)},
+ coca_7k:{name:"📚 COCA 6000–7000 词",tag:()=>"COCA 6000–7000",words:bandD(7000)},
+ coca_8k:{name:"📚 COCA 7000–8000 词",tag:()=>"COCA 7000–8000",words:bandD(8000)},
+ wz_zk:{name:"🏫 浙江温州中考核心词汇",tag:r=>`温州中考 · ${r}`,words:[
+  ["高频","environment","环境","我们应该一起保护自然_。","安静的_有助于提高学习效率。"],
+  ["高频","experience","经验/经历","去支教是一次难忘的_。","这位老师有二十年的教学_。"],
+  ["高频","encourage","鼓励","父母总是_我勇敢尝试新事物。","老师的话给了我很大的_。"],
+  ["高频","communicate","交流/沟通","多和父母_能减少很多误会。","我们用英语和外国朋友_。"],
+  ["高频","tradition","传统","端午节吃粽子是中国的_。","温州有很多历史悠久的民间_。"],
+  ["高频","develop","发展/培养","养成阅读习惯有助于_思考能力。","这座城市近几年_得非常快。"],
+  ["高频","celebrate","庆祝","全家人聚在一起_奶奶的生日。","我们举办晚会来_毕业。"],
+  ["高频","suggest","建议","我_你每天早上朗读十分钟英语。","医生_他多休息、少熬夜。"],
+  ["高频","protect","保护","戴太阳镜可以_眼睛不受强光伤害。","每个公民都有责任_野生动物。"],
+  ["高频","achieve","实现/达到","只要坚持努力，你一定能_梦想。","他通过刻苦训练_了自己的目标。"],
+  ["高频","advantage","优势/优点","会说两门语言在找工作时很有_。","住在学校附近的最大_是省时间。"],
+  ["高频","discover","发现","科学家在深海里_了一种新鱼类。","翻开旧相册，我_了许多有趣的往事。"],
+  ["高频","improve","提高/改善","每天听英文广播能很快_听力。","这家餐厅的服务比以前_了不少。"],
+  ["高频","include","包括","这次考试的内容_听力和阅读。","旅游费用已经_了机票和酒店。"],
+  ["高频","possible","可能的","只要不放弃，一切皆有_。","请尽早把作业交上来，越快越好（尽可能快，as soon as _）。"]
+ ]},
+ gk:{name:"🎓 高考核心高频词汇（新课标）",tag:r=>`高考 · ${r}`,words:[
+  ["必考","accompany","陪伴/伴随","周末我留在家里_生病的爷爷。","雷声往往_着闪电一起出现。"],
+  ["必考","acknowledge","承认/致谢","他坦诚地_了自己犯下的错误。","大家普遍_他在科研上的贡献。"],
+  ["必考","accumulate","积累","每天背十个词，一年就能_很多词汇。","书桌上_了厚厚一摞复习资料。"],
+  ["必考","adapt","适应/改编","新生花了一个月才_高中生活。","这部电影是根据一部著名小说_的。"],
+  ["必考","advocate","提倡/主张","环保组织大力_绿色低碳出行。","校长非常_学生多参加体育锻炼。"],
+  ["必考","ambitious","有雄心的","她是个非常_的女孩，立志考上名校。","公司制定了一项非常_的五年计划。"],
+  ["必考","appreciate","感激/欣赏","非常_你在我最困难时伸出援手。","静下心来才能_这首交响乐的美。"],
+  ["必考","appropriate","恰当的","在正式场合要穿_的服装。","请用_的语气向老师请教问题。"],
+  ["必考","consequence","后果/结果","做决定前一定要想清楚可能带来的_。","熬夜的直接_就是第二天没精神。"],
+  ["必考","contribute","贡献/捐献","每位志愿者都为运动会_了自己的力量。","良好的睡眠习惯_于提高记忆力。"],
+  ["必考","distinguish","区分/辨别","这对双胞胎长得太像，很难_谁是谁。","我们要学会_事实和观点。"],
+  ["必考","efficient","高效的","提前列好清单能让学习更加_。","这台新机器比旧款更节能、更_。"],
+  ["必考","emphasize","强调","老师反复_审题的重要性。","这份报告特别_了食品安全问题。"],
+  ["必考","establish","建立/确立","这所中学_于一百年前。","两国之间_了友好的合作关系。"],
+  ["必考","guarantee","保证/担保","努力不一定立刻成功，但放弃_会失败。","这款手表提供两年免费保修_。"]
+ ]},
+ fltrp_8a:{name:"📘 外研版八年级上册（浙江常用教材）",tag:r=>`外研八上 · ${r}`,words:[
+  ["M1","pronounce","发音","你能教我怎么正确_这个单词吗？","多跟读录音可以帮你把词_得更标准。"],
+  ["M1","dictionary","词典","遇到不认识的生词可以先查_。","她书包里常备一本英汉双解_。"],
+  ["M2","population","人口","温州的常住_超过九百万。","这个国家的_主要集中在沿海城市。"],
+  ["M2","university","大学","哥哥去年考上了北京的一所_。","我梦想将来去这所著名的_读书。"],
+  ["M3","stadium","体育场","今晚的足球赛在市中心的大_举行。","数万名观众涌进了这座新建的_。"],
+  ["M4","crowded","拥挤的","早高峰的地铁车厢非常_。","节假日景区里到处都是_的人群。"],
+  ["M5","describe","描述","请用英语_一下你最喜欢的季节。","目击者向警察详细_了事情的经过。"],
+  ["M6","research","研究","科学家正在做一项关于大熊猫的_。","写这篇报告前我查阅了很多_资料。"],
+  ["M7","suddenly","突然地","天空原本很晴朗，却_下起了大雨。","正走着路，一只小猫_从草丛里跳出来。"],
+  ["M8","accident","事故/意外","过马路不看红绿灯很容易发生交通_。","幸好这次_中没有人受伤。"],
+  ["M9","pollution","污染","工厂排放的废气造成了严重的空气_。","减少塑料袋使用有助于降低白色_。"],
+  ["M10","temperature","温度/气温","冬天北方夜里的_常常降到零下。","护士先给发烧的病人量了一下_。"]
+ ]},
+ pep_7a:{name:"📗 人教版七年级上册（教材同步）",tag:r=>`人教七上 · ${r}`,words:[
+  ["U1","introduce","介绍","请用三句话向大家_一下你自己。","我来把我的新朋友_给你认识。"],
+  ["U2","cousin","堂/表兄弟姐妹","暑假我去杭州看望了我的_。","我和_年纪一样大，经常一起玩。"],
+  ["U3","notebook","笔记本","老师让把重点单词记在_上。","我买了一本蓝色封面的新_。"],
+  ["U4","tidy","整洁的","妈妈每天都把客厅收拾得很_。","保持书桌_能让你更快找到文具。"],
+  ["U5","relaxing","令人放松的","听轻音乐是一件非常_的事情。","周末去公园散步既健康又_。"],
+  ["U6","breakfast","早餐","每天早上再忙也要按时吃_。","今天的_有牛奶、鸡蛋和包子。"],
+  ["U6","vegetable","蔬菜","多吃新鲜水果和_对身体有好处。","爸爸在阳台种了好几种绿色_。"],
+  ["U7","sweater","毛衣","天气转凉了，记得穿上厚_。","这件米白色的_既暖和又好看。"],
+  ["U8","festival","节日","中秋节是家人团圆的传统_。","学校下个月要举办艺术_。"],
+  ["U9","favorite","最喜欢的","在所有科目里，我_的是英语。","打篮球是他课余_的运动。"],
+  ["U9","geography","地理","上_课时老师带我们看世界地图。","他对各地的风土人情和_很感兴趣。"],
+  ["U9","useful","有用的","学会查词典是一项非常_的技能。","这本书里有很多_的英语学习方法。"]
+ ]}
+};
+const $=id=>document.getElementById(id);
+let curBook="coca";
+const getD=()=>(BOOKS[curBook]||BOOKS.coca).words;
+const book$=$("book");
+function refreshBookSelect(){
+ book$.innerHTML="";
+ Object.entries(BOOKS).forEach(([k,v])=>book$.add(new Option(v.name,k)));
+ if(!BOOKS[curBook])curBook="coca";
+ book$.value=curBook;
+}
+let inWordList=false;
+book$.onchange=()=>{curBook=book$.value;localStorage.book=curBook;if(inWordList){showWordList()}else{build();next()}};
+let P=JSON.parse(localStorage.sandwich||"{}"); // word -> {box,due}
+const INT=[0,1,2,4,8,16]; // 天
+const save=()=>localStorage.sandwich=JSON.stringify(P);
+const now=()=>Date.now(), DAY=864e5;
+let queue=[],cur=null,done=0;
+function build(force){
+ const list=getD();
+ const due=list.filter(d=>P[d[1]]&&P[d[1]].due<=now());
+ const sb=curBook=="coca"?(+localStorage.startBand||1000):0;
+ let fresh=list.filter(d=>!P[d[1]]&&(d[5]||1000)>=sb).slice(0,5);
+ if(!fresh.length)fresh=list.filter(d=>!P[d[1]]).slice(0,5);
+ queue=[...due.map(d=>({d,t:"review"})),...fresh.map(d=>({d,t:"new"}))];
+ // 不设时间限制：如果新词和到期词都为空，优先挑掌握度最低/最早到期的已学词继续练
+ if(!queue.length||force&&!queue.length){
+  const extra=[...list].sort((a,b)=>{
+   const pa=P[a[1]]||{box:0,due:0},pb=P[b[1]]||{box:0,due:0};
+   return pa.box-pb.box||pa.due-pb.due;
+  }).slice(0,5);
+  queue=extra.map(d=>({d,t:"review"}));
+ }
+ done=0;
+}
+function stat(){
+ const list=getD();
+ const learned=list.filter(d=>P[d[1]]).length;
+ const m=list.filter(d=>P[d[1]]&&P[d[1]].box>=3).length;
+ $("stat").textContent=`当前词库已学 ${learned} / ${list.length} 词 · 牢固掌握 ${m} 词 · 本轮剩余 ${queue.length}`;
+}
+const pic=w=>`<img src="img/${w}.jpg" onerror="this.remove()" style="display:block;width:100%;max-width:300px;margin:12px auto 0;border-radius:12px">`;
+// 英文句子:[学习句译文, 回忆句译文],*词*会加粗
+const E={
+time:["I don't have *time* to go to the movies today because I have too much work.","Give me a call when you have *time*."],
+people:["There are many *people* walking and chatting in the park.","*People* say that going to bed early and getting up early is good for your health."],
+year:["He lived in Beijing for three *years* before moving to Shanghai.","The new *year* has begun. Good luck to you!"],
+way:["The *way* to the station is long, so let's take a taxi.","Her *way* of solving problems is different from everyone else's."],
+day:["The weather is nice *today*, so let's go hiking.","There are twenty-four hours in a *day*."],
+thing:["There is a strange *thing* on the table. Do you know what it is?","The most important *thing* is to stay healthy."],
+life:["The pace of *life* in big cities is fast.","A doctor's job is to save *lives*."],
+child:["This *child* goes to bed at eight every night.","Every *child* likes listening to stories."],
+world:["He dreams of traveling around the *world*.","This is the tallest mountain in the whole *world*."],
+school:["My *school* is only ten minutes from home.","The children go to *school* at seven in the morning."],
+family:["During the Spring Festival, the whole *family* gets together for dinner.","My *family* is small, with only three people."],
+student:["This *student* comes first in every exam.","The teacher gave every *student* a book."],
+country:["China is a very big *country*.","How many *countries* have you traveled to?"],
+problem:["This math question has a big *problem*, and I can't do it.","Don't worry. There is no *problem* that can't be solved."],
+hand:["Wash your *hands* before eating.","He is holding an umbrella in his right *hand*."],
+place:["This is a quiet *place*, good for reading.","What *place* do you want to go to for vacation?"],
+week:["I go to the gym three times a *week*.","We have an exam next *week*."],
+company:["He has worked at a big *company* for ten years.","This *company* makes mobile phones."],
+question:["The teacher asked a very hard *question*, and no one could answer.","May I ask you a *question*?"],
+work:["Dad goes to *work* at nine every day and finishes at six in the evening.","She *worked* very hard, so she got promoted."],
+government:["The *government* decided to build a new subway line in the city.","The city *government* issued new traffic rules."],
+number:["Please write your phone *number* on this piece of paper.","The *number* of this room is 305."],
+night:["I went to bed very late last *night*, and now I'm so sleepy.","On summer *nights*, there are many stars in the sky."],
+home:["After work, I go *home* right away to cook.","This place feels as warm as my own *home*."],
+water:["The weather is hot. Drinking more *water* is good for you.","Fish cannot live without *water*."],
+money:["He saved a lot of *money* and plans to buy a car.","Time is more precious than *money*."],
+story:["Grandma told me an interesting *story* tonight.","The *story* of this book is very touching."],
+friend:["He is my best *friend*. We have known each other for twenty years.","On weekends I go hiking with a few *friends*."],
+idea:["I have a good *idea*: let's go to the beach together!","What do you think of this *idea*?"],
+health:["Exercising more is good for your *health*.","His *health* hasn't been good lately, and he needs a rest."],
+book:["I read an interesting *book* in bed last night.","Please hand me that *book* on the table."],
+room:["This *room* is very spacious and gets plenty of sunlight.","There is no extra *room* left in the suitcase for clothes."],
+mother:["My *mother* gets up at six every morning to cook.","Every May there is a holiday dedicated to *mothers*."],
+area:["Parking is prohibited in this *area*; please drive a little further.","The *area* of this classroom is about sixty square meters."],
+fact:["You must face this *fact* and stop running away from it.","This is a *fact* that everyone knows."],
+month:["I save part of my salary every *month*.","There are two *months* left until summer vacation."],
+study:["My little brother is *studying* math carefully in the study.","This medical *study* took several years."],
+eye:["Looking at your phone for too long is bad for your *eyes*.","She has a pair of bright big *eyes*."],
+job:["After graduation, he quickly found a satisfying *job*.","Although this *job* is tiring, you can learn a lot."],
+word:["This English *word* is too long; I can't remember how to spell it.","Please keep every *word* he said in your heart."],
+business:["My uncle has been in the clothing *business* in Wenzhou for twenty years.","Next week Dad is going to Shanghai on a *business* trip."],
+issue:["The main focus of today's meeting is environmental *issues*.","This problem is very complex; it's not a small *issue*."],
+side:["Please walk on the right *side* of the road and stay safe.","Everything has a good *side* and a bad *side*."],
+kind:["This shop sells many different *kinds* of fruit.","She is a very *kind* and helpful girl."],
+head:["I have a slight cold today and my *head* hurts.","He is the *head* of our project."],
+house:["Grandpa has an old *house* with a yard in the countryside.","They saved money for a long time to buy a new *house*."],
+service:["The *service* at this hotel is very attentive, and guests are happy.","The subway provides a very convenient travel *service*."],
+father:["When I was little, my *father* often rode a bike to take me to school.","Although my *father* doesn't talk much, he cares about me deeply."],
+power:["Unity is *power*; working together is much more efficient.","Last night's typhoon blew down the wires, and the neighborhood lost *power*."],
+hour:["It takes one *hour* to drive from here to the airport.","I practice the piano for half an *hour* every day."],
+game:["On weekends, a few friends and I play board *games* together.","Last night's basketball *game* was very exciting."],
+line:["There are many people buying tickets, so we have to wait in a long *line*.","Please cut the paper along this dotted *line*."],
+end:["When the movie was about to *end*, everyone applauded.","Walk to the *end* of this street and you'll see the post office."],
+member:["He is a key *member* of our school basketball team.","Every family *member* should share a bit of the housework."],
+law:["Every citizen should consciously obey national *laws*.","My older sister's major in college is *law*."],
+car:["Dad just bought a new electric *car*.","During morning rush hour, the road is jammed with *cars* moving slowly."],
+city:["Hangzhou is a very beautiful *city*.","More and more young people come to big *cities* to work."],
+community:["Our *community* often organizes environmental volunteer activities on weekends.","Living in a harmonious *community* makes people feel at ease."],
+name:["May I ask how to write your *name*?","I can't recall that actor's *name* for a moment."],
+president:["The company's *president* gave an important speech at the annual meeting.","He was once elected *president* of the student union."],
+region:["This *region* is hot in summer and cold in winter.","The southern *region* gets more rain than the north."],
+hospital:["He got sick and was sent to the *hospital* for three days.","The doctors at this *hospital* are all very professional."],
+journey:["The *journey* from Beijing to Lhasa takes several days.","This *journey* taught me a lot."],
+weather:["How is the *weather* tomorrow? Will it rain?","The *weather* is cold today. Wear more clothes."],
+attention:["Pay *attention* to the teacher in class.","This advertisement catches people's *attention*."],
+library:["I often go to the *library* on weekends to borrow books.","It is quiet in the *library*, and everyone is studying hard."],
+continue:["It rained heavily, but the game *continued*.","Please *continue* walking forward. Don't stop."],
+market:["Mom goes to the *market* in the morning to buy vegetables.","This city has a big fruit *market*."],
+travel:["I like to *travel* to different countries.","He *travels* to many places every year."],
+culture:["China has five thousand years of history and a brilliant *culture*.","Learning a language is also understanding that country's *culture*."],
+argue:["They started to *argue* loudly over a small matter.","Stop *arguing*. Let's talk it over calmly."],
+borrow:["Can I *borrow* your pen for a moment?","He *borrowed* a book from a friend."],
+convenient:["It is very *convenient* to live near a subway station.","Online shopping makes life more *convenient*."],
+courage:["He had the *courage* to stand up and tell the truth.","Facing difficulties takes great *courage*."],
+fashion:["She likes to follow the latest *fashion*.","This kind of skirt is very *fashionable* now."],
+forecast:["The weather *forecast* says there will be heavy rain tomorrow.","The economist made a new *forecast*."],
+garbage:["Please throw the *garbage* into the trash can.","There is *garbage* everywhere on the road. It's so dirty."],
+harvest:["Autumn is the season when farmers *harvest* grain.","This year's *harvest* is especially good."],
+lecture:["The professor is giving a *lecture* on history this afternoon.","I listened to a very interesting *lecture*."],
+muscle:["He exercises often, so his *muscles* are well developed.","Running can make the *muscles* in your legs stronger."],
+arrogant:["He became very *arrogant* after achieving a little success.","Don't be so *arrogant*. Learn humbly from others."],
+beneficial:["Proper exercise is very *beneficial* to your health.","This exchange is *beneficial* to both sides."],
+compromise:["Both sides gave a little, and a *compromise* was reached in the end.","I will not *compromise* on this matter."],
+diligent:["This student is very *diligent* and reviews until late every day.","*Diligent* people will always be rewarded."],
+embrace:["After a long separation, they *embraced* tightly.","We should *embrace* new changes."],
+fluctuate:["Stock prices *fluctuate* every day.","His mood *fluctuates* all the time."],
+generous:["He is very *generous* and often helps others.","The boss is very *generous* to his employees."],
+inevitable:["In this situation, failure is *inevitable*.","Growing old is *inevitable*."],
+negotiate:["The two companies are *negotiating* the price of the contract.","They tried to solve the problem through *negotiation*."],
+obstacle:["There is a big rock on the road, which is an *obstacle*.","Lack of confidence is the biggest *obstacle* to success."],
+adjacent:["My home and the school are *adjacent*, so I can walk there.","There is a door between the two *adjacent* rooms."],
+contemplate:["He sits by the lake *contemplating* the meaning of life.","She is *contemplating* whether to change jobs."],
+deteriorate:["The weather *deteriorated*, so all flights were canceled.","His health is slowly *deteriorating*."],
+eloquent:["He is a very *eloquent* speaker.","She persuaded everyone with *eloquent* words."],
+frugal:["Grandpa was *frugal* all his life and never wasted anything.","Living a *frugal* life can save quite a lot of money."],
+inherent:["Every job has its *inherent* risks.","Everyone has *inherent* dignity."],
+mundane:["He is tired of his *mundane* daily work.","Even *mundane* little things, she does very carefully."],
+nostalgia:["Looking at the old photos, he was filled with *nostalgia*.","This old song gives me a wave of *nostalgia*."],
+resilient:["Children are often more *resilient* than adults.","The city recovered quickly after the disaster. It is very *resilient*."],
+skeptical:["I am *skeptical* about what he said.","Scientists are still very *skeptical* about this conclusion."],
+// COCA 5000-8000
+accelerate:["This sports car can *accelerate* to 100 km/h in three seconds.","New technology greatly *accelerated* the pace of research."],
+bizarre:["I had a very *bizarre* dream last night.","The ending of this movie is a bit *bizarre* and confusing."],
+coincide:["My birthday happens to *coincide* with National Day.","On this issue, our views completely *coincide*."],
+dedicate:["Teacher Zhang *dedicated* her whole life to rural education.","He decided to *dedicate* one hour every day to practicing English."],
+evaporate:["Once the sun came out, the rainwater on the ground quickly *evaporated*.","Hearing the news, all the hope in his heart *evaporated* instantly."],
+fragrant:["In spring, the osmanthus tree is full of *fragrant* little flowers.","A *fragrant* aroma of tea drifted out from the kitchen."],
+humiliate:["Criticizing someone in public makes them feel *humiliated*.","He deliberately *humiliated* his opponent in front of everyone, which showed poor manners."],
+illuminate:["Soft lights *illuminated* the entire quiet alley.","This vivid example *illuminated* the principle behind it very well."],
+manifest:["His nervousness *manifested* through his trembling hands.","This report clearly *manifests* that the market is warming up."],
+nourish:["A balanced diet can *nourish* the body and strengthen immunity.","Reading good books *nourishes* our minds like gentle rain."],
+alleviate:["Drinking hot ginger tea can *alleviate* the discomfort of a cold.","Building a new subway greatly *alleviated* morning rush-hour traffic pressure."],
+benevolent:["Everyone in the village respects that *benevolent* old doctor.","She gave a warm and *benevolent* smile."],
+clumsy:["When I first learned to skate, my movements were very *clumsy* and I kept falling.","He accidentally knocked over the cup, looking a bit *clumsy*."],
+deceive:["Don't be *deceived* by flashy advertising slogans.","An honest person never easily *deceives* their friends."],
+exquisite:["In the shop window stands a piece of porcelain with *exquisite* craftsmanship.","The desserts at this restaurant are not only delicious but also *exquisite* in presentation."],
+formidable:["Reaching the summit of Mount Everest is a *formidable* challenge for anyone.","In the next match they will face a *formidable* opponent."],
+glimpse:["As the train sped past, I only caught a *glimpse* of the sea through the window.","Flipping through the diary gave me a *glimpse* into his life when he was young."],
+hinder:["The sudden snowstorm *hindered* the advance of the rescue team.","Excessive anxiety often *hinders* your performance in exams."],
+intricate:["Inside this antique watch is an extremely *intricate* gear structure.","The plot of this mystery novel is designed in a very *intricate* way."],
+jeopardize:["Drowsy driving seriously *jeopardizes* the safety of yourself and others.","One dishonest move could *jeopardize* years of cooperation."],
+ambivalent:["About studying abroad, she feels both excited and reluctant—very *ambivalent*.","Everyone's attitude toward this new policy is still quite *ambivalent*."],
+candid:["I really appreciate his straightforward and *candid* personality.","Please give me a *candid* review—don't hold back."],
+dormant:["This volcano has been *dormant* for centuries, yet recently showed signs of activity.","Seeds in winter remain *dormant* in the soil, waiting to sprout in spring."],
+eccentric:["That old painter is a bit *eccentric* and loves sketching at midnight.","He walked into the hall wearing an *eccentric* outfit."],
+fortitude:["Facing repeated setbacks, she showed astonishing *fortitude*.","Long-distance hiking tests not only physical strength but also inner *fortitude*."],
+gratify:["Seeing students enter their dream universities deeply *gratified* the teacher.","Don't just focus on *gratifying* short-term desires."],
+imminent:["Dark clouds are gathering; a heavy rainstorm seems *imminent*.","As the exam date becomes *imminent*, the classroom atmosphere grows tenser."],
+lucrative:["The new energy industry has become a very *lucrative* field in recent years.","He quit his old job to start a more *lucrative* business."],
+meticulous:["This engineer is *meticulous* about every detail and never careless.","She completed this fine brushwork painting with *meticulous* strokes."],
+obsolete:["After smartphones became widespread, old film cameras became almost *obsolete*.","Without continuous learning, many old skills soon become *obsolete*."],
+// 温州中考
+environment:["We should work together to protect the natural *environment*.","A quiet *environment* helps improve learning efficiency."],
+experience:["Volunteering to teach was an unforgettable *experience*.","This teacher has twenty years of teaching *experience*."],
+encourage:["My parents always *encourage* me to try new things bravely.","The teacher's words gave me great *encouragement*."],
+communicate:["*Communicating* more with your parents can reduce many misunderstandings.","We *communicate* with our foreign friends in English."],
+tradition:["Eating zongzi during the Dragon Boat Festival is a Chinese *tradition*.","Wenzhou has many folk *traditions* with a long history."],
+develop:["Building a reading habit helps *develop* thinking skills.","This city has *developed* very quickly in recent years."],
+celebrate:["The whole family got together to *celebrate* Grandma's birthday.","We held a party to *celebrate* our graduation."],
+suggest:["I *suggest* that you read English aloud for ten minutes every morning.","The doctor *suggested* that he rest more and stay up less."],
+protect:["Wearing sunglasses can *protect* your eyes from strong light.","Every citizen has a duty to *protect* wild animals."],
+achieve:["As long as you keep trying, you will surely *achieve* your dream.","He *achieved* his goal through hard training."],
+advantage:["Speaking two languages is a big *advantage* when looking for a job.","The biggest *advantage* of living near school is saving time."],
+discover:["Scientists *discovered* a new kind of fish in the deep sea.","Opening the old album, I *discovered* many fun memories."],
+improve:["Listening to English radio every day can quickly *improve* your listening.","The service at this restaurant has *improved* a lot compared to before."],
+include:["This exam *includes* both listening and reading.","The travel cost already *includes* flights and hotels."],
+possible:["Nothing is impossible if you don't give up—everything is *possible*.","Please hand in your homework as soon as *possible*."],
+// 高考核心
+accompany:["On weekends I stay at home to *accompany* my sick grandpa.","Thunder often *accompanies* lightning."],
+acknowledge:["He honestly *acknowledged* the mistake he had made.","Everyone widely *acknowledges* his contribution to scientific research."],
+accumulate:["If you memorize ten words a day, you can *accumulate* a large vocabulary in a year.","A thick stack of review materials has *accumulated* on the desk."],
+adapt:["The new students took a month to *adapt* to high school life.","This movie was *adapted* from a famous novel."],
+advocate:["Environmental groups strongly *advocate* green, low-carbon travel.","The principal strongly *advocates* that students do more physical exercise."],
+ambitious:["She is a very *ambitious* girl who aims to enter a top university.","The company made a very *ambitious* five-year plan."],
+appreciate:["I truly *appreciate* your helping hand when I was in trouble.","You need to calm down to *appreciate* the beauty of this symphony."],
+appropriate:["Wear *appropriate* clothes on formal occasions.","Please use an *appropriate* tone when asking the teacher for advice."],
+consequence:["Think carefully about the possible *consequences* before making a decision.","The direct *consequence* of staying up late is having no energy the next day."],
+contribute:["Every volunteer *contributed* their strength to the sports meeting.","Good sleep habits *contribute* to better memory."],
+distinguish:["The twins look so alike that it's hard to *distinguish* who is who.","We need to learn to *distinguish* between facts and opinions."],
+efficient:["Making a list in advance makes studying more *efficient*.","This new machine is more energy-saving and *efficient* than the old model."],
+emphasize:["The teacher repeatedly *emphasized* the importance of reading questions carefully.","This report especially *emphasizes* food safety issues."],
+establish:["This high school was *established* a hundred years ago.","The two countries *established* a friendly cooperative relationship."],
+guarantee:["Hard work doesn't bring instant success, but giving up *guarantees* failure.","This watch comes with a two-year free repair *guarantee*."],
+// 外研八上
+pronounce:["Can you teach me how to *pronounce* this word correctly?","Repeating after recordings can help you *pronounce* words more accurately."],
+dictionary:["Look up unfamiliar new words in a *dictionary* first.","She always carries an English-Chinese *dictionary* in her schoolbag."],
+population:["The permanent *population* of Wenzhou is over nine million.","The country's *population* is mainly concentrated in coastal cities."],
+university:["My older brother entered a *university* in Beijing last year.","I dream of studying at this famous *university* in the future."],
+stadium:["Tonight's football match is held at the big downtown *stadium*.","Tens of thousands of spectators poured into the newly built *stadium*."],
+crowded:["The subway cars are very *crowded* during the morning rush hour.","During holidays, scenic spots are full of *crowded* tourists."],
+describe:["Please *describe* your favorite season in English.","The witness *described* what happened in detail to the police."],
+research:["Scientists are doing *research* on giant pandas.","I consulted a lot of *research* materials before writing this report."],
+suddenly:["The sky was clear, then it *suddenly* began to rain heavily.","While walking, a kitten *suddenly* jumped out of the bushes."],
+accident:["Crossing the road without watching the traffic lights can easily cause a traffic *accident*.","Fortunately, no one was injured in this *accident*."],
+pollution:["Waste gas from factories caused serious air *pollution*.","Using fewer plastic bags helps reduce white *pollution*."],
+temperature:["In winter, the night *temperature* in the north often drops below zero.","The nurse first took the *temperature* of the patient with a fever."],
+// 人教七上
+introduce:["Please *introduce* yourself to everyone in three sentences.","Let me *introduce* my new friend to you."],
+cousin:["During summer vacation I went to Hangzhou to visit my *cousin*.","My *cousin* and I are the same age and often play together."],
+notebook:["The teacher asked us to write down key words in our *notebooks*.","I bought a new *notebook* with a blue cover."],
+tidy:["Mom keeps the living room very *tidy* every day.","Keeping your desk *tidy* helps you find stationery faster."],
+relaxing:["Listening to light music is a very *relaxing* thing to do.","Walking in the park on weekends is both healthy and *relaxing*."],
+breakfast:["No matter how busy you are, eat *breakfast* on time every morning.","Today's *breakfast* has milk, eggs, and steamed buns."],
+vegetable:["Eating more fresh fruits and *vegetables* is good for your health.","Dad grew several kinds of green *vegetables* on the balcony."],
+sweater:["The weather is getting cool; remember to put on a thick *sweater*.","This off-white *sweater* is both warm and nice-looking."],
+festival:["The Mid-Autumn *Festival* is a traditional holiday for family reunions.","The school will hold an art *festival* next month."],
+favorite:["Among all subjects, my *favorite* is English.","Playing basketball is his *favorite* after-school sport."],
+geography:["In *geography* class, the teacher showed us the world map.","He is very interested in local customs and *geography*."],
+useful:["Learning to use a dictionary is a very *useful* skill.","This book has many *useful* English learning methods."]
+};
+const en=(w,k)=>{const t=E[w]&&E[w][k];return t?`<div style="font-size:16px;color:#475569;margin-top:6px">${t.replace(/\*(.+?)\*/g,'<span class="w">$1</span>')}</div>`:""};
+// 词根词缀与构词解析
+const M={
+time:"原生基础词，源于古英语 tīma（时段/时机）；衍生词：timely（及时的）、overtime（加班）。",
+people:"拉丁语 populus（民众/人群）→ 词根 popul- 表“人民”；同根词：popular（受欢迎的）、population（人口）。",
+year:"原生基础词，源于古英语 gēar；衍生词：yearly（每年的）、year-round（全年的）。",
+way:"原生基础词，源于古英语 weg（道路/途径）；衍生词：highway（公路）、always（总是）。",
+day:"原生基础词，源于古英语 dæg；衍生词：daily（每日的）、today（今天）、daylight（日光）。",
+thing:"原生基础词，源于古英语 þing（事务/集会）；衍生词：something（某事）、nothing（无事）。",
+life:"原生基础词，与动词 live（生活）同源；衍生词：lifetime（一生）、lively（活泼的）。",
+child:"原生基础词，源于古英语 cild；衍生词：childhood（童年，-hood 表时期/状态）、childish（幼稚的）。",
+world:"古英语 wer（人）+ eld（时代）→ 人的时代 → 世界；衍生词：worldwide（全世界的）。",
+school:"希腊语 scholē（闲暇 → 用于学习的空闲时间 → 学校）；同根词：scholar（学者）、scholarship（奖学金）。",
+family:"拉丁语 famulus（仆人/家内成员）+ -y → 家庭；同根词：familiar（熟悉的）。",
+student:"stud-（学习/钻研）+ -ent（名词后缀，表人）→ 学习的人 → 学生；同根词：study（学习）、studio（工作室）。",
+country:"contra-（对面/相对）+ -y → 展现在眼前的土地 → 国家/乡村；同根词：countryside（乡下）。",
+problem:"pro-（向前）+ blem-（扔/抛）→ 抛到面前的东西 → 问题/难题；同根词：emblem（徽章）。",
+hand:"原生基础词；衍生词：handle（把手/处理）、handy（顺手的）、handwriting（笔迹）。",
+place:"希腊语 plateia（宽阔的街道/广场）→ 地方；同根词：replace（取代）、workplace（工作场所）。",
+week:"原生基础词，源于古英语 wicu（轮换的周期）；衍生词：weekly（每周的）、weekend（周末）。",
+company:"com-（共同）+ pan-（面包）+ -y → 一起分享面包的人 → 陪伴/公司；同根词：companion（同伴）。",
+question:"quest-（寻求/询问）+ -ion（名词后缀）→ 提问/问题；同根词：request（请求）、inquire（打听）。",
+work:"原生基础词，源于古英语 weorc（劳动/作品）；衍生词：worker（工人）、homework（作业）、network（网络）。",
+government:"govern-（掌舵/统治）+ -ment（名词后缀，表机构/行为）→ 统治机构 → 政府；同根词：governor（州长）。",
+number:"拉丁语 numerus（数量）→ 词根 numer- 表“数”；同根词：numerous（众多的）、enumerate（列举）。",
+night:"原生基础词，源于古英语 niht；衍生词：midnight（午夜）、tonight（今晚）、nightmare（噩梦）。",
+home:"原生基础词，源于古英语 hām（居所）；衍生词：homeland（祖国）、homeless（无家可归的）。",
+water:"原生基础词，源于古英语 wæter；衍生词：waterfall（瀑布）、waterproof（防水的）。",
+money:"拉丁语 Moneta（古罗马朱诺女神庙，曾在此铸币）→ 钱币；同根词：monetary（货币的）。",
+story:"来自 history（历史）的缩略，词根 histor- 表“知晓/叙述” → 故事；同根词：storyteller（讲故事的人）。",
+friend:"原生基础词，原意为“爱护者”；衍生词：friendly（友好的）、friendship（友谊，-ship 表关系）。",
+idea:"希腊语 idein（看见）→ 脑海中“看见”的形象 → 想法/主意；同根词：ideal（理想的）、ideology（意识形态）。",
+health:"heal（治愈/完整）+ -th（抽象名词后缀，表状态）→ 完整健康的状态；同根词：healthy（健康的）、whole（完整的）。",
+book:"原生基础词，源于古英语 bōc（原指山毛榉木板，古人刻字用）→ 书；衍生词：bookstore（书店）、bookmark（书签）。",
+room:"原生基础词，源于古英语 rūm（空间/空地）→ 房间/空间；衍生词：bedroom（卧室）、roommate（室友）。",
+mother:"原生基础词，源于印欧语词根 *māter-（母亲）；同根词：maternal（母性的）、motherland（祖国）。",
+area:"拉丁语 area（空地/平坦场地）→ 区域/面积；同根词：arena（竞技场）。",
+fact:"词根 fact-（做，=fac-）→ 已经做成/发生的事 → 事实；同根词：factory（工厂）、factor（因素）。",
+month:"与 moon（月亮）同源，古人按月相盈亏周期计月 → 月；衍生词：monthly（每月的）。",
+study:"词根 stud-（钻研/热衷）+ -y → 钻研学习 → 学习/研究；同根词：student（学生）、studio（工作室）。",
+eye:"原生基础词，源于古英语 ēage；衍生词：eyesight（视力）、eyebrow（眉毛）。",
+job:"源自中古英语 jobbe（小块/零活）→ 一份具体的工作/职位。",
+word:"原生基础词，源于古英语 word；衍生词：wording（措辞）、password（密码）。",
+business:"busy（忙碌的）+ -ness（名词后缀）→ 忙碌操持的事务 → 商业/生意；同根词：businessman（商人）。",
+issue:"ex-（出）+ it-（走）→ 流出来、发布出来 → 发行/议题/问题。",
+side:"原生基础词，源于古英语 sīde（侧面/边）；衍生词：beside（在旁边）、outside（外面）。",
+kind:"原生基础词，原意为“天性/同族” → 种类；对同族亲切 → 善良的；衍生词：kindness（善良）。",
+head:"原生基础词，源于古英语 hēafod；衍生词：headline（标题）、headmaster（校长）。",
+house:"原生基础词，源于古英语 hūs（遮蔽处/房屋）；衍生词：housework（家务）、household（家庭）。",
+service:"serv-（服务/服侍）+ -ice（名词后缀）→ 服务；同根词：serve（服务）、servant（仆人）。",
+father:"原生基础词，源于印欧语词根 *pəter-（父亲）；同根词：paternal（父亲的）、fatherland（祖国）。",
+power:"词根 pot-/pow-（能够/有能力）+ -er → 能力/力量/权力；同根词：powerful（强大的）、potential（潜力）。",
+hour:"希腊语 hōra（时段/季节）→ 小时；衍生词：hourly（每小时的）。",
+game:"原生基础词，源于古英语 gamen（欢乐/玩耍）→ 游戏/比赛；衍生词：gamer（玩家）。",
+line:"拉丁语 linea（亚麻绳，源自 linum 亚麻）→ 拉直的绳子 → 线/排；同根词：online（在线的）、outline（轮廓）。",
+end:"原生基础词，源于古英语 ende（边界/终点）→ 结束/尽头；衍生词：endless（无尽的）。",
+member:"拉丁语 membrum（肢体/器官）→ 集体的一部分 → 成员；同根词：membership（会员资格）。",
+law:"古诺斯语 lag（放定/确立下来的规矩，与 lay 同源）→ 法律；衍生词：lawyer（律师）、lawful（合法的）。",
+car:"拉丁语 carrus（四轮马车）→ 汽车；同根词：carry（搬运）、career（职业生涯，原指车辙/跑道）。",
+city:"拉丁语 civitas（公民社会/城邦），词根 civ- 表“公民” → 城市；同根词：citizen（市民）、civil（公民的）。",
+community:"com-（共同）+ mun-（共享/义务）+ -ity → 共同生活的群体 → 社区；同根词：communicate（交流）。",
+name:"原生基础词，源于古英语 nama；衍生词：nickname（昵称）、namely（即/也就是）。",
+president:"pre-（在前）+ sid-（坐）+ -ent（表人）→ 坐在最前面主持会议的人 → 总统/总裁/校长；同根词：reside（居住）。",
+region:"reg-（直线/引导/统治）+ -ion（名词后缀）→ 划定管辖的范围 → 地区；同根词：regional（地区的）、regular（规则的）。",
+hospital:"hospit-（客人/款待）+ -al → 原指接待旅客和病人的收容所 → 医院；同根词：host（主人）、hotel（旅馆）。",
+journey:"古法语 journ（一天，源自拉丁语 diurnus）+ -ey → 一天的路程 → 旅程；同根词：journal（日记/期刊）。",
+weather:"原生基础词，与 wind（风）同源，表大气变化 → 天气；衍生词：weatherproof（防风雨的）。",
+attention:"at-（向，=ad-）+ tent-（伸展/拉紧）+ -ion（名词后缀）→ 把心神拉向某处 → 注意；同根词：attend（出席）、tension（紧张）。",
+library:"libr-（书，原指树皮）+ -ary（名词后缀，表场所）→ 藏书的地方 → 图书馆；同根词：librarian（图书管理员）。",
+continue:"con-（共同/一直）+ tin-（握住/保持）+ -ue → 一直保持相连 → 继续；同根词：contain（包含）、maintain（维持）。",
+market:"拉丁语 mercatus（贸易/集市），词根 merc- 表“交易”；同根词：merchant（商人）、commerce（商业）。",
+travel:"古法语 travail（辛苦劳作 → 古代长途跋涉很辛苦）→ 旅行；衍生词：traveler（旅行者）。",
+culture:"cult-（耕作/培育）+ -ure（名词后缀）→ 对心灵与习俗的培育 → 文化；同根词：agriculture（农业）、cultivate（培养）。",
+argue:"argu-（使清楚/证明）+ -e → 摆出理由争辩 → 争论；同根词：argument（论点/争吵）。",
+borrow:"原生基础词，源于古英语 borgian（抵押/担保 → 借入）；对比 lend（借出）。",
+convenient:"con-（共同）+ ven-（来）+ -ient（形容词后缀）→ 走到一起、恰到好处 → 方便的；同根词：event（事件）、avenue（林荫道）。",
+courage:"cour-（心，源自拉丁语 cor）+ -age（名词后缀）→ 内心的力量 → 勇气；同根词：encourage（鼓励）、core（核心）。",
+fashion:"拉丁语 factio（制作/样式），词根 fac-/fact- 表“做” → 流行样式/时尚；同根词：fashionable（时尚的）。",
+forecast:"fore-（提前/在前）+ cast（投掷/测算）→ 提前测算 → 预报；同根词：foresee（预见）、broadcast（广播）。",
+garbage:"古法语 garbe（内脏/杂碎）+ -age（集合名词后缀）→ 废弃物/垃圾。",
+harvest:"原生基础词，源于古英语 hærfest（秋天/收割季）→ 收获。",
+lecture:"lect-（读/选）+ -ure（名词后缀）→ 当众宣读讲稿 → 讲座；同根词：collect（收集）、select（选择）。",
+muscle:"拉丁语 musculus（小老鼠：mus 鼠 + -culus 小），古人觉得屈臂时隆起的肱二头肌像皮下跑动的小老鼠 → 肌肉。",
+arrogant:"ar-（向，=ad-）+ rog-（要求/索取）+ -ant（形容词后缀）→ 不断向人索取特权的 → 傲慢的；同根词：interrogate（审问）。",
+beneficial:"bene-（好/善）+ fic-（做）+ -ial（形容词后缀）→ 带来好处的 → 有益的；同根词：benefit（益处）、benevolent（仁慈的）。",
+compromise:"com-（共同）+ pro-（向前）+ mis-（送出/承诺）→ 双方共同做出承诺让步 → 妥协；同根词：promise（承诺）。",
+diligent:"di-（分开）+ lig-（挑选/珍视）+ -ent（形容词后缀）→ 精心挑选、用心对待的 → 勤奋的；同根词：diligence（勤奋）。",
+embrace:"em-（进入，=in-）+ brace（双臂）→ 收入双臂之中 → 拥抱/欣然接受；同根词：bracelet（手镯）。",
+fluctuate:"fluctu-（波浪/流动）+ -ate（动词后缀）→ 像波浪一样起伏 → 波动；同根词：fluent（流利的）、fluid（流体）。",
+generous:"gener-（出生/出身高贵）+ -ous（形容词后缀）→ 原指贵族般大度的 → 慷慨的；同根词：generate（产生）、generation（一代）。",
+inevitable:"in-（不）+ e-（出）+ vit-（避开）+ -able（可…的）→ 无法避开的 → 不可避免的；同根词：evitable（可避免的）。",
+negotiate:"neg-（不）+ oti-（闲暇）+ -ate（动词后缀）→ 放弃闲暇去做生意/洽谈 → 谈判；同根词：negotiation（谈判）。",
+obstacle:"ob-（迎面/相对）+ sta-（站立）+ -cle（名词后缀，表物）→ 挡在前面站着的东西 → 障碍；同根词：stand（站）、stable（稳定的）。",
+adjacent:"ad-（向/靠近）+ jac-（躺/放置）+ -ent（形容词后缀）→ 紧挨着放置的 → 相邻的；同根词：project（投射/项目）。",
+contemplate:"con-（加强）+ templ-（观察天象的圣地/神庙）+ -ate（动词后缀）→ 凝神静观 → 沉思；同根词：temple（寺庙）。",
+deteriorate:"deterior-（更差的，拉丁语比较级）+ -ate（动词后缀，使…）→ 使变得更差 → 恶化。",
+eloquent:"e-（出）+ loqu-（说话）+ -ent（形容词后缀）→ 能流畅说出来的 → 雄辩的/口才好的；同根词：dialogue（对话）、colloquial（口语的）。",
+frugal:"frug-（果实/收获）+ -al（形容词后缀）→ 珍惜果实不浪费的 → 节俭的；同根词：fruit（水果）。",
+inherent:"in-（在内部）+ her-（黏附/紧贴）+ -ent（形容词后缀）→ 黏附在内部的 → 固有的；同根词：adhere（黏附/坚持）、coherent（连贯的）。",
+mundane:"mund-（尘世/世界）+ -ane（形容词后缀）→ 属于凡尘俗世的 → 平凡的/乏味的。",
+nostalgia:"nost-（回家）+ alg-（疼痛）+ -ia（名词后缀，表病症）→ 想家之痛 → 怀旧/乡愁；同根词：neuralgia（神经痛）。",
+resilient:"re-（回）+ sil-（跳）+ -ient（形容词后缀）→ 被压后能弹回来的 → 有韧性的；同根词：salient（突出的）。",
+skeptical:"skept-（细看/审视，希腊语）+ -ical（形容词后缀）→ 要仔细审视才肯信的 → 怀疑的；同根词：scope（视野/范围）。",
+// COCA 5000-8000
+accelerate:"ac-（向，=ad-）+ celer-（快速）+ -ate（动词后缀）→ 使变快 → 加速；同根词：celerity（敏捷）。",
+bizarre:"源自西班牙语/法语 bizarre（最初指有胡须的/勇敢的，后演变为奇特古怪的）→ 古怪的。",
+coincide:"co-（共同）+ in-（在…上）+ cid-（落下/发生）+ -e → 落在同一时间或位置 → 同时发生/一致；同根词：accident（意外）。",
+dedicate:"de-（加强）+ dic-（宣称/说）+ -ate → 郑重宣告献给 → 奉献/致力于；同根词：indicate（指出）。",
+evaporate:"e-（出）+ vapor（蒸汽）+ -ate（动词后缀）→ 化成蒸汽散出 → 蒸发/消失。",
+fragrant:"fragr-（散发香气）+ -ant（形容词后缀）→ 散发香气的 → 芳香的；名词：fragrance（香味）。",
+humiliate:"humil-（低的/泥土，词根 hum- 土）+ -iate（使…）→ 把人按低到尘埃里 → 羞辱；同根词：humble（谦卑的）。",
+illuminate:"il-（使进入，=in-）+ lumin-（光）+ -ate → 使充满光亮 → 照亮/阐明；同根词：luminous（发光的）。",
+manifest:"mani-（手，=manu-）+ fest-（击打/抓住）→ 一伸手就能摸到看清的 → 表明/显现；同根词：manual（手动的）。",
+nourish:"拉丁语 nutrire（哺育/喂养）→ 词根 nutri- 表“营养”；同根词：nutrition（营养）、nurse（护士）。",
+alleviate:"al-（向，=ad-）+ levi-（轻的）+ -ate（使…）→ 使负担变轻 → 缓解/减轻；同根词：elevate（举起/提升）。",
+benevolent:"bene-（好/善）+ vol-（意愿）+ -ent → 怀有善意的 → 仁慈的；同根词：volunteer（志愿者）、benefit（益处）。",
+clumsy:"源自中古英语 clomsen（冻僵/麻木）+ -y → 手脚僵硬不灵活 → 笨拙的。",
+deceive:"de-（向下/离开正道）+ ceive（拿/抓，=cept-）→ 把人引入圈套 → 欺骗；同根词：receive（接收）、perception（感知）。",
+exquisite:"ex-（彻底）+ quis-（寻找/挑选）+ -ite → 精挑细选出来的 → 精致的；同根词：require（需要）。",
+formidable:"formid-（恐惧/敬畏）+ -able → 令人心生敬畏的 → 艰巨的/强大的。",
+glimpse:"与 gleam（微光）同源 → 一闪而过的微光 → 一瞥。",
+hinder:"古英语 hindrian（拉到后面，与 behind 同源）→ 拖后腿 → 阻碍。",
+intricate:"in-（在里面）+ tric-（纠缠/诡计）+ -ate → 纠缠在一起难以解开的 → 错综复杂的；同根词：trick（花招）。",
+jeopardize:"jeopardy（危险，古法语 jeu parti 势均力敌的赌局）+ -ize（使处于…）→ 使处于危险中 → 危及/损害。",
+ambivalent:"ambi-（两边/双方）+ val-（力量/价值）+ -ent → 两股相反力量拉扯 → 矛盾的/犹豫的；同根词：value（价值）。",
+candid:"cand-（白/发光）+ -id → 洁白无瑕、不藏掖的 → 坦率的；同根词：candle（蜡烛）、candidate（候选人，古罗马穿白袍竞选）。",
+dormant:"dorm-（睡眠）+ -ant（形容词后缀）→ 处于沉睡状态的 → 休眠的/潜在的；同根词：dormitory（宿舍）。",
+eccentric:"ec-（出，=ex-）+ centr-（中心）+ -ic → 偏离常规中心的 → 古怪的/特立独行的；同根词：center（中心）。",
+fortitude:"fort-（强壮/坚固）+ -itude（抽象名词后缀）→ 内心的坚强 → 刚毅/坚韧；同根词：effort（努力）、comfort（安慰）。",
+gratify:"grat-（高兴/感激）+ -ify（使…）→ 使人高兴满足 → 使满足；同根词：grateful（感激的）、gratitude（感恩）。",
+imminent:"im-（向，=in-）+ min-（突出/悬垂）+ -ent → 像巨石悬在头顶随时落下 → 迫在眉睫的；同根词：prominent（突出的）。",
+lucrative:"lucr-（利润/收益）+ -ative（形容词后缀）→ 能带来丰厚利润的 → 有利可图的。",
+meticulous:"拉丁语 meticulosus（原意“胆小怕出错的”，词根 met- 害怕 → 演变为极其小心谨慎）→ 一丝不苟的。",
+obsolete:"ob-（离开）+ sol-（习惯/使用）+ -ete → 不再被习惯使用的 → 过时的/淘汰的。",
+// 温州中考
+environment:"en-（使处于）+ viron-（围绕/圆圈）+ -ment（名词后缀）→ 环绕在周围的一切 → 环境。",
+experience:"ex-（出）+ peri-（尝试/经历）+ -ence（名词后缀）→ 通过尝试得来的 → 经验/经历；同根词：experiment（实验）。",
+encourage:"en-（使…）+ courage（勇气，词根 cour- 心）→ 使充满勇气 → 鼓励；反义词：discourage（使气馁）。",
+communicate:"com-（共同）+ mun-（共享/义务）+ -icate（动词后缀）→ 让信息共享 → 交流/沟通；同根词：community（社区）。",
+tradition:"tra-（横穿/传递，=trans-）+ dit-（给）+ -ion → 代代相传下来的东西 → 传统；同根词：traditional（传统的）。",
+develop:"de-（去掉）+ velop（包裹）→ 把包裹展开、展现出来 → 发展/培养；反义构词：envelope（信封，把信包起来）。",
+celebrate:"celebr-（受尊崇的/聚集的）+ -ate（动词后缀）→ 欢聚一堂表示纪念 → 庆祝；同根词：celebrity（名人）。",
+suggest:"sug-（在下面，=sub-）+ gest-（带来/承载）→ 从下面温和地提出来 → 建议；同根词：suggestion（建议）。",
+protect:"pro-（在前）+ tect-（遮盖）→ 挡在前面遮护 → 保护；同根词：detect（察觉，掀开遮盖）。",
+achieve:"a-（向，=ad-）+ chieve（头/顶点，源自法语 chef）→ 到达顶点 → 实现/达到；同根词：achievement（成就）。",
+advantage:"avant-（在前，法语）+ -age（名词后缀）→ 处于领先位置 → 优势/优点；反义词：disadvantage（劣势）。",
+discover:"dis-（去掉/相反）+ cover（盖子/遮盖）→ 揭开盖子看到里面 → 发现；同根词：discovery（发现）。",
+improve:"im-（使进入）+ prove（利益/价值，古法语 prou）→ 使变得更有价值 → 提高/改善；同根词：improvement（改善）。",
+include:"in-（在里面）+ clud-（关闭）+ -e → 关在范围里面 → 包括；反义词：exclude（排除）。",
+possible:"poss-（能够）+ -ible（可…的）→ 能够做到的 → 可能的；反义词：impossible（不可能的）。",
+// 高考核心
+accompany:"ac-（向，=ad-）+ company（同伴，com-+pan- 一起吃面包）→ 与同伴同行 → 陪伴/伴随。",
+acknowledge:"ac-（加强）+ knowledge（知晓/认知）→ 公开表示知晓并认可 → 承认/致谢。",
+accumulate:"ac-（向/不断）+ cumul-（堆）+ -ate（动词后缀）→ 不断堆高 → 积累；同根词：cumulative（累积的）。",
+adapt:"ad-（向）+ apt-（适合的）→ 使适合新环境 → 适应/改编；对比 adopt（采用/收养）。",
+advocate:"ad-（向）+ voc-（声音/呼喊）+ -ate → 大声疾呼支持某事 → 提倡/主张；同根词：voice（声音）、vocal（发声的）。",
+ambitious:"amb-（周围）+ it-（走）+ -ious（形容词后缀）→ 古罗马竞选者四处拉票 → 有雄心的；同根词：ambition（抱负）。",
+appreciate:"ap-（向，=ad-）+ preci-（价值/价格）+ -ate → 充分认识到价值 → 感激/欣赏；同根词：precious（珍贵的）。",
+appropriate:"ap-（向）+ propri-（自身的/特有的）+ -ate → 恰如其分的 → 恰当的；同根词：proper（合适的）。",
+consequence:"con-（共同/随之）+ sequ-（跟随）+ -ence（名词后缀）→ 紧随其后发生的事 → 后果/结果；同根词：sequence（顺序）。",
+contribute:"con-（共同）+ tribut-（给予/分配）+ -e → 共同拿出一份 → 贡献/捐献；同根词：distribute（分发）。",
+distinguish:"di-（分开）+ stingu-（刺/做记号）+ -ish → 做好记号区分开 → 区分/辨别；同根词：distinct（明显的）。",
+efficient:"ef-（出，=ex-）+ fic-（做）+ -ient → 能高效做出成果的 → 高效的；同根词：effect（效果）。",
+emphasize:"em-（在里面）+ phas-（显现）+ -ize（动词后缀）→ 使清晰凸显出来 → 强调；同根词：emphasis（重点）。",
+establish:"e-（加强）+ stabl-（站稳/稳固）+ -ish（动词后缀）→ 使稳固站立 → 建立/确立；同根词：stable（稳定的）。",
+guarantee:"古法语 guarant（保护人/担保人）→ 提供保障 → 保证/担保；与 warrant（授权/保修）同源。",
+// 外研八上
+pronounce:"pro-（向前/公开）+ nounc-（说/宣告）+ -e → 把音说出来 → 发音；同根词：announce（宣布）。",
+dictionary:"dict-（说/词语）+ -ion + -ary（表场所/书籍）→ 汇集词语的书 → 词典；同根词：predict（预测）。",
+population:"popul-（人民）+ -ation（名词后缀）→ 民众总数 → 人口；同根词：popular（受欢迎的）。",
+university:"uni-（一）+ vers-（转）+ -ity → 汇聚万物为一体的学府 → 大学；同根词：universe（宇宙）。",
+stadium:"希腊语 stadion（古希腊约 185 米的赛跑场地）→ 体育场。",
+crowded:"crowd（人群/挤满）+ -ed（形容词后缀，充满…的）→ 挤满人的 → 拥挤的。",
+describe:"de-（向下/详尽）+ scrib-（写）+ -e → 详尽写下来 → 描述；同根词：script（剧本）、prescribe（开处方）。",
+research:"re-（再三）+ search（搜寻）→ 反复搜寻探索 → 研究。",
+suddenly:"sudden（突然的，sub-+it- 暗中悄悄来到）+ -ly（副词后缀）→ 突然地。",
+accident:"ac-（向）+ cid-（落下/发生）+ -ent → 意外降临的事 → 事故/意外；同根词：incident（事件）。",
+pollution:"pollut-（弄脏/玷污）+ -ion（名词后缀）→ 污染；动词：pollute（污染）。",
+temperature:"temper-（调节/混合适度）+ -ature（名词后缀）→ 冷热调和的程度 → 温度/气温；同根词：temperate（温和的）。",
+// 人教七上
+introduce:"intro-（向内）+ duc-（引导）+ -e → 把人领进圈子里 → 介绍；同根词：produce（生产）、conduct（引导）。",
+cousin:"拉丁语 consobrinus（con- 共同 + sobrinus 姨表亲）→ 堂/表兄弟姐妹。",
+notebook:"note（笔记）+ book（本子）→ 复合词：笔记本。",
+tidy:"古英语 tid（时间/合时宜，与 tide 同源）+ -y → 井然有序、合乎规矩的 → 整洁的。",
+relaxing:"re-（重新）+ lax-（松弛）+ -ing（令人…的）→ 令人放松的；动词：relax（放松）。",
+breakfast:"break（打破）+ fast（禁食/斋戒）→ 打破一整夜不吃东西的状态 → 早餐。",
+vegetable:"veget-（有生机的/生长）+ -able → 充满生机生长的植物 → 蔬菜。",
+sweater:"sweat（出汗）+ -er（表衣物）→ 原指运动保暖发汗穿的针织衫 → 毛衣。",
+festival:"fest-（节日/欢庆）+ -ival → 欢庆的节日；同根词：feast（盛宴）。",
+favorite:"favor（喜爱/偏爱）+ -ite（表人或物）→ 最受偏爱的 → 最喜欢的。",
+geography:"geo-（地球/土地）+ graph-（写/画）+ -y → 描绘大地的学科 → 地理；同根词：geometry（几何）。",
+useful:"use（使用）+ -ful（充满…的，形容词后缀）→ 很有用处的 → 有用的；反义词：useless（无用的）。"
+};
+const PH={};
+const PFX=[["un","否定/相反"],["re","再/回"],["pre","在前/预先"],["dis","否定/分开"],["mis","错误"],["sub","在下面"],["inter","在…之间"],["trans","跨越/转移"],["over","过度/在上"],["under","在下/不足"],["anti","反对"],["auto","自动/自己"],["bi","二/双"],["co","共同"],["con","共同"],["com","共同"],["de","向下/去掉"],["ex","出/前任"],["in","不/向内"],["im","不/向内"],["non","非/不"],["out","向外/超过"],["post","在后"],["pro","向前/支持"],["semi","半"],["super","超级/在上"],["tele","远程"]];
+const SFX=[["tion","名词后缀，表行为/状态"],["sion","名词后缀，表行为/状态"],["ment","名词后缀，表结果/机构"],["ness","名词后缀，表性质/状态"],["ity","名词后缀，表性质"],["ance","名词后缀"],["ence","名词后缀"],["ship","名词后缀，表关系/身份"],["hood","名词后缀，表时期/状态"],["able","形容词后缀，可…的"],["ible","形容词后缀，可…的"],["ous","形容词后缀，充满…的"],["ful","形容词后缀，充满…的"],["less","形容词后缀，无…的"],["ive","形容词后缀，有…倾向的"],["al","形容词/名词后缀"],["ic","形容词后缀"],["ary","形容词/名词后缀"],["ory","形容词/名词后缀"],["ize","动词后缀，使…化"],["ise","动词后缀，使…化"],["ify","动词后缀，使成为"],["ate","动词/形容词后缀"],["ly","副词后缀，…地"],["er","名词后缀，表人/物"],["or","名词后缀，表人/物"],["ist","名词后缀，表…家/者"],["ism","名词后缀，表主义/现象"]];
+function autoEtym(w){
+ const parts=[];
+ const p=PFX.find(([k])=>w.startsWith(k)&&w.length-k.length>=3);
+ const s=SFX.find(([k])=>w.endsWith(k)&&w.length-k.length>=3);
+ if(p)parts.push(`前缀 <b>${p[0]}-</b>（${p[1]}）`);
+ if(s)parts.push(`后缀 <b>-${s[0]}</b>（${s[1]}）`);
+ return parts.length?parts.join(" + "):"";
+}
+const etym=w=>{
+ if(M[w])return `<div class="etym"><b>🧩 词根词缀：</b>${M[w]}</div>`;
+ const a=autoEtym(w);
+ return a?`<div class="etym"><b>🧩 词缀提示：</b>${a}</div>`:"";
+};
+const phTag=w=>PH[w]?` <span style="color:#64748b;font-size:14px;font-weight:400">/${PH[w]}/</span>`:"";
+// COCA 60000 词频参考排序（约值）
+const CR={
+time:55,people:62,year:54,way:84,day:90,thing:92,life:114,child:115,world:125,school:126,
+family:141,student:147,country:175,problem:165,hand:170,place:179,week:185,company:189,question:192,work:117,
+government:143,number:217,night:215,home:214,water:222,money:236,story:257,friend:279,idea:288,health:332,
+book:244,room:226,mother:229,area:231,fact:242,month:246,study:262,eye:249,job:265,word:268,
+business:272,issue:285,side:281,kind:294,head:296,house:221,service:305,father:308,power:312,hour:318,
+game:322,line:325,end:328,member:336,law:342,car:345,city:348,community:354,name:358,president:362,
+region:1148,hospital:1085,journey:2140,weather:1525,attention:625,library:1450,continue:310,market:545,travel:1190,culture:820,
+argue:1120,borrow:3310,convenient:4650,courage:3420,fashion:2410,forecast:4180,garbage:4520,harvest:4390,lecture:3890,muscle:2150,
+arrogant:7950,beneficial:5210,compromise:3840,diligent:11400,embrace:2780,fluctuate:9850,generous:3920,inevitable:3760,negotiate:3250,obstacle:4480,
+adjacent:5890,contemplate:5420,deteriorate:7120,eloquent:9450,frugal:14200,inherent:4860,mundane:8650,nostalgia:8210,resilient:7640,skeptical:5180,
+accelerate:5150,bizarre:5280,coincide:5390,dedicate:5460,evaporate:5580,fragrant:5690,humiliate:5740,illuminate:5820,manifest:5910,nourish:5960,
+alleviate:6120,benevolent:6240,clumsy:6350,deceive:6410,exquisite:6530,formidable:6620,glimpse:6710,hinder:6820,intricate:6910,jeopardize:6970,
+ambivalent:7110,candid:7230,dormant:7340,eccentric:7450,fortitude:7560,gratify:7680,imminent:7750,lucrative:7840,meticulous:7910,obsolete:7960,
+environment:795,experience:475,encourage:1310,communicate:2290,tradition:1480,develop:468,celebrate:2120,suggest:498,protect:965,achieve:1260,
+advantage:1420,discover:1280,improve:985,include:298,possible:445,
+accompany:3180,acknowledge:1940,accumulate:4720,adapt:2690,advocate:2910,ambitious:4580,appreciate:1690,appropriate:1460,consequence:1890,contribute:1380,
+distinguish:3120,efficient:2850,emphasize:2480,establish:1040,guarantee:2640,
+pronounce:4920,dictionary:5120,population:940,university:485,stadium:3290,crowded:3740,describe:685,research:462,suddenly:1015,accident:1620,
+pollution:3580,temperature:1680,
+introduce:1185,cousin:3150,notebook:4680,tidy:9250,relaxing:5640,breakfast:2040,vegetable:2460,sweater:4820,festival:2510,favorite:1360,
+geography:5380,useful:1740
+};
+const cocaRank=w=>CR[w]?`<span class="cr">COCA 排序 ≈ #${CR[w]}</span>`:"";
+const sent=(s,html)=>s.replace("_",html);
+function next(){
+ stat();
+ if(!queue.length){
+  const left=getD().filter(d=>!P[d[1]]).length;
+  $("main").innerHTML=`<div class="card">🎉 本轮完成!<br>${left?`还有 ${left} 个新词可继续学。`:"当前词库已全部学过一遍，可随时继续强化复习！"}</div><button class="btn" id="go">${left?"继续学下一轮新词":"继续强化复习（不限时）"}</button>`;
+  $("go").onclick=()=>{build(true);next()};
+  return;
+ }
+ cur=queue.shift();
+ cur.t=="new"&&!cur.guessed?guess():recall();
+}
+// 阶段1:三明治——中文句中夹一个英文词,先根据语境猜意思
+function guess(){
+ const [r,w,zh,s1]=cur.d;
+ const pool=getD().length>=3?getD():[...getD(),...D];
+ const others=pool.filter(x=>x[1]!=w).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[2]);
+ const opts=[zh,...others].sort(()=>Math.random()-.5);
+ $("main").innerHTML=`<div class="card"><span class="tag">新词 · ${BOOKS[curBook].tag(r)} · 根据语境猜意思</span>${cocaRank(w)}<br>${sent(s1,`<span class="w">${w}</span>`)}${pic(w)}<button class="opt" id="rp" style="margin-top:10px;font-size:15px">🔊 重播英文句子</button></div>`+
+  opts.map(o=>`<button class="opt">${o}</button>`).join("");
+ $("rp").onclick=()=>speakSent(w,0);
+ speakSent(w,0); // 打开新词页面时自动朗读英文句子
+ document.querySelectorAll("#main .opt").forEach(b=>{if(b.id=="rp")return;b.onclick=()=>{
+  document.querySelectorAll("#main .opt").forEach(x=>{if(x.id=="rp")return;x.onclick=null;if(x.textContent==zh)x.classList.add("ok")});
+  if(b.textContent!=zh)b.classList.add("bad");
+  $("main").insertAdjacentHTML("beforeend",`<div class="fb"><b>${w}</b>${phTag(w)} = ${zh}${en(w,0)}${etym(w)}</div><button class="btn" id="c">下一步:回忆拼写</button>`);
+  speak(w);cur.guessed=true;$("c").onclick=()=>{queue.unshift(cur);next()};
+ }});
+}
+// 阶段2:新语境回忆——中文句里留空,拼写出英文词
+function recall(){
+ const [r,w,zh,s1,s2]=cur.d;
+ const s=cur.t=="review"&&Math.random()<.5?s1:s2;
+ const sk=s==s1?0:1;
+ $("main").innerHTML=`<div class="card"><span class="tag">${cur.t=="new"?"新词":"复习"} · 回忆 · 提示:${zh}</span>${cocaRank(w)}<button type="button" class="spk" id="spw">🔊 发音</button><button type="button" class="spk" id="sps">🔊 例句</button><br>${sent(s,`<span class="blank">${"&nbsp;".repeat(6)}</span>`)}</div>
+ <input id="in" autocomplete="off" placeholder="输入英文单词" autofocus><button class="btn" id="ok">确定</button><div class="fb" id="fb"></div>`;
+ $("spw").onclick=()=>{speak(w);$("in").focus()};
+ $("sps").onclick=()=>{speakSent(w,sk);$("in").focus()};
+ $("in").focus();
+ let checked=false;
+ const check=()=>{
+  if(checked){return next()}
+  checked=true;
+  const ans=$("in").value.trim().toLowerCase(),right=ans==w;
+  $("fb").innerHTML=(right?"✅ 正确!":"❌ 正确答案:")+` <b>${w}</b>${phTag(w)}<br>${sent(s,`<span class="w">${w}</span>`)}${en(w,s==s1?0:1)}${etym(w)}${pic(w)}`;
+  speak(w);
+  const p=P[w]||{box:0};
+  if(right){p.box=Math.min(p.box+1,INT.length-1);}else{p.box=0;queue.push({d:cur.d,t:"review"});}
+  p.due=now()+INT[p.box]*DAY;P[w]=p;save();stat();
+  $("ok").textContent="继续";
+ };
+ $("ok").onclick=check;
+ $("in").onkeydown=e=>{if(e.key=="Enter")check()};
+}
+function speak(w){try{const u=new SpeechSynthesisUtterance(w);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u);noVoice()}catch(e){noVoice(1)}}
+function noVoice(f){if(f||!speechSynthesis.getVoices().length){if(!window._nv){window._nv=1;$("stat").insertAdjacentHTML("afterend",'<div class="fb" style="text-align:center;color:#b91c1c">⚠️ 当前浏览器没有可用的语音(系统未安装英文语音),所以听不到声音。请换用 Chrome/Edge,或在系统里安装语音引擎(如 espeak-ng)。</div>')}}}
+function speakSent(w,k){const t=E[w]&&E[w][k];if(!t)return;try{const u=new SpeechSynthesisUtterance(t.replace(/\*/g,""));u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+// ===== 词汇量水平测试:按 COCA 词频分 5 个等级,每级 5 词,四选一 =====
+const T=[
+[1000,[["important","重要的"],["remember","记得"],["different","不同的"],["believe","相信"],["example","例子"]]],
+[2000,[["achieve","实现"],["increase","增加"],["popular","受欢迎的"],["dangerous","危险的"],["society","社会"]]],
+[3000,[["ancient","古代的"],["clarify","澄清"],["fragile","易碎的"],["tremendous","巨大的"],["bargain","便宜货"]]],
+[4000,[["reluctant","不情愿的"],["ambiguous","模棱两可的"],["suppress","压制"],["versatile","多才多艺的"],["hostile","敌对的"]]],
+[5000,[["meticulous","一丝不苟的"],["ephemeral","短暂的"],["ubiquitous","无处不在的"],["pragmatic","务实的"],["scrutinize","仔细审查"]]]];
+const TQ=T.flatMap(([b,ws])=>ws.map(w=>({b,w})));
+let tq,ti,tscore;
+$("vt").onclick=startTest;
+function startTest(){tq=TQ;ti=0;tscore={1000:0,2000:0,3000:0,4000:0,5000:0};tnext()}
+function tnext(){
+ if(ti>=tq.length)return tresult();
+ const {b,w}=tq[ti],all=TQ.map(x=>x.w[1]).filter(z=>z!=w[1]).sort(()=>Math.random()-.5).slice(0,3);
+ const opts=[w[1],...all].sort(()=>Math.random()-.5);
+ $("stat").textContent=`词汇量测试 ${ti+1} / ${tq.length}`;
+ $("main").innerHTML=`<div class="card" style="text-align:center"><span class="tag">选出正确的中文意思</span><br><b style="font-size:34px">${w[0]}</b></div>`+
+  opts.map(o=>`<button class="opt">${o}</button>`).join("")+`<button class="opt" id="dk" style="color:#888">不知道(不要乱猜)</button>`;
+ document.querySelectorAll("#main .opt").forEach(x=>{x.onclick=()=>{
+  if(x.textContent==w[1])tscore[b]++;
+  ti++;tnext()}});
+}
+function updateVtBtn(){
+ const vt=JSON.parse(localStorage.vocabTest||"null");
+ $("vt").textContent=vt?`📊 ≈${Math.round(vt.est)} · 重测`:"📊 测词汇量";
+}
+function tresult(){
+ const est=Object.entries(tscore).reduce((s,[b,c])=>s+c/5*1000,0);
+ const total=Object.values(tscore).reduce((a,c)=>a+c,0);
+ const lvl=est<1000?"入门":est<2000?"初级(约 COCA 1000 词)":est<3000?"初中级(约 COCA 2000 词)":est<4000?"中级(约 COCA 3000 词)":est<5000?"中高级(约 COCA 4000 词)":"高级(COCA 5000+ 词)";
+ localStorage.vocabTest=JSON.stringify({est,date:new Date().toLocaleDateString()});
+ const sb=Math.min(6000,Math.floor(est/1000)*1000+1000);localStorage.startBand=sb;
+ const targetBook="coca_"+(sb/1000)+"k";
+ updateVtBtn();
+ $("stat").textContent="";
+ $("main").innerHTML=`<div class="card" style="text-align:center">估算词汇量<br><b style="font-size:40px;color:#3b82f6">≈ ${Math.round(est)}</b><br>水平:${lvl}<br><span style="font-size:15px">总分 ${total} / 25</span></div>
+ <div class="card" style="margin-top:12px;font-size:16px;line-height:2">${Object.entries(tscore).map(([b,c])=>`前 ${b} 词频段:${"■".repeat(c)}${"□".repeat(5-c)} ${c}/5`).join("<br>")}</div>
+ <div class="fb">将从 COCA ${sb-1000}–${sb} 词频段开始学习。<br>说明:每段抽样 5 词估算,样本很小,结果仅供参考。</div>
+ <button class="btn" id="back">从该词频段开始学习</button><button class="opt" id="again">重新测试</button>`;
+ $("back").onclick=()=>{if(BOOKS[targetBook]){curBook=targetBook;localStorage.book=curBook;book$.value=curBook}build();next()};$("again").onclick=startTest;
+}
+function showWelcome(){
+ $("stat").textContent="首次使用：建议先花 1 分钟测词汇量";
+ $("main").innerHTML=`<div class="card" style="text-align:center">
+  <span class="tag">第一步 · 定级</span><br>
+  <b>先测一下词汇量水平，再开始背单词</b>
+  <div style="font-size:15px;color:#64748b;margin-top:10px;line-height:1.6">共 25 道选词题（覆盖 COCA 1000–5000 词频），测完后自动从最适合你的词频段开始三明治学习。</div>
+ </div>
+ <button class="btn" id="startT">📊 开始词汇量测试</button>
+ <button class="opt" id="skipT" style="color:#64748b">跳过测试，直接从基础开始</button>`;
+ $("startT").onclick=startTest;
+ $("skipT").onclick=()=>{build();next()};
+}
+// ===== 自定义词汇表上传 / 导入 =====
+const BUILTIN_KEYS=new Set(Object.keys(BOOKS));
+function loadCustomBooks(){
+ const list=JSON.parse(localStorage.customBooks||"[]");
+ list.forEach(b=>{
+  BOOKS[b.id]={name:"📁 "+b.name,tag:r=>`${b.name} · ${r}`,words:b.words};
+  (b.extra||[]).forEach(([w,en1,en2,et,rk])=>{
+   if(en1&&!E[w])E[w]=[en1,en2||en1];
+   if(et&&!M[w])M[w]=et;
+   if(rk&&!CR[w])CR[w]=rk;
+  });
+ });
+ curBook=BOOKS[localStorage.book]?localStorage.book:"coca";
+ refreshBookSelect();
+}
+function parseCSVLine(line){
+ const out=[];let cur="",q=false;
+ for(let i=0;i<line.length;i++){
+  const c=line[i];
+  if(c=='"'){q=!q}
+  else if(!q&&(c==","||c=="\t"||c=="|"||c=="，")){out.push(cur.trim());cur=""}
+  else cur+=c;
+ }
+ out.push(cur.trim());
+ return out;
+}
+function parseVocabText(text){
+ text=text.replace(/^\uFEFF/,"").trim();
+ if(!text)return null;
+ let rows=[];
+ if(text.startsWith("[")){
+  try{
+   const arr=JSON.parse(text);
+   rows=arr.map(o=>[o.word||o.en||"",o.zh||o.meaning||"",o.s1||"",o.s2||"",o.enSent||o.sentence||"",o.etym||o.root||"",o.rank||o.coca||""]);
+  }catch(e){return null}
+ }else{
+  rows=text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith("#")).map(parseCSVLine);
+  if(rows.length&&/^(word|单词|english)$/i.test(rows[0][0]))rows.shift();
+ }
+ const words=[],extra=[];
+ rows.forEach((r,idx)=>{
+  const w=(r[0]||"").trim().toLowerCase(), zh=(r[1]||"").trim();
+  if(!w||!zh)return;
+  const s1=(r[2]&&r[2].includes("_"))?r[2]:(r[2]?r[2]+"（_）":`请结合语境记住这个词：_。`);
+  const s2=(r[3]&&r[3].includes("_"))?r[3]:s1;
+  words.push([`#${idx+1}`,w,zh,s1,s2]);
+  const en1=(r[4]||"").trim(), et=(r[5]||"").trim(), rk=parseInt(r[6],10)||0;
+  if(en1||et||rk)extra.push([w,en1,en1,et,rk]);
+ });
+ return words.length?{words,extra}:null;
+}
+function showImport(){
+ const saved=JSON.parse(localStorage.customBooks||"[]");
+ $("stat").textContent="支持 CSV / TXT / JSON 文件上传或直接粘贴";
+ $("main").innerHTML=`<div class="card" style="font-size:15px;line-height:1.7">
+  <span class="tag">📤 导入自定义词汇表</span><br>
+  <b>词库名称</b>
+  <input id="bname" placeholder="例如：温州九年级上册 Unit 1" style="margin-top:6px;font-size:15px;padding:10px">
+  <div style="margin-top:10px"><b>方式 1：上传本地文件（.csv / .txt / .json）</b></div>
+  <input type="file" id="bfile" accept=".csv,.txt,.tsv,.json" style="margin-top:6px;font-size:14px;padding:8px">
+  <div style="margin-top:10px"><b>方式 2：直接粘贴词表（每行至少：单词,中文）</b></div>
+  <textarea id="btxt" placeholder="apple,苹果,我每天吃一个_。,这个红_很甜。,I eat an *apple* every day.,原生词,1850&#10;diligent,勤奋的"></textarea>
+  <div style="font-size:13px;color:#64748b;margin-top:6px">
+   列顺序：<code>单词,中文[,学习句(用_代词),回忆句,英文例句,词根词缀,COCA排序]</code><br>
+   只填前两列（单词,中文）也能直接导入；未填项会自动补全。
+  </div>
+  <div id="imsg" style="margin-top:8px;color:#b91c1c;font-size:14px"></div>
+ </div>
+ <button class="btn" id="doImp">✅ 导入并开始背诵</button>
+ <button class="opt" id="dlTpl" style="font-size:15px">⬇️ 下载示例模板 (.csv)</button>
+ <button class="opt" id="cancelImp" style="color:#64748b;font-size:15px">返回学习</button>
+ ${saved.length?`<div class="card" style="margin-top:12px;font-size:14px"><b>已导入的自定义词库</b>${saved.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span>📁 ${b.name}（${b.words.length} 词）</span><button class="spk" data-del="${b.id}" style="margin:0;background:#fee2e2;color:#b91c1c">删除</button></div>`).join("")}</div>`:""}`;
+ $("bfile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(!$("bname").value.trim())$("bname").value=f.name.replace(/\.[^.]+$/,"");
+  const rd=new FileReader();
+  rd.onload=()=>{$("btxt").value=rd.result};
+  rd.readAsText(f,"UTF-8");
+ };
+ $("dlTpl").onclick=()=>{
+  const tpl="\uFEFFword,meaning,s1,s2,en,etym,coca\nvolunteer,志愿者,周末我去社区当_,做_让我很有成就感,I work as a *volunteer* on weekends.,volunt-(意愿)+-eer(人)→自愿服务的人,2450\nmemory,记忆,这张照片唤起了我的_,多复习能增强_,This photo brings back my *memory*.,memor-(记住)+-y→记忆,1090\n";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([tpl],{type:"text/csv;charset=utf-8"}));a.download="vocab_template.csv";a.click();
+ };
+ $("cancelImp").onclick=()=>{build();next()};
+ $("doImp").onclick=()=>{
+  const parsed=parseVocabText($("btxt").value);
+  if(!parsed){$("imsg").textContent="⚠️ 未识别到有效单词，请检查格式（每行至少：单词,中文）。";return}
+  const name=$("bname").value.trim()||("自定义词库 "+(saved.length+1));
+  const id="custom_"+Date.now();
+  const list=JSON.parse(localStorage.customBooks||"[]");
+  list.push({id,name,words:parsed.words,extra:parsed.extra});
+  localStorage.customBooks=JSON.stringify(list);
+  localStorage.book=id;
+  loadCustomBooks();
+  build();next();
+ };
+ document.querySelectorAll("[data-del]").forEach(btn=>btn.onclick=()=>{
+  const id=btn.dataset.del;
+  const list=JSON.parse(localStorage.customBooks||"[]").filter(b=>b.id!=id);
+  localStorage.customBooks=JSON.stringify(list);
+  delete BOOKS[id];
+  if(curBook==id){curBook="coca";localStorage.book="coca"}
+  refreshBookSelect();
+  showImport();
+ });
+}
+// ===== 合并完整 ECDICT / COCA 词库（7000+ 词） =====
+function mergeExtVocab(){
+ if(!window.EXT_VOCAB||!window.EXT_VOCAB.length)return;
+ const hasIn=bk=>new Set(bk.words.map(d=>d[1]));
+ const sets={};
+ ["coca","coca_1k","coca_2k","coca_3k","coca_4k","coca_5k","coca_6k","coca_7k","coca_8k","wz_zk","gk"].forEach(k=>sets[k]=hasIn(BOOKS[k]));
+ window.EXT_VOCAB.forEach(([w,zh,frq,tags,ph])=>{
+  if(ph)PH[w]=ph;
+  if(frq>0)CR[w]=frq;
+  const band=frq>0?Math.min(8000,Math.ceil(frq/1000)*1000):0;
+  const s1=`请结合语境记住这个高频词：_。`, s2=`根据中文提示写出英文单词：_。`;
+  if(frq>=1&&frq<=8000){
+   const item=[frq,w,zh,s1,s2,band];
+   if(!sets.coca.has(w)){BOOKS.coca.words.push(item);sets.coca.add(w)}
+   const bk="coca_"+(band/1000)+"k";
+   if(BOOKS[bk]&&!sets[bk].has(w)){BOOKS[bk].words.push(item);sets[bk].add(w)}
+  }
+  if(tags.includes("z")&&!sets.wz_zk.has(w)){
+   BOOKS.wz_zk.words.push(["中考",w,zh,s1,s2]);sets.wz_zk.add(w);
+  }
+  if(tags.includes("g")&&!sets.gk.has(w)){
+   BOOKS.gk.words.push(["高考",w,zh,s1,s2]);sets.gk.add(w);
+  }
+ });
+}
+// ===== 查看当前词库所有单词 =====
+function showWordList(){
+ inWordList=true;
+ const b=BOOKS[curBook]||BOOKS.coca, list=b.words;
+ // 汇总全部词库（含自定义词库）去重后的所有词汇
+ const seen=new Set(), allWords=[];
+ Object.values(BOOKS).forEach(bk=>bk.words.forEach(d=>{if(!seen.has(d[1])){seen.add(d[1]);allWords.push(d)}}));
+ let flt="all", expAll=false, limit=100;
+ const cntNew=list.filter(d=>!P[d[1]]).length;
+ const cntMid=list.filter(d=>P[d[1]]&&P[d[1]].box<3).length;
+ const cntOk=list.filter(d=>P[d[1]]&&P[d[1]].box>=3).length;
+ const renderList=()=>{
+  const kw=($("wsearch")?$("wsearch").value:"").trim().toLowerCase();
+  const src=flt=="allbooks"?allWords:list;
+  const rows=src.filter(d=>{
+   const p=P[d[1]];
+   if(flt=="new"&&p)return false;
+   if(flt=="mid"&&(!p||p.box>=3))return false;
+   if(flt=="ok"&&(!p||p.box<3))return false;
+   return !kw||d[1].toLowerCase().includes(kw)||d[2].includes(kw);
+  });
+  const shown=rows.slice(0,limit);
+  $("wlbox").innerHTML=(shown.length?shown.map((d,i)=>{
+   const [r,w,zh,s1]=d, p=P[w];
+   const st=!p?'<span style="color:#94a3b8;font-size:12px">未学</span>':p.box>=3?'<span style="color:#16a34a;font-size:12px">✅ 已掌握</span>':'<span style="color:#2563eb;font-size:12px">学习中</span>';
+   return `<div class="witem${expAll?" open":""}" data-w="${w}">
+    <div class="whead">
+     <div><b>${i+1}. ${w}</b>${phTag(w)} <span style="color:#334155">${zh}</span> ${CR[w]?`<span class="cr" style="margin:0 0 0 4px">#${CR[w]}</span>`:""}</div>
+     <div style="display:flex;align-items:center;gap:5px">${st}<button type="button" class="spk" data-spk="${w}" style="margin:0;padding:2px 8px">🔊</button><button type="button" class="spk" data-go="${w}" style="margin:0;padding:2px 8px;background:#e0e7ff;color:#3730a3">去背</button></div>
+    </div>
+    <div class="wdet">${sent(s1,`<span class="w">${w}</span>`)}${en(w,0)}${etym(w)}</div>
+   </div>`;
+  }).join(""):'<div style="text-align:center;color:#94a3b8;padding:20px">没有匹配的单词</div>')+
+  (rows.length>limit?`<div style="text-align:center;margin-top:12px;display:flex;gap:8px;justify-content:center"><button type="button" class="spk" id="loadMore" style="margin:0;padding:8px 14px;font-size:14px">加载更多（已显示 ${shown.length} / ${rows.length}）</button><button type="button" class="spk" id="loadAll" style="margin:0;padding:8px 14px;font-size:14px">显示全部 ${rows.length} 词</button></div>`:"");
+  if($("loadMore"))$("loadMore").onclick=()=>{limit+=200;renderList()};
+  if($("loadAll"))$("loadAll").onclick=()=>{limit=rows.length;renderList()};
+  $("wlbox").querySelectorAll(".whead").forEach(h=>h.onclick=e=>{
+   if(e.target.dataset.spk||e.target.dataset.go)return;
+   h.parentElement.classList.toggle("open");
+  });
+  $("wlbox").querySelectorAll("[data-spk]").forEach(btn=>btn.onclick=e=>{
+   e.stopPropagation();speak(btn.dataset.spk);
+  });
+  $("wlbox").querySelectorAll("[data-go]").forEach(btn=>btn.onclick=e=>{
+   e.stopPropagation();
+   const target=src.find(x=>x[1]==btn.dataset.go);
+   if(!target)return;
+   inWordList=false;
+   build();
+   queue=[{d:target,t:"new"},...queue.filter(x=>x.d[1]!=target[1])];
+   next();
+  });
+ };
+ $("stat").textContent=`${b.name} · 共 ${list.length} 词（全部词库汇总共 ${allWords.length} 词）`;
+ $("main").innerHTML=`<div class="card" style="padding:18px 16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+   <span class="tag" style="margin:0">📋 ${b.name}（共 ${list.length} 词）</span>
+   <div style="display:flex;gap:6px">
+    <button type="button" class="spk" id="togAll" style="margin:0">展开全部</button>
+    <button type="button" class="spk" id="backLearn" style="margin:0">返回背单词</button>
+   </div>
+  </div>
+  <div class="ftabs">
+   <button class="on" data-f="all">本词库 (${list.length})</button>
+   <button data-f="allbooks">所有词汇 (${allWords.length})</button>
+   <button data-f="new">未学 (${cntNew})</button>
+   <button data-f="mid">学习中 (${cntMid})</button>
+   <button data-f="ok">已掌握 (${cntOk})</button>
+  </div>
+  <input id="wsearch" placeholder="搜索单词或中文意思（支持全量实时搜索）..." style="margin-top:10px;font-size:15px;padding:9px 12px">
+  <div class="wlist" id="wlbox"></div>
+ </div>`;
+ $("backLearn").onclick=()=>{inWordList=false;build();next()};
+ $("togAll").onclick=()=>{expAll=!expAll;$("togAll").textContent=expAll?"收起全部":"展开全部";renderList()};
+ document.querySelectorAll(".ftabs button").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll(".ftabs button").forEach(x=>x.classList.remove("on"));
+  btn.classList.add("on");flt=btn.dataset.f;limit=100;renderList();
+ });
+ $("wsearch").oninput=()=>{limit=100;renderList()};
+ renderList();
+}
+$("vlist").onclick=showWordList;
+$("imp").onclick=()=>{inWordList=false;showImport()};
+$("vt").onclick=()=>{inWordList=false;startTest()};
+mergeExtVocab();
+loadCustomBooks();
+updateVtBtn();
+if(!localStorage.vocabTest){showWelcome()}else{build();next()}
+</script></body></html>
