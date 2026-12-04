@@ -139,10 +139,13 @@ pages.home = () => {
   const t = S.log[today()] || { listen: 0, speak: 0, read: 0, write: 0, review: 0 };
   const due = S.cards.filter(c => c.due <= today()).length;
   view.innerHTML = `
-  <div class="card" style="border-left:5px solid #3b5bdb"><h3>🚀 背单词与 3D 词云球（独立专项）</h3>
-    <p style="margin:8px 0 12px" class="muted">支持 COCA 8000 词频、中考/高考词书、中译英试译、3D 旋转词云记忆球与跨设备同步：</p>
-    <a class="btn" href="vocab-app/sandwich.html" style="text-decoration:none;display:inline-block;background:#5f3dc4;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;margin-right:8px">🥪 进入三明治背单词 + 🌐 词云球</a>
-    <a class="btn alt" href="vocab-app/index.html" style="text-decoration:none;display:inline-block;background:#e7ebff;color:#3b5bdb;padding:10px 16px;border-radius:8px;font-weight:600">📘 基础分类单词卡</a>
+  <div class="card" style="border-left:5px solid #3b5bdb"><h3>🚀 背单词、雅思九册阅读与 3D 词云球（独立专项）</h3>
+    <p style="margin:8px 0 12px" class="muted">支持《雅思词汇九册》4190词故事阅读与背诵、COCA 8000 词频、中高考词书、中译英试译、3D 旋转词云记忆球与跨设备同步：</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="vocab-app/sandwich.html" style="text-decoration:none;display:inline-block;background:#5f3dc4;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600">🥪 进入三明治背单词 + 🌐 词云球</a>
+      <a class="btn" href="vocab-app/ielts.html" style="text-decoration:none;display:inline-block;background:#0d9488;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600">📖 《雅思词汇九册》4190词故事阅读</a>
+      <a class="btn alt" href="vocab-app/index.html" style="text-decoration:none;display:inline-block;background:#e7ebff;color:#3b5bdb;padding:10px 16px;border-radius:8px;font-weight:600">📘 基础分类单词卡</a>
+    </div>
   </div>
   <div class="card"><h3>今日进度</h3><div class="grid">
     <div class="stat">${t.listen}<small>听</small></div>

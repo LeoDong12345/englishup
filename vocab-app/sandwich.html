@@ -80,8 +80,8 @@ body.sphere-open{overflow:hidden}
 #sphereApp.sp-play.sp-showui .sp-fab{opacity:1;pointer-events:auto}
 </style></head><body><div id="app">
 <h1>🥪 三明治法背单词</h1>
-<div class="sub">Paul Nation:在中文语境里夹一个英文词 · <a href="../index.html" style="color:#3b82f6;text-decoration:none">🏠 返回听说读写主页</a></div>
-<div class="bar"><select id="book"></select><button class="opt" id="vvip" style="background:#fef3c7;color:#92400e;font-weight:600">🆓 免费版</button><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vtts" style="background:#e0f2fe;color:#0369a1">🔊 音源:有道</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button><button class="opt" id="vsync">☁️ 同步备份</button></div>
+<div class="sub">Paul Nation:在中文语境里夹一个英文词 · <a href="ielts.html" style="color:#0d9488;text-decoration:none;font-weight:600">📖 雅思九册故事阅读</a> · <a href="../index.html" style="color:#3b82f6;text-decoration:none">🏠 返回听说读写主页</a></div>
+<div class="bar"><select id="book"></select><button class="opt" id="vvip" style="background:#fef3c7;color:#92400e;font-weight:600">🆓 免费版</button><button class="opt" id="vielts" style="background:#ccfbf1;color:#0f766e;font-weight:600">📖 雅思九册</button><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vtts" style="background:#e0f2fe;color:#0369a1">🔊 音源:有道</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button><button class="opt" id="vsync">☁️ 同步备份</button></div>
 <div id="main"></div><div class="stat" id="stat"></div>
 </div>
 
@@ -187,6 +187,7 @@ body.sphere-open{overflow:hidden}
   </div>
 </div>
 <script src="vocab_data.js"></script>
+<script src="ielts_data.js"></script>
 <script>
 // [COCA排名(内容词), 单词, 中文, 学习句(_ 处为该词), 回忆句(新语境)]
 const D=[
@@ -441,7 +442,7 @@ function updateVipBtn(){
  }
 }
 const getFullD=()=>(BOOKS[curBook]||BOOKS.coca).words;
-const getD=()=>isVip()?getFullD():getFullD().slice(0,FREE_LIMIT);
+const getD=()=>{const bk=BOOKS[curBook]||BOOKS.coca;if(isVip())return bk.words;if(bk.vipOnly)return [];return bk.words.slice(0,FREE_LIMIT);};
 const book$=$("book");
 function refreshBookSelect(){
  book$.innerHTML="";
@@ -922,8 +923,8 @@ function next(){
   if(!isVip()&&(freeRemaining()<=0||(fullLeft>0&&freeLeft===0))){
    $("main").innerHTML=`<div class="card" style="text-align:center;border:2px solid #f59e0b">
     <span class="tag" style="background:#f59e0b">👑 会员专享解锁</span><br>
-    <b>免费会员 1000 词学习额度已达上限</b>
-    <div style="font-size:15px;color:#475569;margin-top:8px;line-height:1.6">你目前已累计学习 <b>${totalLearnedCount()}</b> 个单词。升级高级会员即可解锁全部 <b>7000+ COCA 高频词</b>、中考/高考全词库及无限自定义词表！</div>
+    <b>${(BOOKS[curBook]&&BOOKS[curBook].vipOnly)?"当前词册为高级会员专享（1000 词以外进阶词汇）":"免费会员 1000 词学习额度已达上限"}</b>
+    <div style="font-size:15px;color:#475569;margin-top:8px;line-height:1.6">你目前已累计学习 <b>${totalLearnedCount()}</b> 个单词。升级高级会员即可解锁<b>《雅思词汇九册》全部 4190 词</b>、<b>7000+ COCA 高频词</b>、中考/高考全词库及无限自定义词表！</div>
    </div>
    <button class="btn" id="goVip" style="background:linear-gradient(135deg,#f59e0b,#d97706);font-weight:600">👑 立即激活高级会员</button>
    ${totalLearnedCount()?`<button class="opt" id="goRev" style="color:#64748b;font-size:15px">仅继续复习已学的 ${totalLearnedCount()} 个单词</button>`:""}`;
@@ -1357,6 +1358,34 @@ function mergeExtVocab(){
   }
  });
 }
+function mergeIeltsVocab(){
+ if(!window.IELTS_DATA||!window.IELTS_DATA.words)return;
+ const allRows=[], byBook={1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[]};
+ window.IELTS_DATA.words.forEach(r=>{
+  const idx=r[0], w=r[1], zh=r[2], coca=r[3], s1=r[4], s2=r[5]||r[4];
+  if(coca>0&&!CR[w])CR[w]=coca;
+  const bno=Math.min(9,Math.ceil(idx/500));
+  const row=[`第${bno}册#${idx}`,w,zh,s1,s2];
+  allRows.push(row);
+  byBook[bno].push(row);
+ });
+ // 将雅思词书插入到词书下拉框靠前位置，方便一键选择
+ const nextBooks={
+  ielts_all:{name:"📖 雅思四科高频词汇（全九册 4190 词）",tag:r=>`雅思九册 · ${r}`,words:allRows}
+ };
+ for(let b=1;b<=9;b++){
+  const st=(b-1)*500+1, ed=b===9?4190:b*500;
+  nextBooks["ielts_"+b]={
+   name:`📖 雅思词汇 第${b}册（${st}–${ed} 词${b>2?" · 会员":""}）`,
+   tag:r=>`雅思${r}`,
+   words:byBook[b],
+   vipOnly:b>2
+  };
+ }
+ Object.entries(BOOKS).forEach(([k,v])=>{nextBooks[k]=v});
+ Object.keys(BOOKS).forEach(k=>delete BOOKS[k]);
+ Object.assign(BOOKS,nextBooks);
+}
 // ===== 查看当前词库所有单词 =====
 function showWordList(){
  inWordList=true;
@@ -1381,7 +1410,7 @@ function showWordList(){
   const shown=rows.slice(0,limit);
   $("wlbox").innerHTML=(shown.length?shown.map((d,i)=>{
    const [r,w,zh,s1]=d, p=P[w];
-   const locked=!isVip()&&!p&&(i>=FREE_LIMIT||freeRemaining()<=0);
+   const locked=!isVip()&&!p&&((flt!=="allbooks"&&b.vipOnly)||i>=FREE_LIMIT||freeRemaining()<=0);
    const st=locked?'<span style="color:#d97006;font-size:12px">🔒 会员专享</span>':!p?'<span style="color:#94a3b8;font-size:12px">未学</span>':p.box>=3?'<span style="color:#16a34a;font-size:12px">✅ 已掌握</span>':'<span style="color:#2563eb;font-size:12px">学习中</span>';
    return `<div class="witem${expAll?" open":""}" data-w="${w}">
     <div class="whead">
@@ -1469,7 +1498,7 @@ function jumpToLearnWord(word){
  }
  if(!found)return false;
  const idxInBook=(BOOKS[foundBook]||BOOKS.coca).words.indexOf(found);
- if(!isVip()&&!P[word]&&idxInBook>=FREE_LIMIT){
+ if(!isVip()&&!P[word]&&((BOOKS[foundBook]&&BOOKS[foundBook].vipOnly)||idxInBook>=FREE_LIMIT)){
   showVip("该词位于 1000 词以外的高阶词库，升级高级会员即可解锁！");
   return true;
  }
@@ -1497,7 +1526,7 @@ function showVip(alertReason){
     <b>🆓 免费会员</b><br>• 最多学习 <b>1000</b> 个单词<br>• 基础词频与三明治记忆<br>• 3D 词云球基础体验
    </div>
    <div style="padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d">
-    <b style="color:#92400e">👑 高级会员</b><br>• 解锁全部 <b>7000+</b> 单词<br>• COCA 1–8000 & 中高考全库<br>• 无限导入词表 & 全词库词云
+    <b style="color:#92400e">👑 高级会员</b><br>• 解锁《雅思九册》<b>4190</b> 词<br>• 解锁 COCA <b>8000</b> & 中高考全库<br>• 无限导入词表 & 全词库词云
    </div>
   </div>
   <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0">
@@ -1523,7 +1552,7 @@ function showVip(alertReason){
  $("doVip").onclick=submitVip;
  $("vipCode").onkeydown=e=>{if(e.key==="Enter")submitVip()};
 }
-const SYNC_KEYS=["sandwich","vipStatus","ttsMode","customBooks","vocabTest","startBand","book","wordSphere.sets.v1","wordSphere.cfg.v1","englishup_v1","known"];
+const SYNC_KEYS=["sandwich","vipStatus","ttsMode","ieltsCheckin","ieltsBook","ieltsChap","customBooks","vocabTest","startBand","book","wordSphere.sets.v1","wordSphere.cfg.v1","englishup_v1","known"];
 function packSyncData(){
  const data={_ts:new Date().toISOString(),items:{}};
  SYNC_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data.items[k]=v});
@@ -1611,17 +1640,29 @@ function showSync(){
  };
 }
 $("vvip").onclick=()=>showVip();
+$("vielts").onclick=()=>{
+ const m=curBook.match(/^ielts_([1-9])$/);
+ location.href=m?`ielts.html?b=${m[1]}`:"ielts.html";
+};
 $("vtts").onclick=cycleTtsMode;
 $("vlist").onclick=showWordList;
 $("imp").onclick=()=>{inWordList=false;showImport()};
 $("vt").onclick=()=>{inWordList=false;startTest()};
 $("vsync").onclick=showSync;
 mergeExtVocab();
+mergeIeltsVocab();
 loadCustomBooks();
 updateVtBtn();
 updateVipBtn();
 updateTtsBtn();
-if(!localStorage.vocabTest){showWelcome()}else{build();next()}
+(function initStart(){
+ const qp=new URLSearchParams(location.search);
+ const qb=qp.get("book"), qw=qp.get("word");
+ if(qb&&BOOKS[qb]){curBook=qb;localStorage.book=curBook;book$.value=curBook;}
+ if(qw&&jumpToLearnWord(qw))return;
+ if(qb&&BOOKS[qb]){build();next();return;}
+ if(!localStorage.vocabTest){showWelcome()}else{build();next()}
+})();
 
 // ===== 词云记忆球引擎（与三明治词库深度联动） =====
 (function(){
@@ -1893,6 +1934,7 @@ function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=
 function syncFromSandwichBook(silent){
  const bkKey=$("sp_bookSel").value||curBook;
  const bk=BOOKS[bkKey]||BOOKS.coca, fullAll=bk.words||[];
+ if(!isVip()&&bk.vipOnly){toast("👑 该分册为高级会员专享（1000词以外），请先激活会员或选前两册",3000);return;}
  const all=isVip()?fullAll:fullAll.slice(0,FREE_LIMIT);
  const flt=$("sp_flt").value, maxN=+$("sp_cnt").value||50;
  let pool=[];

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《雅思词汇九册》三明治故事阅读 (4190词)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f4f8;color:#1e293b;margin:0;padding:0 0 80px}
+#app{max-width:780px;margin:0 auto;padding:18px 16px}
+h1{font-size:22px;margin:4px 0 6px;text-align:center;color:#0f172a}
+.sub{text-align:center;color:#64748b;font-size:13px;line-height:1.6;margin-bottom:14px}
+.sub a{color:#2563eb;text-decoration:none;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.pill{border:0;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:#334155;box-shadow:0 1px 3px #0001}
+.pill:hover{filter:brightness(.97)}
+.pill.pri{background:#2563eb;color:#fff}
+.pill.mask-on{background:#7c3aed;color:#fff}
+.btabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:7px;margin-bottom:12px}
+.btab{border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font-size:13px;line-height:1.35;color:#334155;transition:.15s}
+.btab b{display:block;font-size:14px;color:#0f172a}
+.btab span{font-size:11px;color:#64748b}
+.btab.on{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 2px #bfdbfe}
+.btab.on b{color:#1d4ed8}
+.btab.locked{background:#f8fafc;color:#94a3b8}
+.card{background:#fff;border-radius:16px;padding:20px 18px;box-shadow:0 4px 14px #0000000d;margin-bottom:14px}
+.intro{font-size:13px;color:#475569;background:#f8fafc;border-left:4px solid #3b82f6;border-radius:8px;padding:10px 12px;line-height:1.65;margin-bottom:12px}
+.checkin{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:#334155;padding:10px 12px;background:#fefce8;border:1px solid #fde68a;border-radius:10px;margin-bottom:12px}
+.checkin label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+.checkin input{width:16px;height:16px;accent-color:#2563eb;cursor:pointer}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ctab{border:0;border-radius:999px;padding:6px 13px;font-size:13px;background:#e2e8f0;color:#334155;cursor:pointer;font-weight:500}
+.ctab.on{background:#2563eb;color:#fff;font-weight:600}
+.chap-title{font-size:19px;font-weight:700;color:#0f172a;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #f1f5f9}
+.story p{font-size:18px;line-height:2.05;color:#1e293b;margin:0 0 16px;text-indent:2em;text-align:justify}
+.iw{color:#1d4ed8;font-weight:700;cursor:pointer;padding:1px 4px;border-radius:5px;background:#eff6ff;transition:background .15s}
+.iw:hover,.iw.active{background:#fde68a;color:#92400e}
+.iw.learned{border-bottom:2px solid #22c55e}
+.izh{color:#64748b;font-size:15px}
+body.hide-zh .izh{background:#e2e8f0;color:transparent;border-radius:5px;padding:0 3px;cursor:pointer;user-select:none;margin:0 2px}
+body.hide-zh .izh.peek{background:#fef3c7;color:#92400e}
+.nav-row{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #f1f5f9}
+.nav-row button{flex:1;padding:11px;border:0;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;background:#eff6ff;color:#1d4ed8}
+.nav-row button.pri{background:#2563eb;color:#fff}
+.nav-row button:disabled{opacity:.4;cursor:default}
+/* 单词表自测 */
+.tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tbar input{flex:1;min-width:180px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+.wtable{width:100%;border-collapse:collapse;font-size:14px}
+.wtable th,.wtable td{padding:9px 8px;border-bottom:1px solid #f1f5f9;text-align:left}
+.wtable th{color:#64748b;font-weight:600;background:#f8fafc;position:sticky;top:0}
+.wtable tr:hover{background:#f8fafc}
+.t-zh{cursor:pointer}
+body.hide-tbl-zh .t-zh{background:#e2e8f0;color:transparent;border-radius:4px;user-select:none}
+body.hide-tbl-zh .t-zh.peek{background:#fef3c7;color:#92400e}
+.mini-btn{border:0;border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer;background:#dbeafe;color:#1d4ed8;font-weight:600}
+/* 底部点词浮层 */
+#dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(740px,calc(100% - 24px));background:#0f172a;color:#fff;border-radius:14px;padding:12px 15px;box-shadow:0 10px 30px #0005;display:none;z-index:90;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#dock .dw{font-size:19px;font-weight:700;color:#fde68a}
+#dock .dph{font-size:13px;color:#94a3b8;margin-left:6px}
+#dock .dzh{font-size:15px;color:#f8fafc;margin-left:8px}
+#dock .dcr{font-size:12px;background:#334155;color:#cbd5e1;padding:2px 7px;border-radius:8px;margin-left:6px}
+#dock .dacts{display:flex;gap:6px;align-items:center}
+#dock button{border:0;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer}
+/* 会员弹窗 */
+#vipModal{position:fixed;inset:0;background:#0007;z-index:120;display:none;align-items:center;justify-content:center;padding:16px}
+#vipBox{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:22px 20px;box-shadow:0 12px 40px #0004;font-size:15px;line-height:1.65}
+#vipBox input{width:100%;padding:10px 12px;font-size:16px;border:2px solid #cbd5e1;border-radius:8px;margin-top:8px;text-transform:uppercase;letter-spacing:1px}
+</style></head><body>
+<div id="app">
+  <h1>📖 《雅思词汇九册》三明治故事阅读</h1>
+  <div class="sub">
+    共 <b>4,190</b> 个雅思四科高频词 · 按 COCA 词频从高到低编入 9 册 42 章通顺中文故事<br>
+    <a id="goSandwichBook" href="sandwich.html?book=ielts_1">🥪 去三明治背本册单词 + 🌐 3D词云</a> ·
+    <a href="sandwich.html?book=ielts_all">📚 雅思全九册背词</a> ·
+    <a href="../index.html">🏠 返回听说读写主页</a>
+  </div>
+
+  <div class="bar">
+    <button type="button" class="pill" id="btnMask">🙈 遮住括号释义（猜词义）</button>
+    <button type="button" class="pill" id="vtts" style="background:#e0f2fe;color:#0369a1">🔊 音源:有道</button>
+    <button type="button" class="pill" id="btnJumpTbl">📋 看本册词表自测</button>
+    <button type="button" class="pill" id="vvip" style="background:#fef3c7;color:#92400e;margin-left:auto">🆓 免费版</button>
+  </div>
+
+  <div class="btabs" id="btabs"></div>
+
+  <div class="card">
+    <div class="intro">
+      <b>💡 Paul Nation 阅读记忆法：</b>第一遍通读故事，遇到<span style="color:#1d4ed8;font-weight:700">蓝色粗体英文词</span>先结合上下文猜意思（<b>点击任意英文词即可发音</b>）；第二天点击上方「🙈 遮住括号释义」再读一遍自测（轻点被遮住的色块可临时偷看）；第 4、7、15、30 天按下方艾宾浩斯打卡复习。
+    </div>
+    <div class="checkin" id="checkinBar"></div>
+    <div class="ctabs" id="ctabs"></div>
+    <h2 class="chap-title" id="chapTitle"></h2>
+    <div class="story" id="storyBody"></div>
+    <div class="nav-row">
+      <button type="button" id="prevChap">← 上一章</button>
+      <button type="button" class="pri" id="practiceBook">🥪 用三明治拼写巩固本册单词</button>
+      <button type="button" id="nextChap">下一章 →</button>
+    </div>
+  </div>
+
+  <div class="card" id="tblCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <b style="font-size:17px" id="tblTitle">📋 本册单词表（按 COCA 序号）</b>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="pill" id="btnTblMask" style="background:#f1f5f9">🙈 遮住词表中文自测</button>
+        <button type="button" class="pill pri" id="btnToggleTbl">展开完整词表</button>
+      </div>
+    </div>
+    <div id="tblWrap" style="display:none;margin-top:10px">
+      <div class="tbar">
+        <input type="text" id="tblSearch" placeholder="搜索本册单词或中文释义...">
+      </div>
+      <div style="max-height:520px;overflow-y:auto;border:1px solid #f1f5f9;border-radius:10px">
+        <table class="wtable">
+          <thead><tr><th style="width:62px">序号</th><th>单词</th><th>中文释义（点遮罩可看）</th><th style="width:86px">COCA</th><th style="width:110px">操作</th></tr></thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="dock">
+  <div>
+    <span class="dw" id="dkW"></span><span class="dph" id="dkPh"></span><span class="dzh" id="dkZh"></span><span class="dcr" id="dkCr"></span>
+  </div>
+  <div class="dacts">
+    <button type="button" id="dkSpk" style="background:#3b82f6;color:#fff">🔊 发音</button>
+    <button type="button" id="dkGo" style="background:#fde68a;color:#78350f">🥪 去三明治拼写</button>
+    <button type="button" id="dkClose" style="background:#334155;color:#cbd5e1">✕</button>
+  </div>
+</div>
+
+<div id="vipModal">
+  <div id="vipBox">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:18px" id="vipTitle">👑 会员权益与激活</b>
+      <button type="button" id="vipClose" style="border:0;background:none;font-size:20px;cursor:pointer;color:#64748b">✕</button>
+    </div>
+    <div id="vipDesc" style="margin-top:8px;color:#475569;font-size:14px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:13px">
+      <div style="padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0">
+        <b>🆓 免费会员</b><br>• 畅读第 1–2 册（前 1000 词）<br>• 三明治学习限 1000 词
+      </div>
+      <div style="padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d">
+        <b style="color:#92400e">👑 高级会员</b><br>• 解锁全九册 4190 雅思词<br>• 解锁 COCA 8000 全词库
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <b style="font-size:14px">🔑 输入会员激活码开通：</b>
+      <input type="text" id="vipInput" placeholder="EUP-LIFE-XXXX-XXXX">
+      <div id="vipMsg" style="font-size:13px;margin-top:6px"></div>
+    </div>
+    <button type="button" id="vipSubmit" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:16px;font-weight:600;cursor:pointer">👑 立即验证并解锁全九册</button>
+  </div>
+</div>
+
+<script src="vocab_data.js"></script>
+<script src="ielts_data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const FREE_LIMIT=1000;
+const P=JSON.parse(localStorage.sandwich||"{}");
+let checkins=JSON.parse(localStorage.ieltsCheckin||"{}");
+const PH={}, WMAP={};
+if(window.EXT_VOCAB){window.EXT_VOCAB.forEach(([w,,,,ph])=>{if(ph)PH[w]=ph})}
+const DATA=window.IELTS_DATA||{words:[],books:[]};
+DATA.words.forEach(r=>{WMAP[r[1]]=r});
+
+// ===== 会员校验（与 sandwich.html 完全共享 vipStatus） =====
+function getVipInfo(){
+ try{
+  const v=JSON.parse(localStorage.vipStatus||"null");
+  if(!v||!v.active)return null;
+  if(v.exp&&v.exp<Date.now())return null;
+  return v;
+ }catch(e){return null}
+}
+const isVip=()=>Boolean(getVipInfo());
+function signVipPart(type,nonce){
+ const str="EUP2026_VIP|"+type+"|"+nonce;
+ let h=2166136261;
+ for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+ return ((h>>>0).toString(36).toUpperCase()+"0000").slice(0,4);
+}
+function verifyVipCode(code){
+ const m=String(code||"").trim().toUpperCase().match(/^EUP-(LIFE|YEAR|MON1)-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+ if(!m)return null;
+ const [,type,nonce,sig]=m;
+ if(signVipPart(type,nonce)!==sig)return null;
+ const days=type==="LIFE"?0:type==="YEAR"?365:30;
+ const label=type==="LIFE"?"终身会员":type==="YEAR"?"年度会员":"月度会员";
+ return {active:true,type,label,code:m[0],exp:days?Date.now()+days*864e5:0,activatedAt:new Date().toISOString()};
+}
+function updateVipUI(){
+ const v=getVipInfo(), btn=$("vvip");
+ if(v){
+  btn.textContent="👑 "+v.label;
+  btn.style.background="linear-gradient(135deg,#fde68a,#f59e0b)";
+  btn.style.color="#78350f";
+ }else{
+  btn.textContent="🆓 免费版 (前1000词)";
+  btn.style.background="#fef3c7";
+  btn.style.color="#92400e";
+ }
+}
+function openVipModal(reason){
+ const v=getVipInfo();
+ $("vipDesc").innerHTML=reason||(v?`✅ 当前已开通 <b>${v.label}</b>，已解锁《雅思词汇九册》全部 4,190 词！`:"免费版支持畅读第 1–2 册（第 1–1000 词），升级高级会员即可解锁第 3–9 册全部 4,190 词。");
+ $("vipMsg").textContent="";
+ $("vipModal").style.display="flex";
+}
+$("vvip").onclick=()=>openVipModal();
+$("vipClose").onclick=()=>$("vipModal").style.display="none";
+$("vipModal").onclick=e=>{if(e.target===$("vipModal"))$("vipModal").style.display="none"};
+$("vipSubmit").onclick=()=>{
+ const info=verifyVipCode($("vipInput").value);
+ if(!info){$("vipMsg").style.color="#dc2626";$("vipMsg").textContent="❌ 激活码无效，请核对后重试。";return;}
+ localStorage.vipStatus=JSON.stringify(info);
+ updateVipUI();
+ renderBookTabs();
+ $("vipMsg").style.color="#16a34a";
+ $("vipMsg").textContent=`🎉 已成功开通「${info.label}」！全部九册已解锁。`;
+ setTimeout(()=>{$("vipModal").style.display="none"},600);
+};
+
+// ===== 跨平台语音引擎（深度兼容 iPad Brave / iOS / 桌面） =====
+const IS_IOS=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const _ttsEl=(()=>{
+ const a=document.createElement("audio");
+ a.setAttribute("playsinline","");a.setAttribute("webkit-playsinline","");
+ a.preload="auto";a.referrerPolicy="no-referrer";a.style.display="none";
+ document.body.appendChild(a);return a;
+})();
+let _audioCtx=null,_audioUnlocked=false,_ttsSeq=0,_ttsWatch=0,_onlineFails=0;
+let _ttsMode=localStorage.ttsMode||"auto";
+function unlockMedia(skipElem){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC){if(!_audioCtx)_audioCtx=new AC();if(_audioCtx.state==="suspended")_audioCtx.resume();}
+ }catch(e){}
+ if(!_audioUnlocked&&!skipElem){
+  _audioUnlocked=true;
+  try{_ttsEl.src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";const p=_ttsEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+ }else if(skipElem)_audioUnlocked=true;
+}
+["touchend","click"].forEach(ev=>document.addEventListener(ev,()=>{if(!_audioUnlocked)unlockMedia(false)},{passive:true}));
+function speakLocal(text){
+ if(!window.speechSynthesis)return;
+ try{
+  if(speechSynthesis.paused)speechSynthesis.resume();
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=1;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+function playUrl(url,seq,onFail){
+ clearTimeout(_ttsWatch);let settled=false;
+ const done=ok=>{if(settled||seq!==_ttsSeq)return;settled=true;clearTimeout(_ttsWatch);_ttsEl.onplaying=null;_ttsEl.onerror=null;if(!ok)onFail()};
+ _ttsEl.onplaying=()=>{_onlineFails=0;done(true)};
+ _ttsEl.onerror=()=>done(false);
+ _ttsWatch=setTimeout(()=>done(false),2200);
+ try{_ttsEl.pause();_ttsEl.src=url;const pr=_ttsEl.play();if(pr&&pr.catch)pr.catch(err=>{if(err&&err.name!=="AbortError")done(false)})}catch(e){done(false)}
+}
+function speak(text){
+ text=String(text||"").trim();if(!text)return;
+ const seq=++_ttsSeq;clearTimeout(_ttsWatch);unlockMedia(true);
+ try{_ttsEl.pause()}catch(e){}
+ try{if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}
+ if(_ttsMode==="local"||navigator.onLine===false||_onlineFails>=3){speakLocal(text);return;}
+ const yd="https://dict.youdao.com/dictvoice?type=2&audio="+encodeURIComponent(text);
+ const gg="https://translate.google.com/translate_tts?ie=UTF-8&q="+encodeURIComponent(text)+"&tl=en&client=tw-ob";
+ if(_ttsMode==="google"){playUrl(gg,seq,()=>playUrl(yd,seq,()=>speakLocal(text)));return;}
+ playUrl(yd,seq,()=>{_onlineFails++;playUrl(gg,seq,()=>{_onlineFails++;speakLocal(text)})});
+}
+function updateTtsBtn(){
+ const map={auto:"🔊 音源:有道",local:"🔊 音源:系统",google:"🔊 音源:谷歌"};
+ $("vtts").textContent=map[_ttsMode]||map.auto;
+}
+$("vtts").onclick=()=>{
+ const order=["auto","local","google"];
+ _ttsMode=order[(order.indexOf(_ttsMode)+1)%order.length];
+ _onlineFails=0;localStorage.ttsMode=_ttsMode;updateTtsBtn();speak("Hello");
+};
+
+// ===== 阅读器状态与渲染 =====
+const params=new URLSearchParams(location.search);
+let curB=Math.max(1,Math.min(9,parseInt(params.get("b")||localStorage.ieltsBook||"1",10)||1));
+if(!isVip()&&curB>2)curB=1;
+let curC=Math.max(0,parseInt(params.get("c")||localStorage.ieltsChap||"0",10)||0);
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderBookTabs(){
+ $("btabs").innerHTML=DATA.books.map(b=>{
+  const locked=!isVip()&&b.book>2;
+  const start=(b.book-1)*500+1, end=b.book===9?4190:b.book*500;
+  const learnedCnt=DATA.words.slice(start-1,end).filter(w=>P[w[1]]).length;
+  return `<button type="button" class="btab${b.book===curB?" on":""}${locked?" locked":""}" data-b="${b.book}">
+   <b>${locked?"🔒 ":""}第 ${b.book} 册</b>
+   <span>词 ${b.range} · 已背 ${learnedCnt}/${end-start+1}</span>
+  </button>`;
+ }).join("");
+ $("btabs").querySelectorAll(".btab").forEach(btn=>btn.onclick=()=>{
+  const bno=+btn.dataset.b;
+  if(!isVip()&&bno>2){
+   openVipModal(`🔒 <b>第 ${bno} 册（词 ${(bno-1)*500+1}–${bno===9?4190:bno*500}）</b>属于 1000 词以外的进阶词库。免费会员可畅读第 1–2 册（前 1000 词），激活高级会员即可解锁全部九册！`);
+   return;
+  }
+  curB=bno;curC=0;
+  localStorage.ieltsBook=curB;localStorage.ieltsChap=0;
+  renderAll();
+ });
+}
+
+function renderCheckin(){
+ const days=["学习日","第2天","第4天","第7天","第15天","第30天"];
+ const key=`b${curB}_c${curC}`;
+ const curArr=checkins[key]||[];
+ $("checkinBar").innerHTML=`<b>📅 本章艾宾浩斯打卡：</b>`+days.map((d,i)=>`
+  <label><input type="checkbox" data-ck="${i}" ${curArr.includes(i)?"checked":""}>${d}</label>
+ `).join("");
+ $("checkinBar").querySelectorAll("input").forEach(chk=>chk.onchange=()=>{
+  const idx=+chk.dataset.ck;
+  const set=new Set(checkins[key]||[]);
+  if(chk.checked)set.add(idx);else set.delete(idx);
+  checkins[key]=[...set];
+  localStorage.ieltsCheckin=JSON.stringify(checkins);
+ });
+}
+
+const INLINE_RE=/([A-Za-z][A-Za-z\-']*)（([^（）]*(?:（[^（）]*）[^（）]*)*)）/g;
+function formatPara(p){
+ let out="",last=0,m;
+ INLINE_RE.lastIndex=0;
+ while((m=INLINE_RE.exec(p))!==null){
+  out+=esc(p.slice(last,m.index));
+  const rawW=m[1], lw=rawW.toLowerCase(), zh=m[2];
+  const cls=P[lw]?"iw learned":"iw";
+  out+=`<span class="${cls}" data-w="${esc(lw)}" data-zh="${esc(zh)}">${esc(rawW)}</span><span class="izh">（${esc(zh)}）</span>`;
+  last=m.index+m[0].length;
+ }
+ out+=esc(p.slice(last));
+ return `<p>${out}</p>`;
+}
+
+function showDock(lw,fallbackZh,el){
+ document.querySelectorAll(".iw.active").forEach(x=>x.classList.remove("active"));
+ if(el)el.classList.add("active");
+ const row=WMAP[lw];
+ const zh=row?row[2]:fallbackZh;
+ const coca=row&&row[3]?`COCA #${row[3]}`:"雅思变体/拓展";
+ $("dkW").textContent=lw;
+ $("dkPh").textContent=PH[lw]?`/${PH[lw]}/`:"";
+ $("dkZh").textContent=zh;
+ $("dkCr").textContent=(row?`第${row[0]}词 · `:"")+coca;
+ $("dock").style.display="flex";
+ $("dkSpk").onclick=()=>speak(lw);
+ $("dkGo").onclick=()=>{location.href=`sandwich.html?book=ielts_${curB}&word=${encodeURIComponent(lw)}`};
+ speak(lw);
+}
+$("dkClose").onclick=()=>$("dock").style.display="none";
+
+function renderStory(){
+ const bObj=DATA.books[curB-1];
+ if(!bObj)return;
+ if(curC>=bObj.chapters.length)curC=0;
+ $("goSandwichBook").href=`sandwich.html?book=ielts_${curB}`;
+ $("practiceBook").onclick=()=>{location.href=`sandwich.html?book=ielts_${curB}`};
+ $("ctabs").innerHTML=bObj.chapters.map((c,i)=>`<button type="button" class="ctab${i===curC?" on":""}" data-c="${i}">第 ${i+1} 章</button>`).join("");
+ $("ctabs").querySelectorAll(".ctab").forEach(btn=>btn.onclick=()=>{
+  curC=+btn.dataset.c;localStorage.ieltsChap=curC;renderStory();renderCheckin();window.scrollTo({top:0,behavior:"smooth"});
+ });
+ const chap=bObj.chapters[curC];
+ $("chapTitle").textContent=`第 ${curB} 册 · ${chap.title}`;
+ $("storyBody").innerHTML=chap.paragraphs.map(formatPara).join("");
+ $("storyBody").querySelectorAll(".iw").forEach(sp=>sp.onclick=()=>showDock(sp.dataset.w,sp.dataset.zh,sp));
+ $("storyBody").querySelectorAll(".izh").forEach(sp=>sp.onclick=()=>{if(document.body.classList.contains("hide-zh"))sp.classList.toggle("peek")});
+ $("prevChap").disabled=(curB===1&&curC===0);
+ $("nextChap").disabled=(curB===9&&curC===bObj.chapters.length-1);
+}
+
+$("prevChap").onclick=()=>{
+ if(curC>0){curC--;}
+ else if(curB>1){curB--;curC=DATA.books[curB-1].chapters.length-1;}
+ localStorage.ieltsBook=curB;localStorage.ieltsChap=curC;
+ renderAll();window.scrollTo({top:0,behavior:"smooth"});
+};
+$("nextChap").onclick=()=>{
+ const bObj=DATA.books[curB-1];
+ if(curC<bObj.chapters.length-1){curC++;}
+ else if(curB<9){
+  if(!isVip()&&curB+1>2){
+   openVipModal("🎉 恭喜读完前两册（1000 词）！激活高级会员即可继续畅读第 3–9 册（词 1001–4190）。");
+   return;
+  }
+  curB++;curC=0;
+ }
+ localStorage.ieltsBook=curB;localStorage.ieltsChap=curC;
+ renderAll();window.scrollTo({top:0,behavior:"smooth"});
+};
+
+$("btnMask").onclick=()=>{
+ const on=document.body.classList.toggle("hide-zh");
+ document.querySelectorAll(".izh.peek").forEach(x=>x.classList.remove("peek"));
+ $("btnMask").classList.toggle("mask-on",on);
+ $("btnMask").textContent=on?"👀 显示括号释义":"🙈 遮住括号释义（猜词义）";
+};
+
+// ===== 本册单词表自测 =====
+function renderTable(){
+ const start=(curB-1)*500+1, end=curB===9?4190:curB*500;
+ $("tblTitle").textContent=`📋 第 ${curB} 册单词表（词 ${start}–${end}，共 ${end-start+1} 词）`;
+ if($("tblWrap").style.display==="none")return;
+ const kw=($("tblSearch").value||"").trim().toLowerCase();
+ const slice=DATA.words.slice(start-1,end).filter(r=>!kw||r[1].includes(kw)||r[2].includes(kw));
+ $("tblBody").innerHTML=slice.map(([idx,w,zh,coca])=>{
+  const st=P[w]?(P[w].box>=3?"✅":"📘"):"";
+  return `<tr>
+   <td style="color:#64748b">${idx} ${st}</td>
+   <td><b style="color:#1d4ed8;cursor:pointer" data-spk="${esc(w)}">${esc(w)}</b>${PH[w]?` <span style="color:#94a3b8;font-size:12px">/${esc(PH[w])}/</span>`:""}</td>
+   <td class="t-zh">${esc(zh)}</td>
+   <td style="color:#64748b;font-size:12px">${coca||"变体/拓展"}</td>
+   <td><button type="button" class="mini-btn" data-spk="${esc(w)}">🔊</button> <button type="button" class="mini-btn" style="background:#ede9fe;color:#5b21b6" data-go="${esc(w)}">去背</button></td>
+  </tr>`;
+ }).join("");
+ $("tblBody").querySelectorAll("[data-spk]").forEach(el=>el.onclick=()=>speak(el.dataset.spk));
+ $("tblBody").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{location.href=`sandwich.html?book=ielts_${curB}&word=${encodeURIComponent(el.dataset.go)}`});
+ $("tblBody").querySelectorAll(".t-zh").forEach(td=>td.onclick=()=>{if(document.body.classList.contains("hide-tbl-zh"))td.classList.toggle("peek")});
+}
+$("btnToggleTbl").onclick=()=>{
+ const open=$("tblWrap").style.display==="none";
+ $("tblWrap").style.display=open?"block":"none";
+ $("btnToggleTbl").textContent=open?"收起词表":"展开完整词表";
+ if(open)renderTable();
+};
+$("btnJumpTbl").onclick=()=>{
+ $("tblWrap").style.display="block";
+ $("btnToggleTbl").textContent="收起词表";
+ renderTable();
+ $("tblCard").scrollIntoView({behavior:"smooth"});
+};
+$("btnTblMask").onclick=()=>{
+ const on=document.body.classList.toggle("hide-tbl-zh");
+ document.querySelectorAll(".t-zh.peek").forEach(x=>x.classList.remove("peek"));
+ $("btnTblMask").textContent=on?"👀 显示词表中文":"🙈 遮住词表中文自测";
+};
+$("tblSearch").oninput=renderTable;
+
+function renderAll(){
+ renderBookTabs();
+ renderCheckin();
+ renderStory();
+ renderTable();
+}
+updateVipUI();
+updateTtsBtn();
+renderAll();
+</script>
+</body></html>
