@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh"><head><meta charset="UTF-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>三明治法背单词 (COCA 词频)</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#f0f4f8;margin:0;display:flex;justify-content:center}
@@ -81,7 +81,7 @@ body.sphere-open{overflow:hidden}
 </style></head><body><div id="app">
 <h1>🥪 三明治法背单词</h1>
 <div class="sub">Paul Nation:在中文语境里夹一个英文词 · <a href="../index.html" style="color:#3b82f6;text-decoration:none">🏠 返回听说读写主页</a></div>
-<div class="bar"><select id="book"></select><button class="opt" id="vvip" style="background:#fef3c7;color:#92400e;font-weight:600">🆓 免费版</button><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button><button class="opt" id="vsync">☁️ 同步备份</button></div>
+<div class="bar"><select id="book"></select><button class="opt" id="vvip" style="background:#fef3c7;color:#92400e;font-weight:600">🆓 免费版</button><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vtts" style="background:#e0f2fe;color:#0369a1">🔊 音源:有道</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button><button class="opt" id="vsync">☁️ 同步备份</button></div>
 <div id="main"></div><div class="stat" id="stat"></div>
 </div>
 
@@ -1031,8 +1031,45 @@ function recall(){
  $("ok").onclick=check;
  $("in").onkeydown=e=>{if(e.key=="Enter")check()};
 }
-// ===== 自然语音引擎：优先自然在线 TTS，失败或离线时自动挑选系统最高质量神经网络英文语音 =====
-let _ttsAudio=null, _bestVoice=null;
+// ===== 跨平台语音引擎（深度兼容 iPad Brave / iOS Safari / 国内直连 / 桌面端） =====
+const IS_IOS=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const _ttsEl=(()=>{
+ const a=document.createElement("audio");
+ a.setAttribute("playsinline","");
+ a.setAttribute("webkit-playsinline","");
+ a.preload="auto";
+ a.referrerPolicy="no-referrer";
+ a.style.display="none";
+ document.body.appendChild(a);
+ return a;
+})();
+let _audioCtx=null, _audioUnlocked=false, _bestVoice=null, _ttsSeq=0, _ttsWatch=0, _onlineFails=0;
+let _ttsMode=localStorage.ttsMode||"auto"; // auto(有道优先) | local(本机系统) | google(谷歌美音)
+
+function unlockMediaSession(skipElem){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC){
+   if(!_audioCtx)_audioCtx=new AC();
+   if(_audioCtx.state==="suspended")_audioCtx.resume();
+   if(!_audioUnlocked){
+    const b=_audioCtx.createBuffer(1,1,22050), s=_audioCtx.createBufferSource();
+    s.buffer=b;s.connect(_audioCtx.destination);if(s.start)s.start(0);
+   }
+  }
+ }catch(e){}
+ if(!_audioUnlocked&&!skipElem){
+  _audioUnlocked=true;
+  try{
+   _ttsEl.src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+   const p=_ttsEl.play();if(p&&p.catch)p.catch(()=>{});
+  }catch(e){}
+ }else if(skipElem){
+  _audioUnlocked=true;
+ }
+}
+["touchend","click"].forEach(ev=>document.addEventListener(ev,()=>{if(!_audioUnlocked)unlockMediaSession(false)},{passive:true}));
+
 function pickBestEnVoice(){
  if(!window.speechSynthesis)return null;
  const vs=speechSynthesis.getVoices().filter(v=>/^en(-|_|$)/i.test(v.lang));
@@ -1050,42 +1087,91 @@ function pickBestEnVoice(){
  return vs.slice().sort((a,b)=>score(b)-score(a))[0];
 }
 if(window.speechSynthesis){
- _bestVoice=pickBestEnVoice();
- speechSynthesis.onvoiceschanged=()=>{_bestVoice=pickBestEnVoice()};
+ try{_bestVoice=pickBestEnVoice();speechSynthesis.onvoiceschanged=()=>{_bestVoice=pickBestEnVoice()}}catch(e){}
 }
 function speakLocal(text,rate){
+ if(!window.speechSynthesis){noVoice(1);return false}
  try{
+  if(speechSynthesis.paused)speechSynthesis.resume();
+  // iOS WebKit 修复：仅在确实处于播放/排队状态时才调用 cancel()，避免空队列 cancel 吞掉新语音
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
-  u.lang="en-US";u.rate=rate||1;
-  const v=_bestVoice||pickBestEnVoice();
-  if(v)u.voice=v;
-  speechSynthesis.cancel();
+  u.lang="en-US";u.rate=rate||1;u.volume=1;
+  // iOS/iPadOS 上不强绑未下载的 voice 对象，直接用系统默认美音最稳妥
+  if(!IS_IOS){const v=_bestVoice||pickBestEnVoice();if(v)u.voice=v;}
   speechSynthesis.speak(u);
-  noVoice();
- }catch(e){noVoice(1)}
+  return true;
+ }catch(e){noVoice(1);return false}
+}
+function playOnlineUrl(url,rate,seq,onFail){
+ clearTimeout(_ttsWatch);
+ let settled=false;
+ const done=ok=>{
+  if(settled||seq!==_ttsSeq)return;
+  settled=true;clearTimeout(_ttsWatch);
+  _ttsEl.onplaying=null;_ttsEl.onerror=null;
+  if(!ok)onFail();
+ };
+ _ttsEl.onplaying=()=>{_onlineFails=0;done(true)};
+ _ttsEl.onerror=()=>done(false);
+ _ttsWatch=setTimeout(()=>done(false),2200);
+ try{
+  _ttsEl.pause();
+  _ttsEl.src=url;
+  _ttsEl.playbackRate=rate||1;
+  const pr=_ttsEl.play();
+  if(pr&&pr.catch)pr.catch(err=>{if(err&&err.name!=="AbortError")done(false)});
+ }catch(e){done(false)}
 }
 function speakText(text,rate){
  text=String(text||"").trim();
  if(!text)return;
- try{if(_ttsAudio){_ttsAudio.pause();_ttsAudio.src=""}}catch(e){}
- try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
- if(navigator.onLine!==false&&text.length<=180){
-  const a=new Audio();
-  a.referrerPolicy="no-referrer";
-  a.src="https://translate.google.com/translate_tts?ie=UTF-8&q="+encodeURIComponent(text)+"&tl=en&client=tw-ob";
-  a.playbackRate=rate||1;
-  _ttsAudio=a;
-  let fellBack=false;
-  const fb=()=>{if(fellBack||_ttsAudio!==a)return;fellBack=true;speakLocal(text,rate)};
-  a.onerror=fb;
-  const pr=a.play();
-  if(pr&&pr.catch)pr.catch(err=>{if(err&&err.name!=="AbortError")fb()});
+ const seq=++_ttsSeq;
+ clearTimeout(_ttsWatch);
+ unlockMediaSession(true);
+ try{_ttsEl.pause()}catch(e){}
+ try{if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}
+ const ydUrl="https://dict.youdao.com/dictvoice?type=2&audio="+encodeURIComponent(text);
+ const ggUrl="https://translate.google.com/translate_tts?ie=UTF-8&q="+encodeURIComponent(text)+"&tl=en&client=tw-ob";
+ if(_ttsMode==="local"||navigator.onLine===false||(_ttsMode==="auto"&&_onlineFails>=2&&text.length>180)){
+  speakLocal(text,rate);
   return;
  }
- speakLocal(text,rate);
+ if(_ttsMode==="google"){
+  playOnlineUrl(ggUrl,rate,seq,()=>playOnlineUrl(ydUrl,rate,seq,()=>speakLocal(text,rate)));
+  return;
+ }
+ // 默认 auto：优先使用国内/海外均可直连且不受 Brave 谷歌拦截影响的有道真人/合成美音
+ if(_onlineFails>=3){
+  // 若当前网络完全屏蔽外部音频，则在点击手势内同步走系统原生语音，确保 iPad 必能发声
+  speakLocal(text,rate);
+  return;
+ }
+ playOnlineUrl(ydUrl,rate,seq,()=>{
+  _onlineFails++;
+  playOnlineUrl(ggUrl,rate,seq,()=>{
+   _onlineFails++;
+   speakLocal(text,rate);
+  });
+ });
+}
+function updateTtsBtn(){
+ const btn=$("vtts");if(!btn)return;
+ const map={auto:"🔊 音源:有道",local:"🔊 音源:系统",google:"🔊 音源:谷歌"};
+ btn.textContent=map[_ttsMode]||map.auto;
+}
+function cycleTtsMode(){
+ const order=["auto","local","google"];
+ _ttsMode=order[(order.indexOf(_ttsMode)+1)%order.length];
+ _onlineFails=0;
+ localStorage.ttsMode=_ttsMode;
+ updateTtsBtn();
+ speakText("Hello",1);
+ const tip={auto:"已切换为「有道在线美音」（推荐 iPad Brave 使用，免翻墙直连）",local:"已切换为「iPad/本机系统原生语音」（离线可用；若无声请检查 iPad 控制中心是否开启了静音模式，或点地址栏狮子图标将指纹保护设为标准）",google:"已切换为「谷歌在线美音」（需网络可访问 Google，超时自动回退有道）"}[_ttsMode];
+ $("stat").textContent="🔊 "+tip;
 }
 function speak(w){speakText(w,1)}
-function noVoice(f){if(f||(window.speechSynthesis&&!speechSynthesis.getVoices().length)){if(!window._nv&&navigator.onLine===false){window._nv=1;$("stat").insertAdjacentHTML("afterend",'<div class="fb" style="text-align:center;color:#b91c1c">⚠️ 当前处于离线且未检测到系统英文语音。可在 Mac「系统设置 → 辅助功能 → 朗读内容 → 系统声音」下载增强版美式英语语音。</div>')}}}
+function noVoice(f){if(f&&!window._nv){window._nv=1;$("stat").insertAdjacentHTML("afterend",'<div class="fb" style="text-align:center;color:#b91c1c">⚠️ 未检测到可用语音。在 iPad Brave 上建议点击顶部「🔊 音源:有道」，并确认 iPad 控制中心未开启静音模式。</div>')}}
 function speakSent(w,k){const t=E[w]&&E[w][k];if(!t)return;speakText(t.replace(/\*/g,""),0.92)}
 // ===== 词汇量水平测试:按 COCA 词频分 5 个等级,每级 5 词,四选一 =====
 const T=[
@@ -1437,7 +1523,7 @@ function showVip(alertReason){
  $("doVip").onclick=submitVip;
  $("vipCode").onkeydown=e=>{if(e.key==="Enter")submitVip()};
 }
-const SYNC_KEYS=["sandwich","vipStatus","customBooks","vocabTest","startBand","book","wordSphere.sets.v1","wordSphere.cfg.v1","englishup_v1","known"];
+const SYNC_KEYS=["sandwich","vipStatus","ttsMode","customBooks","vocabTest","startBand","book","wordSphere.sets.v1","wordSphere.cfg.v1","englishup_v1","known"];
 function packSyncData(){
  const data={_ts:new Date().toISOString(),items:{}};
  SYNC_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data.items[k]=v});
@@ -1525,6 +1611,7 @@ function showSync(){
  };
 }
 $("vvip").onclick=()=>showVip();
+$("vtts").onclick=cycleTtsMode;
 $("vlist").onclick=showWordList;
 $("imp").onclick=()=>{inWordList=false;showImport()};
 $("vt").onclick=()=>{inWordList=false;startTest()};
@@ -1533,6 +1620,7 @@ mergeExtVocab();
 loadCustomBooks();
 updateVtBtn();
 updateVipBtn();
+updateTtsBtn();
 if(!localStorage.vocabTest){showWelcome()}else{build();next()}
 
 // ===== 词云记忆球引擎（与三明治词库深度联动） =====
@@ -1696,13 +1784,14 @@ cv.addEventListener("pointermove",e=>{
  const m=Math.hypot(vel.x,vel.y);if(m>8){vel.x*=8/m;vel.y*=8/m}
  lastPt={x:e.clientX,y:e.clientY};lastT=now;lastInteract=now;
 });
-function endDrag(e){
+function endDrag(){
  if(!dragging)return;dragging=false;lastInteract=performance.now();
  if(performance.now()-lastT>80){vel.x=vel.y=0}
- if(moved<8&&e)tap(e.clientX,e.clientY);
 }
 cv.addEventListener("pointerup",endDrag);
 cv.addEventListener("pointercancel",()=>{dragging=false});
+// 使用标准 click 事件触发点词朗读，确保 iPadOS WebKit / Brave 授予完整音频播放手势权限
+cv.addEventListener("click",e=>{if(moved<8)tap(e.clientX,e.clientY)});
 
 function hit(x,y){
  let best=null;

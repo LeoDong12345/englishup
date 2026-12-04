@@ -2,6 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>基础英语单词</title>
 <style>
@@ -50,7 +51,19 @@ cat$.onchange=()=>{cat=cat$.value;i=0;render()};
 $("t1").onclick=()=>{mode=1;render()};$("t2").onclick=()=>{mode=2;render()};
 const list=()=>cat=="全部"?all:W[cat];
 const save=()=>localStorage.known=JSON.stringify([...known]);
-const speak=w=>{try{const u=new SpeechSynthesisUtterance(w);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const _ttsEl=(()=>{const a=document.createElement("audio");a.setAttribute("playsinline","");a.setAttribute("webkit-playsinline","");a.referrerPolicy="no-referrer";a.style.display="none";document.body.appendChild(a);return a})();
+let _seq=0,_wt=0,_fails=0;
+const speak=w=>{
+ w=String(w||"").trim();if(!w)return;
+ const seq=++_seq;clearTimeout(_wt);
+ const local=()=>{try{if(!window.speechSynthesis)return;if(speechSynthesis.paused)speechSynthesis.resume();if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="en-US";speechSynthesis.speak(u)}catch(e){}};
+ if(localStorage.ttsMode==="local"||navigator.onLine===false||_fails>=3){local();return}
+ let done=false;
+ const fin=ok=>{if(done||seq!==_seq)return;done=true;clearTimeout(_wt);if(!ok){_fails++;local()}};
+ _ttsEl.onplaying=()=>{_fails=0;fin(true)};_ttsEl.onerror=()=>fin(false);
+ _wt=setTimeout(()=>fin(false),2200);
+ try{_ttsEl.pause();_ttsEl.src="https://dict.youdao.com/dictvoice?type=2&audio="+encodeURIComponent(w);const p=_ttsEl.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=="AbortError")fin(false)})}catch(e){fin(false)}
+};
 function render(){
  $("t1").className=mode==1?"on":"";$("t2").className=mode==2?"on":"";
  $("stat").textContent=`已掌握 ${known.size} / ${all.length}`+(mode==2?` | 得分 ${score}/${total}`:"");

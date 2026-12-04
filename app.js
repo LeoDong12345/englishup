@@ -21,34 +21,85 @@ const $ = (s, r = document) => r.querySelector(s);
 const view = $("#view");
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const norm = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean);
-let rate = 1, _ttsAudio = null;
+const IS_IOS = /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const _ttsEl = (() => {
+  const a = document.createElement("audio");
+  a.setAttribute("playsinline", "");
+  a.setAttribute("webkit-playsinline", "");
+  a.preload = "auto";
+  a.referrerPolicy = "no-referrer";
+  a.style.display = "none";
+  document.body.appendChild(a);
+  return a;
+})();
+let rate = 1, _audioCtx = null, _unlocked = false, _ttsSeq = 0, _ttsWatch = 0, _onlineFails = 0;
+function _unlockAudio(skipElem) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      if (!_audioCtx) _audioCtx = new AC();
+      if (_audioCtx.state === "suspended") _audioCtx.resume();
+    }
+  } catch (e) {}
+  if (!_unlocked && !skipElem) {
+    _unlocked = true;
+    try {
+      _ttsEl.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+      const p = _ttsEl.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  } else if (skipElem) _unlocked = true;
+}
+["touchend", "click"].forEach(ev => document.addEventListener(ev, () => { if (!_unlocked) _unlockAudio(false); }, { passive: true }));
+
 function speak(text, r) {
   text = String(text || "").trim();
   if (!text) return;
-  try { if (_ttsAudio) { _ttsAudio.pause(); _ttsAudio.src = ""; } } catch (e) {}
-  speechSynthesis.cancel();
-  const spd = r || rate;
-  const fallback = () => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = spd;
-    const vs = speechSynthesis.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
-    const best = vs.sort((a, b) => (/Google US|Natural|Enhanced|Premium|Samantha|Ava|Alex/i.test(b.name) ? 1 : 0) - (/Google US|Natural|Enhanced|Premium|Samantha|Ava|Alex/i.test(a.name) ? 1 : 0))[0];
-    if (best) u.voice = best;
-    speechSynthesis.speak(u);
+  const seq = ++_ttsSeq, spd = r || rate;
+  clearTimeout(_ttsWatch);
+  _unlockAudio(true);
+  try { _ttsEl.pause(); } catch (e) {}
+  try { if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {}
+  const speakLocal = () => {
+    if (!window.speechSynthesis) return;
+    try {
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = spd; u.volume = 1;
+      if (!IS_IOS) {
+        const vs = speechSynthesis.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+        const best = vs.sort((a, b) => (/Google US|Natural|Enhanced|Premium|Samantha|Ava|Alex/i.test(b.name) ? 1 : 0) - (/Google US|Natural|Enhanced|Premium|Samantha|Ava|Alex/i.test(a.name) ? 1 : 0))[0];
+        if (best) u.voice = best;
+      }
+      speechSynthesis.speak(u);
+    } catch (e) {}
   };
-  if (navigator.onLine !== false && text.length <= 180) {
-    const a = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&q=" + encodeURIComponent(text) + "&tl=en&client=tw-ob");
-    a.referrerPolicy = "no-referrer";
-    a.playbackRate = spd;
-    _ttsAudio = a;
+  const playUrl = (url, onFail) => {
+    clearTimeout(_ttsWatch);
     let done = false;
-    const fb = () => { if (done || _ttsAudio !== a) return; done = true; fallback(); };
-    a.onerror = fb;
-    const p = a.play();
-    if (p && p.catch) p.catch(err => { if (err && err.name !== "AbortError") fb(); });
+    const finish = ok => {
+      if (done || seq !== _ttsSeq) return;
+      done = true; clearTimeout(_ttsWatch);
+      _ttsEl.onplaying = null; _ttsEl.onerror = null;
+      if (!ok) onFail();
+    };
+    _ttsEl.onplaying = () => { _onlineFails = 0; finish(true); };
+    _ttsEl.onerror = () => finish(false);
+    _ttsWatch = setTimeout(() => finish(false), 2200);
+    try {
+      _ttsEl.src = url;
+      _ttsEl.playbackRate = spd;
+      const p = _ttsEl.play();
+      if (p && p.catch) p.catch(err => { if (err && err.name !== "AbortError") finish(false); });
+    } catch (e) { finish(false); }
+  };
+  if (localStorage.ttsMode === "local" || navigator.onLine === false || _onlineFails >= 3 || text.length > 220) {
+    speakLocal();
     return;
   }
-  fallback();
+  const yd = "https://dict.youdao.com/dictvoice?type=2&audio=" + encodeURIComponent(text);
+  const gg = "https://translate.google.com/translate_tts?ie=UTF-8&q=" + encodeURIComponent(text) + "&tl=en&client=tw-ob";
+  playUrl(yd, () => { _onlineFails++; playUrl(gg, () => { _onlineFails++; speakLocal(); }); });
 }
 function diffWords(target, said) {
   const t = norm(target), s = new Set(norm(said));
