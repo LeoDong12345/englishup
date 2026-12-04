@@ -34,11 +34,157 @@ textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:10px;font-size
 .ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .ftabs button{border:0;background:#e2e8f0;color:#334155;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
 .ftabs button.on{background:#3b82f6;color:#fff}
+/* ===== 词云记忆球独立作用域样式 ===== */
+body.sphere-open{overflow:hidden}
+#sphereApp{--sp-bg:#fff;--sp-fg:#222;--sp-panel:#fff;--sp-line:#e5e5ea;--sp-muted:#8e8e93;--sp-accent:#a78bfa;position:fixed;inset:0;z-index:1000;display:none;background:var(--sp-bg);color:var(--sp-fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif}
+#sphereApp *,#sphereApp *::before,#sphereApp *::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#sphereApp.sp-dark{--sp-bg:#111114;--sp-fg:#eee;--sp-panel:#1c1c20;--sp-line:#333;--sp-muted:#888}
+#sp_stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#sp_stage:active{cursor:grabbing}
+#sphereApp .sp-fab{position:fixed;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1005;transition:opacity .3s;padding:0;margin:0;width:auto;box-shadow:none}
+#sp_btnBack{top:calc(14px + env(safe-area-inset-top));right:16px;height:38px;padding:0 14px!important;border-radius:20px!important;background:rgba(120,120,128,.16);backdrop-filter:blur(8px);color:var(--sp-fg);font-size:14px;font-weight:500;gap:4px}
+#sp_btnBack:hover{background:rgba(120,120,128,.26)}
+#sp_btnMenu{bottom:calc(22px + env(safe-area-inset-bottom));right:22px;width:56px!important;height:56px;background:#2c2c30;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)!important}
+#sphereApp.sp-dark #sp_btnMenu{background:#3a3a40}
+#sp_btnMenu svg{width:26px;height:26px}
+#sp_panel{position:fixed;top:0;left:0;bottom:0;width:min(390px,100%);background:var(--sp-panel);border-right:1px solid var(--sp-line);z-index:1010;overflow-y:auto;padding:18px 18px calc(30px + env(safe-area-inset-bottom));transform:translateX(0);transition:transform .3s;box-shadow:4px 0 20px rgba(0,0,0,.08)}
+#sp_panel.sp-hide{transform:translateX(-105%)}
+#sp_panel h2{font-size:19px;margin:2px 0 12px;display:flex;justify-content:space-between;align-items:center;text-align:left}
+#sp_panel h2 button{font-size:22px;background:none;border:none;color:var(--sp-muted);cursor:pointer;padding:2px 8px;margin:0;width:auto}
+#sphereApp .sp-sec{margin-bottom:14px}
+#sphereApp .sp-sec>label,#sphereApp .sp-lbl{display:block;font-size:13px;color:var(--sp-muted);margin-bottom:6px}
+#sphereApp input[type=text],#sphereApp textarea,#sphereApp select{width:100%;margin:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--sp-line);border-radius:10px;background:var(--sp-bg);color:var(--sp-fg);outline:none}
+#sphereApp textarea{height:150px;resize:vertical;line-height:1.5;min-height:110px}
+#sphereApp input[type=text]:focus,#sphereApp textarea:focus{border-color:var(--sp-accent)}
+#sphereApp .sp-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sphereApp .sp-btn{display:inline-flex;align-items:center;justify-content:center;width:auto;margin:0;font:inherit;font-size:14px;padding:8px 13px;border-radius:10px;border:1px solid var(--sp-line);background:var(--sp-bg);color:var(--sp-fg);cursor:pointer;box-shadow:none}
+#sphereApp .sp-btn.pri{background:#7c5cff;border-color:#7c5cff;color:#fff}
+#sphereApp .sp-btn.blue{background:#3b82f6;border-color:#3b82f6;color:#fff}
+#sphereApp .sp-btn.rec{background:#ff3b30;border-color:#ff3b30;color:#fff}
+#sphereApp .sp-btn:disabled{opacity:.5}
+#sphereApp .sp-box{background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.25);border-radius:12px;padding:12px;margin-bottom:16px}
+#sphereApp .sp-grid{display:grid;grid-template-columns:86px 1fr 46px;gap:8px 8px;align-items:center;font-size:13px}
+#sphereApp .sp-grid input[type=range]{width:100%;margin:0;padding:0;border:0}
+#sphereApp .sp-grid input[type=color]{width:42px;height:28px;padding:2px;margin:0;border:1px solid var(--sp-line);border-radius:6px;background:transparent;cursor:pointer}
+#sphereApp .sp-grid .v{font-size:12px;color:var(--sp-muted);text-align:right}
+#sphereApp .sp-hint{font-size:12px;color:var(--sp-muted);line-height:1.5;margin-top:4px}
+#sp_pop{position:fixed;z-index:1008;min-width:170px;max-width:290px;background:var(--sp-panel);border:1px solid var(--sp-line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:none}
+#sp_pop .sp-w{font-size:20px;font-weight:700}
+#sp_pop .sp-ph{font-size:13px;color:var(--sp-muted);font-weight:400;margin-left:6px}
+#sp_pop .sp-m{font-size:15px;color:var(--sp-fg);margin:6px 0 8px;white-space:pre-wrap}
+#sp_pop .sp-et{font-size:12px;color:var(--sp-muted);background:rgba(99,102,241,.09);border-left:3px solid #6366f1;padding:6px 8px;border-radius:6px;margin-bottom:10px;line-height:1.45;display:none}
+#sp_pop .sp-row .sp-btn{font-size:12px;padding:6px 9px}
+#sp_toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:1020;display:none;pointer-events:none}
+#sp_recBadge{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#ff3b30;color:#fff;padding:5px 12px;border-radius:14px;font-size:13px;z-index:1009;display:none}
+#sphereApp.sp-play .sp-fab{opacity:0;pointer-events:none}
+#sphereApp.sp-play.sp-showui .sp-fab{opacity:1;pointer-events:auto}
 </style></head><body><div id="app">
 <h1>🥪 三明治法背单词</h1>
 <div class="sub">Paul Nation:在中文语境里夹一个英文词 · 按词频/教材学习 · 先猜、再回忆、间隔复习</div>
-<div class="bar"><select id="book"></select><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button></div>
+<div class="bar"><select id="book"></select><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button></div>
 <div id="main"></div><div class="stat" id="stat"></div>
+</div>
+
+<div id="sphereApp">
+  <canvas id="sp_stage"></canvas>
+  <button type="button" class="sp-fab" id="sp_btnBack" title="返回三明治背单词 (Esc)">← 返回背词</button>
+  <button type="button" class="sp-fab" id="sp_btnMenu" title="展开/收起词云设置">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M10.2 10.3 5.8 6.3M13.8 10.3l4.4-4M10.2 13.7l-4.4 4M13.8 13.7l4.4 4"/></svg>
+  </button>
+  <div id="sp_recBadge">● 录制中</div>
+  <div id="sp_toast"></div>
+  <div id="sp_pop">
+    <div><span class="sp-w"></span><span class="sp-ph"></span></div>
+    <div class="sp-m"></div>
+    <div class="sp-et"></div>
+    <div class="sp-row">
+      <button type="button" class="sp-btn" id="sp_popSpeak">🔊 朗读</button>
+      <button type="button" class="sp-btn blue" id="sp_popLearn">🥪 去背这词</button>
+      <button type="button" class="sp-btn" id="sp_popCenter">设为中心词</button>
+      <button type="button" class="sp-btn" id="sp_popClose">关闭</button>
+    </div>
+  </div>
+
+  <div id="sp_panel">
+    <h2><span>🌐 词云记忆球</span><button type="button" id="sp_panelHide" title="收起侧栏">‹</button></h2>
+
+    <div class="sp-box">
+      <label class="sp-lbl" style="color:#6d28d9;font-weight:600;margin-bottom:8px">🥪 从三明治词书一键生成</label>
+      <div class="sp-sec" style="margin-bottom:8px">
+        <select id="sp_bookSel"></select>
+      </div>
+      <div class="sp-row" style="margin-bottom:8px">
+        <select id="sp_flt" style="flex:1">
+          <option value="smart">智能推荐（在学优先）</option>
+          <option value="all">全书随机抽词</option>
+          <option value="new">仅未学新词</option>
+          <option value="mid">仅学习中/待复习</option>
+          <option value="ok">仅已掌握词汇</option>
+        </select>
+        <select id="sp_cnt" style="width:92px">
+          <option value="30">30 词</option>
+          <option value="50" selected>50 词</option>
+          <option value="80">80 词</option>
+        </select>
+      </div>
+      <div class="sp-row">
+        <button type="button" class="sp-btn pri" id="sp_btnSync" style="flex:1">🎲 抽取并生成词云</button>
+        <button type="button" class="sp-btn" id="sp_btnBackPanel">返回背词</button>
+      </div>
+    </div>
+
+    <div class="sp-sec">
+      <label>已存自定义词表</label>
+      <div class="sp-row">
+        <select id="sp_setSel" style="flex:1"></select>
+        <button type="button" class="sp-btn" id="sp_setNew">新建</button>
+        <button type="button" class="sp-btn" id="sp_setDel">删除</button>
+      </div>
+    </div>
+    <div class="sp-sec">
+      <label>词表名称</label>
+      <input type="text" id="sp_setName" placeholder="例如：高考高频核心词">
+    </div>
+    <div class="sp-sec">
+      <label>中心词（格式：词 | 中文释义）</label>
+      <input type="text" id="sp_center" placeholder="avenger | 复仇者">
+    </div>
+    <div class="sp-sec">
+      <label>相关词，每行一个（词 | 中文释义，建议 5–80 个）</label>
+      <textarea id="sp_words" placeholder="warrior | 战士&#10;ranger | 游侠"></textarea>
+      <div class="sp-hint" id="sp_count"></div>
+    </div>
+    <div class="sp-sec sp-row">
+      <button type="button" class="sp-btn pri" id="sp_btnGen">按编辑框生成</button>
+      <button type="button" class="sp-btn" id="sp_btnSave">保存词表</button>
+      <button type="button" class="sp-btn" id="sp_btnFull">全屏播放</button>
+    </div>
+    <div class="sp-sec sp-row">
+      <button type="button" class="sp-btn rec" id="sp_btnRec">导出录屏</button>
+      <select id="sp_recSec" style="width:auto"><option value="10">10 秒</option><option value="15" selected>15 秒</option><option value="20">20 秒</option></select>
+      <button type="button" class="sp-btn" id="sp_btnLib">统一资料库</button>
+    </div>
+    <div class="sp-hint" id="sp_recHint" style="margin-top:-8px;margin-bottom:14px"></div>
+
+    <div class="sp-sec">
+      <span class="sp-lbl">显示设置</span>
+      <div class="sp-grid">
+        <span>旋转速度</span><input type="range" id="sp_speed" min="0" max="3" step="0.05"><span class="v" id="sp_speedV"></span>
+        <span>球体大小</span><input type="range" id="sp_size" min="40" max="130" step="1"><span class="v" id="sp_sizeV"></span>
+        <span>字体大小</span><input type="range" id="sp_font" min="10" max="44" step="1"><span class="v" id="sp_fontV"></span>
+        <span>中心词大小</span><input type="range" id="sp_cfont" min="16" max="90" step="1"><span class="v" id="sp_cfontV"></span>
+        <span>中心词颜色</span><input type="color" id="sp_ccolor"><span></span>
+        <span>文字颜色</span><input type="color" id="sp_tcolor"><span></span>
+        <span>背景</span><select id="sp_bg"><option value="light">白色</option><option value="dark">深色</option></select><span></span>
+        <span>中文释义</span><select id="sp_mean"><option value="off">点词查看</option><option value="under">显示在词下方</option></select><span></span>
+        <span>点词后</span><select id="sp_tapAct"><option value="pop">显示释义与操作</option><option value="center">直接设为中心词</option></select><span></span>
+      </div>
+    </div>
+    <div class="sp-hint">
+      操作：拖动旋转，点词朗读并查看音标/词根，可点「🥪 去背这词」直接进入三明治拼写。<br>
+      快捷键：空格 暂停/继续，F 全屏，Esc 退出全屏或返回背单词。
+    </div>
+  </div>
 </div>
 <script src="vocab_data.js"></script>
 <script>
@@ -730,21 +876,68 @@ function next(){
  cur=queue.shift();
  cur.t=="new"&&!cur.guessed?guess():recall();
 }
-// 阶段1:三明治——中文句中夹一个英文词,先根据语境猜意思
+// 阶段1:三明治——中文句中夹一个英文词,先根据语境猜意思(并支持先自己中译英)
+function diffEnSent(ref,user){
+ const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
+ const rWords=ref.replace(/\*/g,"").trim().split(/\s+/), uSet=new Set(norm(user));
+ let hit=0,total=0;
+ const html=rWords.map(tok=>{
+  const clean=tok.toLowerCase().replace(/[^a-z0-9']/g,"");
+  if(!clean)return tok;
+  total++;
+  const ok=uSet.has(clean);if(ok)hit++;
+  return `<span style="padding:1px 4px;border-radius:4px;background:${ok?"#bbf7d0":"#fee2e2"};color:${ok?"#166534":"#991b1b"}">${tok}</span>`;
+ }).join(" ");
+ return {html,score:total?Math.round(hit*100/total):0};
+}
 function guess(){
  const [r,w,zh,s1]=cur.d;
  const pool=getD().length>=3?getD():[...getD(),...D];
  const others=pool.filter(x=>x[1]!=w).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[2]);
  const opts=[zh,...others].sort(()=>Math.random()-.5);
- $("main").innerHTML=`<div class="card"><span class="tag">新词 · ${BOOKS[curBook].tag(r)} · 根据语境猜意思</span>${cocaRank(w)}<br>${sent(s1,`<span class="w">${w}</span>`)}${pic(w)}<button class="opt" id="rp" style="margin-top:10px;font-size:15px">🔊 重播英文句子</button></div>`+
-  opts.map(o=>`<button class="opt">${o}</button>`).join("");
- $("rp").onclick=()=>speakSent(w,0);
- speakSent(w,0); // 打开新词页面时自动朗读英文句子
- document.querySelectorAll("#main .opt").forEach(b=>{if(b.id=="rp")return;b.onclick=()=>{
-  document.querySelectorAll("#main .opt").forEach(x=>{if(x.id=="rp")return;x.onclick=null;if(x.textContent==zh)x.classList.add("ok")});
+ const hasEn=Boolean(E[w]&&E[w][0]);
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ $("main").innerHTML=`<div class="card"><span class="tag">新词 · ${BOOKS[curBook].tag(r)} · 根据语境猜意思</span>${cocaRank(w)}<br>${sent(s1,`<span class="w">${w}</span>`)}${pic(w)}
+  <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #e2e8f0;text-align:left">
+   <div style="font-size:13px;color:#64748b;margin-bottom:6px">✍️ 先试着把上面这句中文翻译成英文（含 <b>${w}</b>），再听/看原句：</div>
+   <input id="trIn" autocomplete="off" placeholder="在这里输入你的英文翻译（或点语音说）..." style="margin-top:0;font-size:15px;padding:9px 11px">
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+    ${SR?`<button type="button" class="spk" id="trMic" style="margin:0;padding:6px 11px;font-size:13px;background:#fef3c7;color:#92400e">🎤 语音说英文</button>`:""}
+    ${hasEn?`<button type="button" class="spk" id="trChk" style="margin:0;padding:6px 11px;font-size:13px;background:#dcfce7;color:#166534">👀 对照参考英文句</button>`:""}
+    ${hasEn?`<button type="button" class="spk" id="rp" style="margin:0;padding:6px 11px;font-size:13px">🔊 点击朗读英文句</button>`:`<button type="button" class="spk" id="rp" style="margin:0;padding:6px 11px;font-size:13px">🔊 朗读单词 ${w}</button>`}
+   </div>
+   <div id="trFb" style="font-size:15px;line-height:1.6;margin-top:8px;display:none"></div>
+  </div>
+ </div>`+
+  opts.map(o=>`<button class="opt" data-opt="1">${o}</button>`).join("");
+ $("rp").onclick=()=>hasEn?speakSent(w,0):speak(w);
+ if($("trChk"))$("trChk").onclick=()=>{
+  const raw=(E[w]&&E[w][0])||"", u=($("trIn").value||"").trim();
+  const box=$("trFb");box.style.display="block";
+  if(u){
+   const d=diffEnSent(raw,u);
+   box.innerHTML=`<div style="color:#475569;font-size:13px">你的翻译匹配度：<b>${d.score}%</b>（绿色为命中词）</div><div style="margin-top:4px">${d.html}</div>`;
+  }else{
+   box.innerHTML=`<div style="color:#475569;font-size:13px">参考英文原句：</div>${en(w,0)}`;
+  }
+ };
+ if($("trIn"))$("trIn").onkeydown=e=>{if(e.key=="Enter"&&$("trChk")){e.preventDefault();$("trChk").click()}};
+ if($("trMic"))$("trMic").onclick=()=>{
+  try{
+   const rec=new SR();rec.lang="en-US";rec.interimResults=false;
+   $("trMic").textContent="🎙️ 请说英文...";
+   rec.onresult=ev=>{const txt=ev.results[0][0].transcript;$("trIn").value=txt;if($("trChk"))$("trChk").click()};
+   rec.onerror=()=>{$("trMic").textContent="🎤 语音说英文"};
+   rec.onend=()=>{$("trMic").textContent="🎤 语音说英文"};
+   rec.start();
+  }catch(e){}
+ };
+ // 不自动朗读英文句子，仅在用户手动点击时朗读
+ document.querySelectorAll("#main [data-opt]").forEach(b=>{b.onclick=()=>{
+  document.querySelectorAll("#main [data-opt]").forEach(x=>{x.onclick=null;if(x.textContent==zh)x.classList.add("ok")});
   if(b.textContent!=zh)b.classList.add("bad");
   $("main").insertAdjacentHTML("beforeend",`<div class="fb"><b>${w}</b>${phTag(w)} = ${zh}${en(w,0)}${etym(w)}</div><button class="btn" id="c">下一步:回忆拼写</button>`);
-  speak(w);cur.guessed=true;$("c").onclick=()=>{queue.unshift(cur);next()};
+  cur.guessed=true;$("c").onclick=()=>{queue.unshift(cur);next()};
  }});
 }
 // 阶段2:新语境回忆——中文句里留空,拼写出英文词
@@ -772,9 +965,62 @@ function recall(){
  $("ok").onclick=check;
  $("in").onkeydown=e=>{if(e.key=="Enter")check()};
 }
-function speak(w){try{const u=new SpeechSynthesisUtterance(w);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u);noVoice()}catch(e){noVoice(1)}}
-function noVoice(f){if(f||!speechSynthesis.getVoices().length){if(!window._nv){window._nv=1;$("stat").insertAdjacentHTML("afterend",'<div class="fb" style="text-align:center;color:#b91c1c">⚠️ 当前浏览器没有可用的语音(系统未安装英文语音),所以听不到声音。请换用 Chrome/Edge,或在系统里安装语音引擎(如 espeak-ng)。</div>')}}}
-function speakSent(w,k){const t=E[w]&&E[w][k];if(!t)return;try{const u=new SpeechSynthesisUtterance(t.replace(/\*/g,""));u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+// ===== 自然语音引擎：优先自然在线 TTS，失败或离线时自动挑选系统最高质量神经网络英文语音 =====
+let _ttsAudio=null, _bestVoice=null;
+function pickBestEnVoice(){
+ if(!window.speechSynthesis)return null;
+ const vs=speechSynthesis.getVoices().filter(v=>/^en(-|_|$)/i.test(v.lang));
+ if(!vs.length)return null;
+ const score=v=>{
+  const n=v.name;let s=0;
+  if(/Google US English/i.test(n))s+=100;
+  else if(/Google UK English/i.test(n))s+=90;
+  if(/Natural|Online|Neural|Premium|Enhanced/i.test(n))s+=80;
+  if(/Ava|Allison|Samantha|Alex|Aaron|Nicky|Siri|Daniel|Karen/i.test(n))s+=40;
+  if(/en[-_]US/i.test(v.lang))s+=15;
+  if(/Fred|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Trinoids|Whisper|Zarvox|Compact/i.test(n))s-=100;
+  return s;
+ };
+ return vs.slice().sort((a,b)=>score(b)-score(a))[0];
+}
+if(window.speechSynthesis){
+ _bestVoice=pickBestEnVoice();
+ speechSynthesis.onvoiceschanged=()=>{_bestVoice=pickBestEnVoice()};
+}
+function speakLocal(text,rate){
+ try{
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US";u.rate=rate||1;
+  const v=_bestVoice||pickBestEnVoice();
+  if(v)u.voice=v;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+  noVoice();
+ }catch(e){noVoice(1)}
+}
+function speakText(text,rate){
+ text=String(text||"").trim();
+ if(!text)return;
+ try{if(_ttsAudio){_ttsAudio.pause();_ttsAudio.src=""}}catch(e){}
+ try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+ if(navigator.onLine!==false&&text.length<=180){
+  const a=new Audio();
+  a.referrerPolicy="no-referrer";
+  a.src="https://translate.google.com/translate_tts?ie=UTF-8&q="+encodeURIComponent(text)+"&tl=en&client=tw-ob";
+  a.playbackRate=rate||1;
+  _ttsAudio=a;
+  let fellBack=false;
+  const fb=()=>{if(fellBack||_ttsAudio!==a)return;fellBack=true;speakLocal(text,rate)};
+  a.onerror=fb;
+  const pr=a.play();
+  if(pr&&pr.catch)pr.catch(err=>{if(err&&err.name!=="AbortError")fb()});
+  return;
+ }
+ speakLocal(text,rate);
+}
+function speak(w){speakText(w,1)}
+function noVoice(f){if(f||(window.speechSynthesis&&!speechSynthesis.getVoices().length)){if(!window._nv&&navigator.onLine===false){window._nv=1;$("stat").insertAdjacentHTML("afterend",'<div class="fb" style="text-align:center;color:#b91c1c">⚠️ 当前处于离线且未检测到系统英文语音。可在 Mac「系统设置 → 辅助功能 → 朗读内容 → 系统声音」下载增强版美式英语语音。</div>')}}}
+function speakSent(w,k){const t=E[w]&&E[w][k];if(!t)return;speakText(t.replace(/\*/g,""),0.92)}
 // ===== 词汇量水平测试:按 COCA 词频分 5 个等级,每级 5 词,四选一 =====
 const T=[
 [1000,[["important","重要的"],["remember","记得"],["different","不同的"],["believe","相信"],["example","例子"]]],
@@ -1016,7 +1262,8 @@ function showWordList(){
  $("main").innerHTML=`<div class="card" style="padding:18px 16px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
    <span class="tag" style="margin:0">📋 ${b.name}（共 ${list.length} 词）</span>
-   <div style="display:flex;gap:6px">
+   <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button type="button" class="spk" id="wlSphere" style="margin:0;background:#ede9fe;color:#5b21b6;font-weight:600">🌐 当前列表生成词云</button>
     <button type="button" class="spk" id="togAll" style="margin:0">展开全部</button>
     <button type="button" class="spk" id="backLearn" style="margin:0">返回背单词</button>
    </div>
@@ -1033,12 +1280,42 @@ function showWordList(){
  </div>`;
  $("backLearn").onclick=()=>{inWordList=false;build();next()};
  $("togAll").onclick=()=>{expAll=!expAll;$("togAll").textContent=expAll?"收起全部":"展开全部";renderList()};
+ $("wlSphere").onclick=()=>{
+  const kw=($("wsearch")?$("wsearch").value:"").trim().toLowerCase();
+  const src=flt=="allbooks"?allWords:list;
+  const rows=src.filter(d=>{
+   const p=P[d[1]];
+   if(flt=="new"&&p)return false;
+   if(flt=="mid"&&(!p||p.box>=3))return false;
+   if(flt=="ok"&&(!p||p.box<3))return false;
+   return !kw||d[1].toLowerCase().includes(kw)||d[2].includes(kw);
+  });
+  window.__wordSphere.openWithRows(rows,`${b.name}${kw?` · 搜索"${kw}"`:""}`);
+ };
  document.querySelectorAll(".ftabs button").forEach(btn=>btn.onclick=()=>{
   document.querySelectorAll(".ftabs button").forEach(x=>x.classList.remove("on"));
   btn.classList.add("on");flt=btn.dataset.f;limit=100;renderList();
  });
  $("wsearch").oninput=()=>{limit=100;renderList()};
  renderList();
+}
+function jumpToLearnWord(word){
+ word=String(word||"").trim().toLowerCase();
+ if(!word)return false;
+ let found=(BOOKS[curBook]||BOOKS.coca).words.find(x=>x[1]===word), foundBook=curBook;
+ if(!found){
+  for(const [bk,bv] of Object.entries(BOOKS)){
+   const hit=bv.words.find(x=>x[1]===word);
+   if(hit){found=hit;foundBook=bk;break;}
+  }
+ }
+ if(!found)return false;
+ if(foundBook!==curBook){curBook=foundBook;localStorage.book=curBook;book$.value=curBook;}
+ inWordList=false;
+ build();
+ queue=[{d:found,t:P[word]?"review":"new"},...queue.filter(x=>x.d[1]!==word)];
+ next();
+ return true;
 }
 $("vlist").onclick=showWordList;
 $("imp").onclick=()=>{inWordList=false;showImport()};
@@ -1047,4 +1324,453 @@ mergeExtVocab();
 loadCustomBooks();
 updateVtBtn();
 if(!localStorage.vocabTest){showWelcome()}else{build();next()}
+
+// ===== 词云记忆球引擎（与三明治词库深度联动） =====
+(function(){
+"use strict";
+const root=$("sphereApp"), cv=$("sp_stage"), ctx=cv.getContext("2d");
+const FONT='-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif';
+const EXAMPLE={name:"示例：RPG 职业",center:"avenger | 复仇者",words:[
+"warrior | 战士","gladiator | 角斗士","assassin | 刺客","necromancer | 死灵法师","ranger | 游侠","crusader | 十字军战士",
+"paladin | 圣骑士","sorcerer | 术士","wizard | 巫师","knight | 骑士","berserker | 狂战士","rogue | 盗贼",
+"cleric | 牧师","druid | 德鲁伊","monk | 武僧","hunter | 猎人","mage | 法师","templar | 圣殿骑士",
+"samurai | 武士","ninja | 忍者","archer | 弓箭手","guardian | 守护者","champion | 冠军勇士","vanguard | 先锋",
+"sentinel | 哨兵","mercenary | 雇佣兵","warlock | 邪术师","shaman | 萨满","bard | 吟游诗人","slayer | 屠戮者"
+].join("\n")};
+const DEF={speed:1,size:85,font:20,cfont:40,ccolor:"#8b5cf6",tcolor:"#1f1f1f",bg:"light",mean:"off",tapAct:"pop"};
+const LS_SETS="wordSphere.sets.v1",LS_CFG="wordSphere.cfg.v1",LS_CUR="wordSphere.cur.v1";
+const lsLoad=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const lsSave=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let sets=lsLoad(LS_SETS,null);
+if(!sets||!sets.length){sets=[EXAMPLE];lsSave(LS_SETS,sets)}
+let curSet=Math.min(lsLoad(LS_CUR,0),sets.length-1);
+const cfg=Object.assign({},DEF,lsLoad(LS_CFG,{}));
+
+function parseLine(s){
+ s=(s||"").trim();if(!s)return null;
+ const m=s.split(/\s*[|｜]\s*|\t/);
+ const w=m[0].trim(),mean=m.slice(1).join(" ").trim();
+ if(!w)return null;return{w,m:mean};
+}
+
+let items=[],center={w:"",m:""},centerBox=null;
+let R=[1,0,0,0,1,0,0,0,1];
+function fib(n){
+ const pts=[],g=Math.PI*(3-Math.sqrt(5));
+ for(let i=0;i<n;i++){const y=n===1?0:1-(i/(n-1))*2,r=Math.sqrt(1-y*y),t=g*i;pts.push([Math.cos(t)*r,y,Math.sin(t)*r])}
+ return pts;
+}
+function buildSphere(list,c){
+ center=c||{w:"",m:""};
+ const uniq=[],seen={};
+ list.forEach(it=>{if(it&&!seen[it.w]&&it.w!==center.w){seen[it.w]=1;uniq.push(it)}});
+ const sliced=uniq.slice(0,120), p=fib(sliced.length);
+ items=sliced.map((it,i)=>({w:it.w,m:it.m,p:p[i],sx:0,sy:0,z:0,bw:0,bh:0,fs:16,my:0}));
+}
+function mul(a,b){const r=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)r[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];return r}
+function axisRot(x,y,z,ang){const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const c=Math.cos(ang),s=Math.sin(ang),t=1-c;
+ return[t*x*x+c,t*x*y-s*z,t*x*z+s*y, t*x*y+s*z,t*y*y+c,t*y*z-s*x, t*x*z-s*y,t*y*z+s*x,t*z*z+c]}
+function ortho(m){
+ let a=[m[0],m[3],m[6]],b=[m[1],m[4],m[7]];
+ const la=Math.hypot(a[0],a[1],a[2])||1;a=a.map(v=>v/la);
+ const d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];b=[b[0]-d*a[0],b[1]-d*a[1],b[2]-d*a[2]];
+ const lb=Math.hypot(b[0],b[1],b[2])||1;b=b.map(v=>v/lb);
+ const c=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ return[a[0],b[0],c[0],a[1],b[1],c[1],a[2],b[2],c[2]];
+}
+
+let W=0,H=0,DPR=1,sphereOpen=false,rafId=0;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,3);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+window.addEventListener("resize",()=>{if(sphereOpen)resize()});
+
+function hexRgb(h){h=(h||"#1f1f1f").replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+
+let paused=false,time=0,last=performance.now();
+let vel={x:0,y:0},dragging=false,lastInteract=-1e9,autoBlend=1;
+
+function frame(now){
+ if(!sphereOpen){rafId=0;return;}
+ const dt=Math.min((now-last)/1000,0.05);last=now;
+ if(!paused)time+=dt;
+ const since=(now-lastInteract)/1000;
+ const target=(dragging||paused)?0:Math.min(1,Math.max(0,(since-0.6)/1.2));
+ autoBlend+=(target-autoBlend)*Math.min(1,dt*3);
+ if(!dragging){
+  const sp=cfg.speed*0.35*autoBlend;
+  if(sp>0){
+   const ax=Math.sin(time*0.11)*0.5+0.35,ay=1,az=Math.cos(time*0.07)*0.35;
+   R=mul(axisRot(ax,ay,az,sp*dt),R);
+  }
+  if(Math.abs(vel.x)+Math.abs(vel.y)>1e-4){
+   R=mul(axisRot(vel.y,-vel.x,0,Math.hypot(vel.x,vel.y)*dt),R);
+   const f=Math.pow(0.05,dt);vel.x*=f;vel.y*=f;
+  }
+ }
+ R=ortho(R);
+ draw();
+ rafId=requestAnimationFrame(frame);
+}
+
+function drawCenter(cx,cy){
+ if(!center.w){centerBox=null;return;}
+ let fs=cfg.cfont;
+ ctx.font="600 "+fs+"px "+FONT;
+ const tw=ctx.measureText(center.w).width, maxW=Math.min(W,H)*0.6;
+ if(tw>maxW){fs=fs*maxW/tw;ctx.font="600 "+fs.toFixed(1)+"px "+FONT}
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillStyle=cfg.ccolor;ctx.fillText(center.w,cx,cy);
+ if(cfg.mean==="under"&&center.m){
+  ctx.font="400 "+Math.max(11,fs*0.4).toFixed(1)+"px "+FONT;
+  ctx.globalAlpha=0.85;ctx.fillText(center.m,cx,cy+fs*0.85);ctx.globalAlpha=1;
+ }
+ centerBox={x:cx,y:cy,w:Math.min(tw,maxW)+12,h:fs*1.3};
+}
+
+function draw(){
+ const dark=cfg.bg==="dark";
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ ctx.fillStyle=dark?"#111114":"#ffffff";ctx.fillRect(0,0,W,H);
+ const cx=W/2,cy=H/2;
+ let rad=Math.min(W,H)*0.5*0.78*(cfg.size/100);
+ if(W<H)rad=Math.min(rad*1.05,W*0.5*(cfg.size/100));
+ const persp=2.6, front=hexRgb(cfg.tcolor), back=dark?[80,80,88]:[188,188,194];
+ const n=items.length, scaleN=n>50?0.85:(n>35?0.93:1), showMean=cfg.mean==="under";
+ for(let i=0;i<n;i++){
+  const it=items[i],p=it.p;
+  const x=R[0]*p[0]+R[1]*p[1]+R[2]*p[2],y=R[3]*p[0]+R[4]*p[1]+R[5]*p[2],z=R[6]*p[0]+R[7]*p[1]+R[8]*p[2];
+  const s=persp/(persp-z);
+  it.sx=cx+x*rad*s;it.sy=cy+y*rad*s;it.z=z;it.s=s;
+ }
+ const order=items.slice().sort((a,b)=>a.z-b.z);
+ let centerDrawn=false;
+ for(let k=0;k<order.length;k++){
+  const it=order[k];
+  if(!centerDrawn&&it.z>-0.05){drawCenter(cx,cy);centerDrawn=true}
+  const t=(it.z+1)/2, te=Math.pow(t,1.3);
+  const fs=cfg.font*scaleN*(0.62+0.68*te)*it.s/1.2;
+  const col=mix(back,front,te), alpha=0.25+0.75*te;
+  ctx.font=(te>0.75?"500 ":"400 ")+fs.toFixed(1)+"px "+FONT;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle="rgba("+(col[0]|0)+","+(col[1]|0)+","+(col[2]|0)+","+alpha.toFixed(3)+")";
+  ctx.fillText(it.w,it.sx,it.sy);
+  const tw=ctx.measureText(it.w).width;
+  it.bw=tw+10;it.bh=fs*1.3;it.fs=fs;
+  if(showMean&&it.m){
+   const mf=Math.max(9,fs*0.55);
+   ctx.font="400 "+mf.toFixed(1)+"px "+FONT;
+   ctx.fillStyle="rgba("+(col[0]|0)+","+(col[1]|0)+","+(col[2]|0)+","+(alpha*0.75).toFixed(3)+")";
+   ctx.fillText(it.m,it.sx,it.sy+fs*0.85);
+   it.bh=fs*2.1;it.my=fs*0.4;
+  }else it.my=0;
+ }
+ if(!centerDrawn)drawCenter(cx,cy);
+ if(paused){ctx.font="500 13px "+FONT;ctx.fillStyle=dark?"#777":"#aaa";ctx.textAlign="center";ctx.fillText("已暂停（空格继续）",cx,H-30)}
+}
+
+// 交互
+let moved=0,lastPt=null,lastT=0,popItem=null;
+cv.addEventListener("pointerdown",e=>{
+ if(cv.setPointerCapture)try{cv.setPointerCapture(e.pointerId)}catch(err){}
+ lastPt={x:e.clientX,y:e.clientY};lastT=performance.now();moved=0;dragging=true;vel.x=vel.y=0;lastInteract=performance.now();
+ hidePop();
+ if(root.classList.contains("sp-play"))flashUI();
+});
+cv.addEventListener("pointermove",e=>{
+ if(!dragging||!lastPt)return;
+ const dx=e.clientX-lastPt.x,dy=e.clientY-lastPt.y,now=performance.now(),dt=Math.max((now-lastT)/1000,0.001);
+ moved+=Math.abs(dx)+Math.abs(dy);
+ const k=2.4/Math.min(W||1,H||1);
+ if(dx||dy)R=mul(axisRot(-dy,dx,0,Math.hypot(dx,dy)*k),R);
+ vel.x=-dx*k/dt*0.6+vel.x*0.4;vel.y=-dy*k/dt*0.6+vel.y*0.4;
+ const m=Math.hypot(vel.x,vel.y);if(m>8){vel.x*=8/m;vel.y*=8/m}
+ lastPt={x:e.clientX,y:e.clientY};lastT=now;lastInteract=now;
+});
+function endDrag(e){
+ if(!dragging)return;dragging=false;lastInteract=performance.now();
+ if(performance.now()-lastT>80){vel.x=vel.y=0}
+ if(moved<8&&e)tap(e.clientX,e.clientY);
+}
+cv.addEventListener("pointerup",endDrag);
+cv.addEventListener("pointercancel",()=>{dragging=false});
+
+function hit(x,y){
+ let best=null;
+ for(let i=0;i<items.length;i++){
+  const it=items[i];
+  if(Math.abs(x-it.sx)<it.bw/2&&y>it.sy-it.fs*0.65&&y<it.sy-it.fs*0.65+it.bh){if(!best||it.z>best.z)best=it}
+ }
+ if(centerBox&&Math.abs(x-centerBox.x)<centerBox.w/2&&Math.abs(y-centerBox.y)<centerBox.h/2){
+  if(!best||best.z<0.3)return{w:center.w,m:center.m,isCenter:true};
+ }
+ return best;
+}
+function tap(x,y){
+ const it=hit(x,y);if(!it)return;
+ speak(it.w);
+ if(!it.isCenter&&cfg.tapAct==="center"){makeCenter(it);return}
+ popItem=it;
+ const p=$("sp_pop"), wl=it.w.toLowerCase();
+ p.querySelector(".sp-w").textContent=it.w;
+ p.querySelector(".sp-ph").textContent=PH[wl]?`/${PH[wl]}/`:"";
+ p.querySelector(".sp-m").textContent=it.m||"（暂无中文释义）";
+ const etBox=p.querySelector(".sp-et"), etTxt=M[wl]||autoEtym(wl).replace(/<[^>]+>/g,"");
+ if(etTxt){etBox.style.display="block";etBox.textContent="🧩 "+etTxt;}else{etBox.style.display="none";}
+ $("sp_popCenter").style.display=it.isCenter?"none":"";
+ p.style.display="block";
+ const pw=p.offsetWidth,ph=p.offsetHeight;
+ let px=Math.min(Math.max(10,x-pw/2),W-pw-10),py=y+24;
+ if(py+ph>H-10)py=y-ph-24;
+ p.style.left=px+"px";p.style.top=Math.max(10,py)+"px";
+ paused=true;
+}
+function hidePop(){if($("sp_pop").style.display==="block"){$("sp_pop").style.display="none";paused=false}}
+$("sp_popClose").onclick=hidePop;
+$("sp_popSpeak").onclick=()=>{if(popItem)speak(popItem.w)};
+$("sp_popCenter").onclick=()=>{if(popItem)makeCenter(popItem);hidePop()};
+$("sp_popLearn").onclick=()=>{
+ if(!popItem)return;
+ const w=popItem.w;
+ closeSphere();
+ if(!jumpToLearnWord(w)){
+  // 若不在现有三明治词库中，临时构造一张学习卡直接背
+  const zh=popItem.m||"（自选词）";
+  const tmp=["词云",w.toLowerCase(),zh,`请结合语境记住这个词：_。`,`根据提示拼写英文单词：_。`];
+  queue=[{d:tmp,t:"new"},...queue];
+  next();
+ }
+};
+function makeCenter(it){
+ const old={w:center.w,m:center.m}, idx=items.indexOf(it);
+ if(idx<0)return;
+ center={w:it.w,m:it.m};
+ if(old.w){it.w=old.w;it.m=old.m}else items.splice(idx,1);
+ toast("中心词：“"+center.w+"”");
+}
+
+function toast(s,ms){const t=$("sp_toast");t.textContent=s;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>{t.style.display="none"},ms||1800)}
+function fillSets(){
+ const s=$("sp_setSel");s.innerHTML="";
+ sets.forEach((x,i)=>{const o=document.createElement("option");o.value=i;o.textContent=x.name||("词表 "+(i+1));s.appendChild(o)});
+ s.value=curSet;
+}
+function updCount(){const n=$("sp_words").value.split(/\n/).map(parseLine).filter(Boolean).length;$("sp_count").textContent="共 "+n+" 个相关词"+(n>80?"（超过 80 个会略密集）":"")}
+function loadSet(i){
+ curSet=Math.max(0,Math.min(i,sets.length-1));lsSave(LS_CUR,curSet);
+ const x=sets[curSet];
+ $("sp_setName").value=x.name||"";$("sp_center").value=x.center||"";$("sp_words").value=x.words||"";
+ updCount();generate(true);
+}
+function generate(silent){
+ const list=$("sp_words").value.split(/\n/).map(parseLine).filter(Boolean);
+ const c=parseLine($("sp_center").value)||{w:"",m:""};
+ if(!list.length&&!c.w){if(!silent)toast("请先输入或抽取单词");return}
+ buildSphere(list,c);R=axisRot(1,0.3,0,-0.35);
+ if(!silent){toast("已生成 "+items.length+" 个词");if(W<760)$("sp_panel").classList.add("sp-hide")}
+}
+function saveSet(){
+ const x={name:$("sp_setName").value.trim()||("词表 "+(curSet+1)),center:$("sp_center").value,words:$("sp_words").value};
+ sets[curSet]=x;lsSave(LS_SETS,sets);fillSets();toast("已保存词表：“"+x.name+"”");
+}
+$("sp_setSel").onchange=function(){loadSet(+this.value)};
+$("sp_setNew").onclick=()=>{sets.push({name:"新词表 "+(sets.length+1),center:"",words:""});lsSave(LS_SETS,sets);fillSets();loadSet(sets.length-1);$("sp_center").focus()};
+$("sp_setDel").onclick=()=>{
+ if(!confirm("删除词表“"+(sets[curSet].name||"")+"”？"))return;
+ sets.splice(curSet,1);if(!sets.length)sets=[EXAMPLE];lsSave(LS_SETS,sets);curSet=0;fillSets();loadSet(0);
+};
+$("sp_words").addEventListener("input",updCount);
+$("sp_btnGen").onclick=()=>generate(false);
+$("sp_btnSave").onclick=()=>{saveSet();generate(true)};
+$("sp_panelHide").onclick=()=>$("sp_panel").classList.add("sp-hide");
+$("sp_btnMenu").onclick=()=>$("sp_panel").classList.toggle("sp-hide");
+
+// 从三明治词书抽取单词生成词云
+function refreshSphereBooks(){
+ const sel=$("sp_bookSel");sel.innerHTML="";
+ Object.entries(BOOKS).forEach(([k,v])=>sel.add(new Option(v.name,k)));
+ sel.value=BOOKS[curBook]?curBook:"coca";
+}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function syncFromSandwichBook(silent){
+ const bkKey=$("sp_bookSel").value||curBook;
+ const bk=BOOKS[bkKey]||BOOKS.coca, all=bk.words||[];
+ const flt=$("sp_flt").value, maxN=+$("sp_cnt").value||50;
+ let pool=[];
+ if(flt==="new")pool=shuffle(all.filter(d=>!P[d[1]]));
+ else if(flt==="mid")pool=shuffle(all.filter(d=>P[d[1]]&&P[d[1]].box<3));
+ else if(flt==="ok")pool=shuffle(all.filter(d=>P[d[1]]&&P[d[1]].box>=3));
+ else if(flt==="all")pool=shuffle(all);
+ else{
+  // smart：优先正在学的词 + 待复习词 + 当前词频段新词
+  const qSet=new Set((queue||[]).map(q=>q.d&&q.d[1]).filter(Boolean));
+  if(cur&&cur.d)qSet.add(cur.d[1]);
+  const pri=all.filter(d=>qSet.has(d[1])||(P[d[1]]&&P[d[1]].box<3));
+  const rest=shuffle(all.filter(d=>!qSet.has(d[1])&&!(P[d[1]]&&P[d[1]].box<3)));
+  pool=[...pri,...rest];
+ }
+ if(!pool.length){
+  toast("该筛选条件下暂无单词，已自动切换为全书抽词",2400);
+  pool=shuffle(all);
+ }
+ if(!pool.length)return;
+ let centerRow=(bkKey===curBook&&cur&&cur.d)?cur.d:pool[0];
+ const picked=pool.filter(d=>d[1]!==centerRow[1]).slice(0,maxN);
+ $("sp_setName").value=bk.name.replace(/^[^\s]+\s*/,"");
+ $("sp_center").value=`${centerRow[1]} | ${centerRow[2]}`;
+ $("sp_words").value=picked.map(d=>`${d[1]} | ${d[2]}`).join("\n");
+ updCount();
+ generate(true);
+ if(!silent){
+  toast(`已从「${$("sp_setName").value}」抽取 ${picked.length+1} 词`);
+  if(W<760)$("sp_panel").classList.add("sp-hide");
+ }
+}
+$("sp_btnSync").onclick=()=>syncFromSandwichBook(false);
+$("sp_bookSel").onchange=()=>syncFromSandwichBook(true);
+$("sp_flt").onchange=()=>syncFromSandwichBook(true);
+$("sp_cnt").onchange=()=>syncFromSandwichBook(true);
+
+// 设置项绑定
+const rng=[["speed",v=>(+v).toFixed(2)+"×"],["size",v=>v+"%"],["font",v=>v+"px"],["cfont",v=>v+"px"]];
+rng.forEach(([k,fmt])=>{
+ const el=$("sp_"+k);el.value=cfg[k];$("sp_"+k+"V").textContent=fmt(el.value);
+ el.addEventListener("input",()=>{cfg[k]=+el.value;$("sp_"+k+"V").textContent=fmt(el.value);lsSave(LS_CFG,cfg)});
+});
+["ccolor","tcolor","bg","mean","tapAct"].forEach(k=>{
+ const el=$("sp_"+k);el.value=cfg[k];
+ el.addEventListener("input",()=>{
+  cfg[k]=el.value;
+  if(k==="bg"){
+   root.classList.toggle("sp-dark",el.value==="dark");
+   if(el.value==="dark"&&cfg.tcolor.toLowerCase()==="#1f1f1f"){cfg.tcolor="#f2f2f2";$("sp_tcolor").value=cfg.tcolor}
+   if(el.value==="light"&&cfg.tcolor.toLowerCase()==="#f2f2f2"){cfg.tcolor="#1f1f1f";$("sp_tcolor").value=cfg.tcolor}
+  }
+  lsSave(LS_CFG,cfg);
+ });
+ el.addEventListener("change",()=>el.dispatchEvent(new Event("input")));
+});
+root.classList.toggle("sp-dark",cfg.bg==="dark");
+
+// 全屏与显隐控制
+let uiT=0, recording=false;
+function flashUI(){root.classList.add("sp-showui");clearTimeout(uiT);uiT=setTimeout(()=>root.classList.remove("sp-showui"),2500)}
+function enterPlay(){
+ $("sp_panel").classList.add("sp-hide");root.classList.add("sp-play");hidePop();
+ const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+ if(f){try{const r=f.call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+ flashUI();
+}
+function exitPlay(){
+ root.classList.remove("sp-play","sp-showui");
+ const x=document.exitFullscreen||document.webkitExitFullscreen;
+ if((document.fullscreenElement||document.webkitFullscreenElement)&&x){try{x.call(document)}catch(e){}}
+}
+$("sp_btnFull").onclick=()=>{generate(true);enterPlay()};
+function fsChange(){if(!(document.fullscreenElement||document.webkitFullscreenElement)&&root.classList.contains("sp-play")&&!recording)root.classList.remove("sp-play","sp-showui")}
+document.addEventListener("fullscreenchange",fsChange);
+document.addEventListener("webkitfullscreenchange",fsChange);
+
+function openSphere(autoSync){
+ refreshSphereBooks();
+ fillSets();
+ sphereOpen=true;
+ paused=false;
+ document.body.classList.add("sphere-open");
+ root.style.display="block";
+ resize();
+ if(autoSync)syncFromSandwichBook(true);
+ else if(!items.length)loadSet(curSet);
+ if(W<760)$("sp_panel").classList.add("sp-hide");
+ last=performance.now();
+ if(!rafId)rafId=requestAnimationFrame(frame);
+}
+function openWithRows(rows,label){
+ if(!rows||!rows.length){alert("当前列表没有可用单词");return;}
+ openSphere(false);
+ const c=rows[0], rest=rows.slice(1,81);
+ $("sp_setName").value=label||"筛选词表";
+ $("sp_center").value=`${c[1]} | ${c[2]}`;
+ $("sp_words").value=rest.map(d=>`${d[1]} | ${d[2]}`).join("\n");
+ updCount();
+ generate(true);
+ toast(`已加载列表中的 ${rest.length+1} 个词`);
+}
+function closeSphere(){
+ hidePop();
+ exitPlay();
+ sphereOpen=false;
+ root.style.display="none";
+ document.body.classList.remove("sphere-open");
+}
+$("vsphere").onclick=()=>openSphere(true);
+$("sp_btnBack").onclick=()=>{if(root.classList.contains("sp-play"))exitPlay();else closeSphere()};
+$("sp_btnBackPanel").onclick=closeSphere;
+
+document.addEventListener("keydown",e=>{
+ if(!sphereOpen)return;
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(e.code==="Space"){paused=!paused;e.preventDefault()}
+ else if(e.key==="f"||e.key==="F"){root.classList.contains("sp-play")?exitPlay():enterPlay()}
+ else if(e.key==="Escape"){
+  if(root.classList.contains("sp-play"))exitPlay();
+  else if($("sp_pop").style.display==="block")hidePop();
+  else closeSphere();
+ }
+});
+
+// 录屏导出
+function pickMime(){
+ if(!window.MediaRecorder)return null;
+ const c=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+ for(let i=0;i<c.length;i++){try{if(MediaRecorder.isTypeSupported(c[i]))return c[i]}catch(e){}}
+ return "";
+}
+const mime=pickMime();
+$("sp_recHint").textContent=mime===null?"当前浏览器不支持直接录屏导出，可用 Chrome / Safari 或系统录屏（⌘+Shift+5）。":
+ "录屏将保存为 "+(/mp4/.test(mime)?"MP4":"WebM")+" 视频文件，录制期间请保持此画面在前台。";
+$("sp_btnRec").onclick=()=>{
+ if(recording)return;
+ if(mime===null||!cv.captureStream){toast("此浏览器不支持录屏导出",2500);return}
+ generate(true);hidePop();paused=false;
+ const secs=+$("sp_recSec").value, stream=cv.captureStream(30), chunks=[];
+ let rec;
+ try{rec=mime?new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}):new MediaRecorder(stream)}
+ catch(e){toast("录制启动失败："+e.message,3000);return}
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{
+  recording=false;$("sp_recBadge").style.display="none";$("sp_btnRec").disabled=false;
+  const type=rec.mimeType||mime||"video/webm", ext=/mp4/.test(type)?"mp4":"webm";
+  const blob=new Blob(chunks,{type:type.split(";")[0]});
+  const z=n=>(n<10?"0":"")+n, d=new Date();
+  const stamp=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=(center.w||"词云")+"_记忆球_"+stamp+"."+ext;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  toast("录屏已导出（"+(blob.size/1048576).toFixed(1)+" MB）",3000);
+ };
+ recording=true;$("sp_btnRec").disabled=true;
+ $("sp_panel").classList.add("sp-hide");
+ let left=secs;$("sp_recBadge").textContent="● 录制中 "+left+"s";$("sp_recBadge").style.display="block";
+ const iv=setInterval(()=>{left--;$("sp_recBadge").textContent="● 录制中 "+left+"s";if(left<=0){clearInterval(iv);try{rec.stop()}catch(e){}}},1000);
+ rec.start(500);
+};
+
+// 兼容统一资料库 VocabHub
+const LIB_URL="http://127.0.0.1:8766",LIB_SET="统一资料库";
+$("sp_btnLib").onclick=()=>{
+ const btn=$("sp_btnLib");btn.disabled=true;toast("正在读取统一资料库…",4000);
+ const base=/^https?:$/.test(location.protocol)?"":LIB_URL;
+ fetch(base+"/api/export/wordcloud",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(text=>{
+  const lines=text.split(/\n/).filter(l=>parseLine(l));
+  if(!lines.length){toast("资料库里暂无单词",3000);return}
+  const x={name:LIB_SET,center:lines[0],words:lines.slice(1).join("\n")};
+  let i=sets.findIndex(s=>s.name===LIB_SET);
+  if(i<0){sets.push(x);i=sets.length-1}else sets[i]=x;
+  lsSave(LS_SETS,sets);curSet=i;fillSets();loadSet(i);
+  toast("已从统一资料库加载 "+lines.length+" 个词",3000);
+ }).catch(()=>{toast("未检测到本地统一资料库服务（127.0.0.1:8766），可直接从上方三明治词书抽词",4000)}).then(()=>{btn.disabled=false});
+};
+
+window.__wordSphere={open:openSphere,openWithRows,close:closeSphere,items:()=>items,center:()=>center};
+})();
 </script></body></html>
