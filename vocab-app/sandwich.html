@@ -81,7 +81,7 @@ body.sphere-open{overflow:hidden}
 </style></head><body><div id="app">
 <h1>🥪 三明治法背单词</h1>
 <div class="sub">Paul Nation:在中文语境里夹一个英文词 · <a href="../index.html" style="color:#3b82f6;text-decoration:none">🏠 返回听说读写主页</a></div>
-<div class="bar"><select id="book"></select><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button><button class="opt" id="vsync">☁️ 同步备份</button></div>
+<div class="bar"><select id="book"></select><button class="opt" id="vvip" style="background:#fef3c7;color:#92400e;font-weight:600">🆓 免费版</button><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button><button class="opt" id="vsync">☁️ 同步备份</button></div>
 <div id="main"></div><div class="stat" id="stat"></div>
 </div>
 
@@ -398,7 +398,50 @@ const BOOKS={
 };
 const $=id=>document.getElementById(id);
 let curBook="coca";
-const getD=()=>(BOOKS[curBook]||BOOKS.coca).words;
+let P=JSON.parse(localStorage.sandwich||"{}"); // word -> {box,due}
+// ===== 会员权限控制：免费会员最多学习 1000 词 =====
+const FREE_LIMIT=1000;
+function getVipInfo(){
+ try{
+  const v=JSON.parse(localStorage.vipStatus||"null");
+  if(!v||!v.active)return null;
+  if(v.exp&&v.exp<Date.now())return null;
+  return v;
+ }catch(e){return null}
+}
+const isVip=()=>Boolean(getVipInfo());
+const totalLearnedCount=()=>Object.keys(P).length;
+const freeRemaining=()=>Math.max(0,FREE_LIMIT-totalLearnedCount());
+function signVipPart(type,nonce){
+ const str="EUP2026_VIP|"+type+"|"+nonce;
+ let h=2166136261;
+ for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+ return ((h>>>0).toString(36).toUpperCase()+"0000").slice(0,4);
+}
+function verifyVipCode(code){
+ const m=String(code||"").trim().toUpperCase().match(/^EUP-(LIFE|YEAR|MON1)-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+ if(!m)return null;
+ const [,type,nonce,sig]=m;
+ if(signVipPart(type,nonce)!==sig)return null;
+ const days=type==="LIFE"?0:type==="YEAR"?365:30;
+ const label=type==="LIFE"?"终身会员":type==="YEAR"?"年度会员":"月度会员";
+ return {active:true,type,label,code:m[0],exp:days?Date.now()+days*864e5:0,activatedAt:new Date().toISOString()};
+}
+function updateVipBtn(){
+ const btn=$("vvip");if(!btn)return;
+ const v=getVipInfo();
+ if(v){
+  btn.textContent="👑 "+v.label;
+  btn.style.background="linear-gradient(135deg,#fde68a,#f59e0b)";
+  btn.style.color="#78350f";
+ }else{
+  btn.textContent=`🆓 免费 ${Math.min(totalLearnedCount(),FREE_LIMIT)}/${FREE_LIMIT}词`;
+  btn.style.background="#fef3c7";
+  btn.style.color="#92400e";
+ }
+}
+const getFullD=()=>(BOOKS[curBook]||BOOKS.coca).words;
+const getD=()=>isVip()?getFullD():getFullD().slice(0,FREE_LIMIT);
 const book$=$("book");
 function refreshBookSelect(){
  book$.innerHTML="";
@@ -408,21 +451,25 @@ function refreshBookSelect(){
 }
 let inWordList=false;
 book$.onchange=()=>{curBook=book$.value;localStorage.book=curBook;if(inWordList){showWordList()}else{build();next()}};
-let P=JSON.parse(localStorage.sandwich||"{}"); // word -> {box,due}
 const INT=[0,1,2,4,8,16]; // 天
-const save=()=>localStorage.sandwich=JSON.stringify(P);
+const save=()=>{localStorage.sandwich=JSON.stringify(P);updateVipBtn()};
 const now=()=>Date.now(), DAY=864e5;
 let queue=[],cur=null,done=0;
 function build(force){
- const list=getD();
- const due=list.filter(d=>P[d[1]]&&P[d[1]].due<=now());
+ const fullList=getFullD(), list=getD();
+ const due=fullList.filter(d=>P[d[1]]&&P[d[1]].due<=now());
  const sb=curBook=="coca"?(+localStorage.startBand||1000):0;
- let fresh=list.filter(d=>!P[d[1]]&&(d[5]||1000)>=sb).slice(0,5);
- if(!fresh.length)fresh=list.filter(d=>!P[d[1]]).slice(0,5);
+ const canAdd=isVip()?5:Math.min(5,freeRemaining());
+ let fresh=[];
+ if(canAdd>0){
+  fresh=list.filter(d=>!P[d[1]]&&(d[5]||1000)>=sb).slice(0,canAdd);
+  if(!fresh.length)fresh=list.filter(d=>!P[d[1]]).slice(0,canAdd);
+ }
  queue=[...due.map(d=>({d,t:"review"})),...fresh.map(d=>({d,t:"new"}))];
- // 不设时间限制：如果新词和到期词都为空，优先挑掌握度最低/最早到期的已学词继续练
- if(!queue.length||force&&!queue.length){
-  const extra=[...list].sort((a,b)=>{
+ // 若免费额度已满且没有到期复习词，仅在用户主动点击强化复习(force=true)时才抽取已学词，否则进入会员升级提示
+ if(!queue.length&&(isVip()||force)){
+  const pool=isVip()?list:fullList.filter(d=>P[d[1]]);
+  const extra=[...pool].sort((a,b)=>{
    const pa=P[a[1]]||{box:0,due:0},pb=P[b[1]]||{box:0,due:0};
    return pa.box-pb.box||pa.due-pb.due;
   }).slice(0,5);
@@ -431,10 +478,12 @@ function build(force){
  done=0;
 }
 function stat(){
- const list=getD();
- const learned=list.filter(d=>P[d[1]]).length;
- const m=list.filter(d=>P[d[1]]&&P[d[1]].box>=3).length;
- $("stat").textContent=`当前词库已学 ${learned} / ${list.length} 词 · 牢固掌握 ${m} 词 · 本轮剩余 ${queue.length}`;
+ updateVipBtn();
+ const fullList=getFullD();
+ const learned=fullList.filter(d=>P[d[1]]).length;
+ const m=fullList.filter(d=>P[d[1]]&&P[d[1]].box>=3).length;
+ const tier=isVip()?"👑 高级会员":`🆓 免费额度 ${totalLearnedCount()}/${FREE_LIMIT}`;
+ $("stat").textContent=`${tier} · 当前词库已学 ${learned} / ${fullList.length} 词 · 牢固掌握 ${m} 词 · 本轮剩余 ${queue.length}`;
 }
 const pic=w=>`<img src="img/${w}.jpg" onerror="this.remove()" style="display:block;width:100%;max-width:300px;margin:12px auto 0;border-radius:12px">`;
 // 英文句子:[学习句译文, 回忆句译文],*词*会加粗
@@ -868,12 +917,29 @@ const sent=(s,html)=>s.replace("_",html);
 function next(){
  stat();
  if(!queue.length){
-  const left=getD().filter(d=>!P[d[1]]).length;
-  $("main").innerHTML=`<div class="card">🎉 本轮完成!<br>${left?`还有 ${left} 个新词可继续学。`:"当前词库已全部学过一遍，可随时继续强化复习！"}</div><button class="btn" id="go">${left?"继续学下一轮新词":"继续强化复习（不限时）"}</button>`;
+  const fullLeft=getFullD().filter(d=>!P[d[1]]).length;
+  const freeLeft=getD().filter(d=>!P[d[1]]).length;
+  if(!isVip()&&(freeRemaining()<=0||(fullLeft>0&&freeLeft===0))){
+   $("main").innerHTML=`<div class="card" style="text-align:center;border:2px solid #f59e0b">
+    <span class="tag" style="background:#f59e0b">👑 会员专享解锁</span><br>
+    <b>免费会员 1000 词学习额度已达上限</b>
+    <div style="font-size:15px;color:#475569;margin-top:8px;line-height:1.6">你目前已累计学习 <b>${totalLearnedCount()}</b> 个单词。升级高级会员即可解锁全部 <b>7000+ COCA 高频词</b>、中考/高考全词库及无限自定义词表！</div>
+   </div>
+   <button class="btn" id="goVip" style="background:linear-gradient(135deg,#f59e0b,#d97706);font-weight:600">👑 立即激活高级会员</button>
+   ${totalLearnedCount()?`<button class="opt" id="goRev" style="color:#64748b;font-size:15px">仅继续复习已学的 ${totalLearnedCount()} 个单词</button>`:""}`;
+   $("goVip").onclick=()=>showVip();
+   if($("goRev"))$("goRev").onclick=()=>{build(true);next()};
+   return;
+  }
+  $("main").innerHTML=`<div class="card">🎉 本轮完成!<br>${freeLeft?`还有 ${freeLeft} 个新词可继续学。`:"当前词库已全部学过一遍，可随时继续强化复习！"}</div><button class="btn" id="go">${freeLeft?"继续学下一轮新词":"继续强化复习（不限时）"}</button>`;
   $("go").onclick=()=>{build(true);next()};
   return;
  }
  cur=queue.shift();
+ if(!isVip()&&!P[cur.d[1]]&&freeRemaining()<=0){
+  showVip("免费会员最多学习 1000 个单词，升级会员即可继续学习新词！");
+  return;
+ }
  cur.t=="new"&&!cur.guessed?guess():recall();
 }
 // 阶段1:三明治——中文句中夹一个英文词,先根据语境猜意思(并支持先自己中译英)
@@ -1229,11 +1295,12 @@ function showWordList(){
   const shown=rows.slice(0,limit);
   $("wlbox").innerHTML=(shown.length?shown.map((d,i)=>{
    const [r,w,zh,s1]=d, p=P[w];
-   const st=!p?'<span style="color:#94a3b8;font-size:12px">未学</span>':p.box>=3?'<span style="color:#16a34a;font-size:12px">✅ 已掌握</span>':'<span style="color:#2563eb;font-size:12px">学习中</span>';
+   const locked=!isVip()&&!p&&(i>=FREE_LIMIT||freeRemaining()<=0);
+   const st=locked?'<span style="color:#d97006;font-size:12px">🔒 会员专享</span>':!p?'<span style="color:#94a3b8;font-size:12px">未学</span>':p.box>=3?'<span style="color:#16a34a;font-size:12px">✅ 已掌握</span>':'<span style="color:#2563eb;font-size:12px">学习中</span>';
    return `<div class="witem${expAll?" open":""}" data-w="${w}">
     <div class="whead">
      <div><b>${i+1}. ${w}</b>${phTag(w)} <span style="color:#334155">${zh}</span> ${CR[w]?`<span class="cr" style="margin:0 0 0 4px">#${CR[w]}</span>`:""}</div>
-     <div style="display:flex;align-items:center;gap:5px">${st}<button type="button" class="spk" data-spk="${w}" style="margin:0;padding:2px 8px">🔊</button><button type="button" class="spk" data-go="${w}" style="margin:0;padding:2px 8px;background:#e0e7ff;color:#3730a3">去背</button></div>
+     <div style="display:flex;align-items:center;gap:5px">${st}<button type="button" class="spk" data-spk="${w}" style="margin:0;padding:2px 8px">🔊</button><button type="button" class="spk" data-go="${w}" data-lock="${locked?1:0}" style="margin:0;padding:2px 8px;background:${locked?"#fef3c7":"#e0e7ff"};color:${locked?"#92400e":"#3730a3"}">${locked?"👑 解锁":"去背"}</button></div>
     </div>
     <div class="wdet">${sent(s1,`<span class="w">${w}</span>`)}${en(w,0)}${etym(w)}</div>
    </div>`;
@@ -1250,6 +1317,7 @@ function showWordList(){
   });
   $("wlbox").querySelectorAll("[data-go]").forEach(btn=>btn.onclick=e=>{
    e.stopPropagation();
+   if(btn.dataset.lock==="1"){showVip("免费会员最多可学习 1000 个单词，升级高级会员即可解锁全部词汇！");return;}
    const target=src.find(x=>x[1]==btn.dataset.go);
    if(!target)return;
    inWordList=false;
@@ -1302,6 +1370,10 @@ function showWordList(){
 function jumpToLearnWord(word){
  word=String(word||"").trim().toLowerCase();
  if(!word)return false;
+ if(!isVip()&&!P[word]&&freeRemaining()<=0){
+  showVip("免费会员 1000 词学习额度已满，升级高级会员即可解锁全部单词！");
+  return true;
+ }
  let found=(BOOKS[curBook]||BOOKS.coca).words.find(x=>x[1]===word), foundBook=curBook;
  if(!found){
   for(const [bk,bv] of Object.entries(BOOKS)){
@@ -1310,6 +1382,11 @@ function jumpToLearnWord(word){
   }
  }
  if(!found)return false;
+ const idxInBook=(BOOKS[foundBook]||BOOKS.coca).words.indexOf(found);
+ if(!isVip()&&!P[word]&&idxInBook>=FREE_LIMIT){
+  showVip("该词位于 1000 词以外的高阶词库，升级高级会员即可解锁！");
+  return true;
+ }
  if(foundBook!==curBook){curBook=foundBook;localStorage.book=curBook;book$.value=curBook;}
  inWordList=false;
  build();
@@ -1317,7 +1394,50 @@ function jumpToLearnWord(word){
  next();
  return true;
 }
-const SYNC_KEYS=["sandwich","customBooks","vocabTest","startBand","book","wordSphere.sets.v1","wordSphere.cfg.v1","englishup_v1","known"];
+function showVip(alertReason){
+ inWordList=false;
+ const v=getVipInfo(), used=totalLearnedCount(), pct=Math.min(100,Math.round(used*100/FREE_LIMIT));
+ $("stat").textContent="会员权益与激活码兑换";
+ $("main").innerHTML=`<div class="card" style="font-size:15px;line-height:1.7">
+  <span class="tag" style="background:${v?"#d97706":"#64748b"}">${v?"👑 当前身份："+v.label:"🆓 当前身份：免费会员"}</span>
+  ${alertReason?`<div style="margin-top:8px;padding:8px 12px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:14px">💡 ${alertReason}</div>`:""}
+  ${v?`<div style="margin-top:10px;color:#15803d;font-weight:600">✅ 已解锁全部 7000+ 词汇与无限词书特权${v.exp?`（有效期至 ${new Date(v.exp).toLocaleDateString()}）`:"（永久有效）"}</div>`:`
+  <div style="margin-top:10px">
+   <div style="display:flex;justify-content:space-between;font-size:13px;color:#475569"><span>免费版学习额度</span><b>已用 ${Math.min(used,FREE_LIMIT)} / ${FREE_LIMIT} 词</b></div>
+   <div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:6px"><div style="height:100%;width:${pct}%;background:${pct>=100?"#ef4444":"#3b82f6"}"></div></div>
+  </div>`}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;font-size:13px">
+   <div style="padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0">
+    <b>🆓 免费会员</b><br>• 最多学习 <b>1000</b> 个单词<br>• 基础词频与三明治记忆<br>• 3D 词云球基础体验
+   </div>
+   <div style="padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d">
+    <b style="color:#92400e">👑 高级会员</b><br>• 解锁全部 <b>7000+</b> 单词<br>• COCA 1–8000 & 中高考全库<br>• 无限导入词表 & 全词库词云
+   </div>
+  </div>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0">
+   <b>🔑 输入会员激活码开通</b>
+   <input id="vipCode" placeholder="格式：EUP-LIFE-XXXX-XXXX" style="margin-top:6px;font-size:16px;padding:10px;text-transform:uppercase;letter-spacing:1px">
+   <div id="vipMsg" style="margin-top:8px;font-size:14px"></div>
+  </div>
+ </div>
+ <button class="btn" id="doVip" style="background:linear-gradient(135deg,#f59e0b,#d97706);font-weight:600">👑 验证激活码并开通</button>
+ ${v?`<button class="opt" id="exitVip" style="color:#b91c1c;font-size:14px">退出会员（切换回免费版 1000 词限额）</button>`:""}
+ <button class="opt" id="backVip" style="color:#64748b;font-size:15px">返回背单词</button>`;
+ $("backVip").onclick=()=>{build();next()};
+ if($("exitVip"))$("exitVip").onclick=()=>{localStorage.removeItem("vipStatus");updateVipBtn();showVip("已切换回免费会员模式（限学 1000 词）")};
+ const submitVip=()=>{
+  const info=verifyVipCode($("vipCode").value);
+  const m=$("vipMsg");
+  if(!info){m.style.color="#dc2626";m.textContent="❌ 激活码无效或输入有误，请核对后重试。";return;}
+  localStorage.vipStatus=JSON.stringify(info);
+  updateVipBtn();
+  m.style.color="#16a34a";m.textContent=`🎉 恭喜！已成功开通「${info.label}」，正在刷新解锁全部词库...`;
+  setTimeout(()=>{build();next()},700);
+ };
+ $("doVip").onclick=submitVip;
+ $("vipCode").onkeydown=e=>{if(e.key==="Enter")submitVip()};
+}
+const SYNC_KEYS=["sandwich","vipStatus","customBooks","vocabTest","startBand","book","wordSphere.sets.v1","wordSphere.cfg.v1","englishup_v1","known"];
 function packSyncData(){
  const data={_ts:new Date().toISOString(),items:{}};
  SYNC_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data.items[k]=v});
@@ -1404,6 +1524,7 @@ function showSync(){
   }catch(err){msg("❌ 拉取失败："+err.message,true)}
  };
 }
+$("vvip").onclick=()=>showVip();
 $("vlist").onclick=showWordList;
 $("imp").onclick=()=>{inWordList=false;showImport()};
 $("vt").onclick=()=>{inWordList=false;startTest()};
@@ -1411,6 +1532,7 @@ $("vsync").onclick=showSync;
 mergeExtVocab();
 loadCustomBooks();
 updateVtBtn();
+updateVipBtn();
 if(!localStorage.vocabTest){showWelcome()}else{build();next()}
 
 // ===== 词云记忆球引擎（与三明治词库深度联动） =====
@@ -1681,7 +1803,8 @@ function refreshSphereBooks(){
 function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function syncFromSandwichBook(silent){
  const bkKey=$("sp_bookSel").value||curBook;
- const bk=BOOKS[bkKey]||BOOKS.coca, all=bk.words||[];
+ const bk=BOOKS[bkKey]||BOOKS.coca, fullAll=bk.words||[];
+ const all=isVip()?fullAll:fullAll.slice(0,FREE_LIMIT);
  const flt=$("sp_flt").value, maxN=+$("sp_cnt").value||50;
  let pool=[];
  if(flt==="new")pool=shuffle(all.filter(d=>!P[d[1]]));
