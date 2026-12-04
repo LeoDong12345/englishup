@@ -21,12 +21,34 @@ const $ = (s, r = document) => r.querySelector(s);
 const view = $("#view");
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const norm = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean);
-let rate = 1;
+let rate = 1, _ttsAudio = null;
 function speak(text, r) {
+  text = String(text || "").trim();
+  if (!text) return;
+  try { if (_ttsAudio) { _ttsAudio.pause(); _ttsAudio.src = ""; } } catch (e) {}
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = r || rate;
-  speechSynthesis.speak(u);
+  const spd = r || rate;
+  const fallback = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = spd;
+    const vs = speechSynthesis.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+    const best = vs.sort((a, b) => (/Google US|Natural|Enhanced|Premium|Samantha|Ava|Alex/i.test(b.name) ? 1 : 0) - (/Google US|Natural|Enhanced|Premium|Samantha|Ava|Alex/i.test(a.name) ? 1 : 0))[0];
+    if (best) u.voice = best;
+    speechSynthesis.speak(u);
+  };
+  if (navigator.onLine !== false && text.length <= 180) {
+    const a = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&q=" + encodeURIComponent(text) + "&tl=en&client=tw-ob");
+    a.referrerPolicy = "no-referrer";
+    a.playbackRate = spd;
+    _ttsAudio = a;
+    let done = false;
+    const fb = () => { if (done || _ttsAudio !== a) return; done = true; fallback(); };
+    a.onerror = fb;
+    const p = a.play();
+    if (p && p.catch) p.catch(err => { if (err && err.name !== "AbortError") fb(); });
+    return;
+  }
+  fallback();
 }
 function diffWords(target, said) {
   const t = norm(target), s = new Set(norm(said));
@@ -66,6 +88,11 @@ pages.home = () => {
   const t = S.log[today()] || { listen: 0, speak: 0, read: 0, write: 0, review: 0 };
   const due = S.cards.filter(c => c.due <= today()).length;
   view.innerHTML = `
+  <div class="card" style="border-left:5px solid #3b5bdb"><h3>🚀 背单词与 3D 词云球（独立专项）</h3>
+    <p style="margin:8px 0 12px" class="muted">支持 COCA 8000 词频、中考/高考词书、中译英试译、3D 旋转词云记忆球与跨设备同步：</p>
+    <a class="btn" href="vocab-app/sandwich.html" style="text-decoration:none;display:inline-block;background:#5f3dc4;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;margin-right:8px">🥪 进入三明治背单词 + 🌐 词云球</a>
+    <a class="btn alt" href="vocab-app/index.html" style="text-decoration:none;display:inline-block;background:#e7ebff;color:#3b5bdb;padding:10px 16px;border-radius:8px;font-weight:600">📘 基础分类单词卡</a>
+  </div>
   <div class="card"><h3>今日进度</h3><div class="grid">
     <div class="stat">${t.listen}<small>听</small></div>
     <div class="stat">${t.speak}<small>说</small></div>

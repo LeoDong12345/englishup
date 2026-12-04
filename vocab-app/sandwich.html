@@ -80,8 +80,8 @@ body.sphere-open{overflow:hidden}
 #sphereApp.sp-play.sp-showui .sp-fab{opacity:1;pointer-events:auto}
 </style></head><body><div id="app">
 <h1>🥪 三明治法背单词</h1>
-<div class="sub">Paul Nation:在中文语境里夹一个英文词 · 按词频/教材学习 · 先猜、再回忆、间隔复习</div>
-<div class="bar"><select id="book"></select><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button></div>
+<div class="sub">Paul Nation:在中文语境里夹一个英文词 · <a href="../index.html" style="color:#3b82f6;text-decoration:none">🏠 返回听说读写主页</a></div>
+<div class="bar"><select id="book"></select><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button><button class="opt" id="vsync">☁️ 同步备份</button></div>
 <div id="main"></div><div class="stat" id="stat"></div>
 </div>
 
@@ -1317,9 +1317,97 @@ function jumpToLearnWord(word){
  next();
  return true;
 }
+const SYNC_KEYS=["sandwich","customBooks","vocabTest","startBand","book","wordSphere.sets.v1","wordSphere.cfg.v1","englishup_v1","known"];
+function packSyncData(){
+ const data={_ts:new Date().toISOString(),items:{}};
+ SYNC_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data.items[k]=v});
+ return JSON.stringify(data,null,2);
+}
+function applySyncData(raw){
+ const obj=JSON.parse(raw);
+ const items=obj&&obj.items?obj.items:obj;
+ if(!items||typeof items!=="object")throw new Error("格式无效");
+ Object.entries(items).forEach(([k,v])=>{if(SYNC_KEYS.includes(k)&&typeof v==="string")localStorage.setItem(k,v)});
+ P=JSON.parse(localStorage.sandwich||"{}");
+ loadCustomBooks();updateVtBtn();build();
+}
+function showSync(){
+ inWordList=false;
+ const learnedCnt=Object.keys(P).length;
+ $("stat").textContent="跨电脑同步学习进度与自定义词表";
+ $("main").innerHTML=`<div class="card" style="font-size:15px;line-height:1.7">
+  <span class="tag">☁️ 跨电脑同步与备份</span><br>
+  <div>当前浏览器已记录 <b>${learnedCnt}</b> 个单词的学习进度。换电脑时可通过以下任一方式同步：</div>
+  <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0">
+   <b>方式 1：文件一键导出 / 导入（免账号最稳妥）</b>
+   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <button type="button" class="btn" id="expJson" style="flex:1;margin:0;padding:10px;font-size:15px">⬇️ 导出进度文件 (.json)</button>
+    <label class="opt" style="flex:1;margin:0;padding:10px;font-size:15px;text-align:center;background:#eff6ff;color:#1d4ed8;font-weight:600">⬆️ 选择备份文件恢复<input type="file" id="impJson" accept=".json" style="display:none"></label>
+   </div>
+  </div>
+  <div style="margin-top:14px;padding-top:10px;border-top:1px solid #e2e8f0">
+   <b>方式 2：GitHub Gist 云端一键同步（多设备免传文件）</b>
+   <input id="gToken" type="password" placeholder="粘贴 GitHub Token（需勾选 gist 权限，仅保存在本机）" value="${localStorage.gistToken||""}" style="margin-top:6px;font-size:14px;padding:9px 10px">
+   <input id="gId" placeholder="Gist ID（首次留空会自动创建私有 Gist）" value="${localStorage.gistId||""}" style="margin-top:6px;font-size:14px;padding:9px 10px">
+   <div style="display:flex;gap:8px;margin-top:8px">
+    <button type="button" class="opt" id="gPush" style="flex:1;margin:0;padding:10px;font-size:14px;background:#dcfce7;color:#166534;font-weight:600">☁️ 上传本机进度到云端</button>
+    <button type="button" class="opt" id="gPull" style="flex:1;margin:0;padding:10px;font-size:14px;background:#fef3c7;color:#92400e;font-weight:600">📥 从云端拉取进度到本机</button>
+   </div>
+  </div>
+  <div id="syncMsg" style="margin-top:10px;font-size:14px;color:#2563eb"></div>
+ </div>
+ <button class="opt" id="backFromSync" style="color:#64748b;font-size:15px">返回背单词</button>`;
+ const msg=(t,err)=>{const el=$("syncMsg");el.style.color=err?"#dc2626":"#16a34a";el.textContent=t};
+ $("backFromSync").onclick=()=>{build();next()};
+ $("expJson").onclick=()=>{
+  const blob=new Blob([packSyncData()],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="englishup_backup_"+new Date().toISOString().slice(0,10)+".json";a.click();
+  msg("✅ 已导出备份文件，发到另一台电脑点击「选择备份文件恢复」即可！");
+ };
+ $("impJson").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{applySyncData(rd.result);msg("✅ 进度与自定义词表恢复成功！");setTimeout(()=>location.reload(),800)}catch(err){msg("❌ 恢复失败："+err.message,true)}};
+  rd.readAsText(f,"UTF-8");
+ };
+ $("gPush").onclick=async()=>{
+  const tk=$("gToken").value.trim(), gid=$("gId").value.trim();
+  if(!tk){msg("⚠️ 请先填写带有 gist 权限的 GitHub Token",true);return}
+  localStorage.gistToken=tk;if(gid)localStorage.gistId=gid;
+  msg("正在上传进度到 GitHub Gist...");
+  try{
+   const url=gid?`https://api.github.com/gists/${gid}`:"https://api.github.com/gists";
+   const res=await fetch(url,{method:gid?"PATCH":"POST",headers:{"Authorization":"Bearer "+tk,"Accept":"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({description:"EnglishUp Study Progress Backup",public:false,files:{"englishup_sync.json":{content:packSyncData()}}})});
+   if(!res.ok)throw new Error("HTTP "+res.status);
+   const j=await res.json();
+   localStorage.gistId=j.id;$("gId").value=j.id;
+   msg(`✅ 云端同步成功！Gist ID: ${j.id}（在另一台电脑填入同一 Token 和 Gist ID 点拉取即可）`);
+  }catch(err){msg("❌ 上传失败："+err.message,true)}
+ };
+ $("gPull").onclick=async()=>{
+  const tk=$("gToken").value.trim(), gid=$("gId").value.trim();
+  if(!gid){msg("⚠️ 拉取时请填写 Gist ID",true);return}
+  if(tk)localStorage.gistToken=tk;localStorage.gistId=gid;
+  msg("正在从云端拉取进度...");
+  try{
+   const headers={"Accept":"application/vnd.github+json"};
+   if(tk)headers["Authorization"]="Bearer "+tk;
+   const res=await fetch(`https://api.github.com/gists/${gid}`,{headers});
+   if(!res.ok)throw new Error("HTTP "+res.status);
+   const j=await res.json();
+   const file=j.files&&j.files["englishup_sync.json"];
+   if(!file||!file.content)throw new Error("未找到同步数据文件");
+   applySyncData(file.content);
+   msg("✅ 云端进度已拉取恢复！正在刷新...");
+   setTimeout(()=>location.reload(),800);
+  }catch(err){msg("❌ 拉取失败："+err.message,true)}
+ };
+}
 $("vlist").onclick=showWordList;
 $("imp").onclick=()=>{inWordList=false;showImport()};
 $("vt").onclick=()=>{inWordList=false;startTest()};
+$("vsync").onclick=showSync;
 mergeExtVocab();
 loadCustomBooks();
 updateVtBtn();
