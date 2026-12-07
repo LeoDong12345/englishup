@@ -771,7 +771,33 @@ favorite:["Among all subjects, my *favorite* is English.","Playing basketball is
 geography:["In *geography* class, the teacher showed us the world map.","He is very interested in local customs and *geography*."],
 useful:["Learning to use a dictionary is a very *useful* skill.","This book has many *useful* English learning methods."]
 };
-const en=(w,k)=>{const t=E[w]&&E[w][k];return t?`<div style="font-size:16px;color:#475569;margin-top:6px">${t.replace(/\*(.+?)\*/g,'<span class="w">$1</span>')}</div>`:""};
+// 按具体句子精准匹配英文翻译（避免同一单词在不同词书例句串台）
+const ES=new Map(), IELTS_MAP=new Map();
+function markEnWord(txt,w){
+ if(!txt)return "";
+ if(txt.includes("*"))return txt;
+ const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ const reExact=new RegExp("\\b("+escRe(w)+"(?:s|es|d|ed|ing|er|ers|ly)?)\\b","i");
+ if(reExact.test(txt))return txt.replace(reExact,"*$1*");
+ const stem=w.length>4?w.replace(/e$/i,"").replace(/y$/i,"i"):w;
+ if(stem!==w){
+  const reStem=new RegExp("\\b("+escRe(stem)+"(?:s|es|d|ed|ing|er|ied|ies))\\b","i");
+  if(reStem.test(txt))return txt.replace(reStem,"*$1*");
+ }
+ return txt;
+}
+function getEnRaw(dOrW,k){
+ if(Array.isArray(dOrW)){
+  const w=dOrW[1], s=k===1?(dOrW[4]||dOrW[3]):dOrW[3];
+  const hit=ES.get(s+"|"+w)||ES.get(dOrW[3]+"|"+w);
+  if(hit)return hit;
+  return (E[w]&&(E[w][k]||E[w][0]))||"";
+ }
+ const w=dOrW;
+ return (E[w]&&(E[w][k]||E[w][0]))||"";
+}
+const fmtEn=t=>t?t.replace(/\*(.+?)\*/g,'<span class="w">$1</span>'):"";
+const en=(dOrW,k)=>{const t=getEnRaw(dOrW,k);return t?`<div style="font-size:16px;color:#334155;margin-top:8px;padding:8px 10px;background:#f8fafc;border-left:3px solid #3b82f6;border-radius:6px;line-height:1.6;text-align:left"><span style="font-size:12px;color:#2563eb;font-weight:700">🇬🇧 英文翻译：</span>${fmtEn(t)}</div>`:""};
 // 词根词缀与构词解析
 const M={
 time:"原生基础词，源于古英语 tīma（时段/时机）；衍生词：timely（及时的）、overtime（加班）。",
@@ -1058,31 +1084,44 @@ function guess(){
  const pool=getD().length>=3?getD():[...getD(),...D];
  const others=pool.filter(x=>x[1]!=w).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[2]);
  const opts=[zh,...others].sort(()=>Math.random()-.5);
- const hasEn=Boolean(E[w]&&E[w][0]);
+ const enRaw=getEnRaw(cur.d,0), hasEn=Boolean(enRaw);
+ let hideEn=localStorage.hideEnRef==="1";
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const grpTag=curGroup!=="all"?` · 第${+curGroup+1}组`:"";
  $("main").innerHTML=`<div class="card"><span class="tag">新词 · ${BOOKS[curBook].tag(r)}${grpTag} · 根据语境猜意思</span>${cocaRank(w)}<br>${sent(s1,`<span class="w">${w}</span>`)}${pic(w)}
-  <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #e2e8f0;text-align:left">
-   <div style="font-size:13px;color:#64748b;margin-bottom:6px">✍️ 先试着把上面这句中文翻译成英文（含 <b>${w}</b>），再听/看原句：</div>
+  ${hasEn?`<div id="enRefBox" style="margin-top:12px;padding:10px 12px;background:#eff6ff;border-left:4px solid #3b82f6;border-radius:8px;font-size:16px;line-height:1.65;color:#1e293b;text-align:left;display:${hideEn?"none":"block"}"><span style="font-size:12px;color:#2563eb;font-weight:700">🇬🇧 英文翻译：</span>${fmtEn(enRaw)}</div>`:""}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;text-align:left">
+   ${hasEn?`<button type="button" class="spk" id="rpSent" style="margin:0;padding:7px 12px;font-size:13px;background:#2563eb;color:#fff;font-weight:600">🔊 点击朗读英文句子</button>`:""}
+   <button type="button" class="spk" id="rpWord" style="margin:0;padding:7px 12px;font-size:13px">🔊 朗读单词 ${w}</button>
+   ${hasEn?`<button type="button" class="spk" id="togEn" style="margin:0;padding:7px 11px;font-size:13px;background:#f1f5f9;color:#475569">${hideEn?"👀 显示英文翻译":"🙈 遮住英文练自译"}</button>`:""}
+  </div>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #e2e8f0;text-align:left">
+   <div style="font-size:13px;color:#64748b;margin-bottom:6px">✍️ 也可以试着自己把上面中文译成英文（含 <b>${w}</b>）：</div>
    <input id="trIn" autocomplete="off" placeholder="在这里输入你的英文翻译（或点语音说）..." style="margin-top:0;font-size:15px;padding:9px 11px">
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
     ${SR?`<button type="button" class="spk" id="trMic" style="margin:0;padding:6px 11px;font-size:13px;background:#fef3c7;color:#92400e">🎤 语音说英文</button>`:""}
     ${hasEn?`<button type="button" class="spk" id="trChk" style="margin:0;padding:6px 11px;font-size:13px;background:#dcfce7;color:#166534">👀 对照参考英文句</button>`:""}
-    ${hasEn?`<button type="button" class="spk" id="rp" style="margin:0;padding:6px 11px;font-size:13px">🔊 点击朗读英文句</button>`:`<button type="button" class="spk" id="rp" style="margin:0;padding:6px 11px;font-size:13px">🔊 朗读单词 ${w}</button>`}
    </div>
    <div id="trFb" style="font-size:15px;line-height:1.6;margin-top:8px;display:none"></div>
   </div>
  </div>`+
   opts.map(o=>`<button class="opt" data-opt="1">${o}</button>`).join("");
- $("rp").onclick=()=>hasEn?speakSent(w,0):speak(w);
+ if($("rpSent"))$("rpSent").onclick=()=>speakSent(cur.d,0);
+ $("rpWord").onclick=()=>speak(w);
+ if($("togEn"))$("togEn").onclick=()=>{
+  hideEn=!hideEn;localStorage.hideEnRef=hideEn?"1":"0";
+  $("enRefBox").style.display=hideEn?"none":"block";
+  $("togEn").textContent=hideEn?"👀 显示英文翻译":"🙈 遮住英文练自译";
+ };
  if($("trChk"))$("trChk").onclick=()=>{
-  const raw=(E[w]&&E[w][0])||"", u=($("trIn").value||"").trim();
+  const u=($("trIn").value||"").trim();
   const box=$("trFb");box.style.display="block";
   if(u){
-   const d=diffEnSent(raw,u);
+   const d=diffEnSent(enRaw,u);
    box.innerHTML=`<div style="color:#475569;font-size:13px">你的翻译匹配度：<b>${d.score}%</b>（绿色为命中词）</div><div style="margin-top:4px">${d.html}</div>`;
   }else{
-   box.innerHTML=`<div style="color:#475569;font-size:13px">参考英文原句：</div>${en(w,0)}`;
+   if($("enRefBox")){$("enRefBox").style.display="block";hideEn=false;if($("togEn"))$("togEn").textContent="🙈 遮住英文练自译";}
+   box.innerHTML=`<div style="color:#475569;font-size:13px">参考英文原句：</div>${en(cur.d,0)}`;
   }
  };
  if($("trIn"))$("trIn").onkeydown=e=>{if(e.key=="Enter"&&$("trChk")){e.preventDefault();$("trChk").click()}};
@@ -1100,7 +1139,9 @@ function guess(){
  document.querySelectorAll("#main [data-opt]").forEach(b=>{b.onclick=()=>{
   document.querySelectorAll("#main [data-opt]").forEach(x=>{x.onclick=null;if(x.textContent==zh)x.classList.add("ok")});
   if(b.textContent!=zh)b.classList.add("bad");
-  $("main").insertAdjacentHTML("beforeend",`<div class="fb"><b>${w}</b>${phTag(w)} = ${zh}${en(w,0)}${etym(w)}</div><button class="btn" id="c">下一步:回忆拼写</button>`);
+  $("main").insertAdjacentHTML("beforeend",`<div class="fb"><b>${w}</b>${phTag(w)} = ${zh} <button type="button" class="spk" id="fbSpkW" style="margin:0 0 0 6px">🔊 读词</button>${hasEn?` <button type="button" class="spk" id="fbSpkS" style="margin:0 0 0 4px;background:#2563eb;color:#fff">🔊 朗读英文句子</button>`:""}${en(cur.d,0)}${etym(w)}</div><button class="btn" id="c">下一步:回忆拼写</button>`);
+  if($("fbSpkW"))$("fbSpkW").onclick=()=>speak(w);
+  if($("fbSpkS"))$("fbSpkS").onclick=()=>speakSent(cur.d,0);
   cur.guessed=true;$("c").onclick=()=>{queue.unshift(cur);next()};
  }});
 }
@@ -1109,17 +1150,19 @@ function recall(){
  const [r,w,zh,s1,s2]=cur.d;
  const s=cur.t=="review"&&Math.random()<.5?s1:s2;
  const sk=s==s1?0:1;
- $("main").innerHTML=`<div class="card"><span class="tag">${cur.t=="new"?"新词":"复习"} · 回忆 · 提示:${zh}</span>${cocaRank(w)}<button type="button" class="spk" id="spw">🔊 发音</button><button type="button" class="spk" id="sps">🔊 例句</button><br>${sent(s,`<span class="blank">${"&nbsp;".repeat(6)}</span>`)}</div>
+ const enRaw=getEnRaw(cur.d,sk), hasEn=Boolean(enRaw);
+ $("main").innerHTML=`<div class="card"><span class="tag">${cur.t=="new"?"新词":"复习"} · 回忆 · 提示:${zh}</span>${cocaRank(w)}<button type="button" class="spk" id="spw">🔊 读单词</button>${hasEn?`<button type="button" class="spk" id="sps" style="background:#2563eb;color:#fff;font-weight:600">🔊 朗读英文句子</button>`:""}<br>${sent(s,`<span class="blank">${"&nbsp;".repeat(6)}</span>`)}</div>
  <input id="in" autocomplete="off" placeholder="输入英文单词" autofocus><button class="btn" id="ok">确定</button><div class="fb" id="fb"></div>`;
  $("spw").onclick=()=>{speak(w);$("in").focus()};
- $("sps").onclick=()=>{speakSent(w,sk);$("in").focus()};
+ if($("sps"))$("sps").onclick=()=>{speakSent(cur.d,sk);$("in").focus()};
  $("in").focus();
  let checked=false;
  const check=()=>{
   if(checked){return next()}
   checked=true;
   const ans=$("in").value.trim().toLowerCase(),right=ans==w;
-  $("fb").innerHTML=(right?"✅ 正确!":"❌ 正确答案:")+` <b>${w}</b>${phTag(w)}<br>${sent(s,`<span class="w">${w}</span>`)}${en(w,s==s1?0:1)}${etym(w)}${pic(w)}`;
+  $("fb").innerHTML=(right?"✅ 正确!":"❌ 正确答案:")+` <b>${w}</b>${phTag(w)} ${hasEn?`<button type="button" class="spk" id="rcSpkS" style="margin:0 0 0 6px;background:#2563eb;color:#fff">🔊 朗读英文句子</button>`:""}<br>${sent(s,`<span class="w">${w}</span>`)}${en(cur.d,sk)}${etym(w)}${pic(w)}`;
+  if($("rcSpkS"))$("rcSpkS").onclick=()=>speakSent(cur.d,sk);
   speak(w);
   const p=P[w]||{box:0};
   if(right){p.box=Math.min(p.box+1,INT.length-1);}else{p.box=0;queue.push({d:cur.d,t:"review"});}
@@ -1270,7 +1313,7 @@ function cycleTtsMode(){
 }
 function speak(w){speakText(w,1)}
 function noVoice(f){if(f&&!window._nv){window._nv=1;$("stat").insertAdjacentHTML("afterend",'<div class="fb" style="text-align:center;color:#b91c1c">⚠️ 未检测到可用语音。在 iPad Brave 上建议点击顶部「🔊 音源:有道」，并确认 iPad 控制中心未开启静音模式。</div>')}}
-function speakSent(w,k){const t=E[w]&&E[w][k];if(!t)return;speakText(t.replace(/\*/g,""),0.92)}
+function speakSent(dOrW,k){const t=getEnRaw(dOrW,k);if(!t)return;speakText(t.replace(/\*/g,""),0.92)}
 // ===== 词汇量水平测试:按 COCA 词频分 5 个等级,每级 5 词,四选一 =====
 const T=[
 [1000,[["important","重要的"],["remember","记得"],["different","不同的"],["believe","相信"],["example","例子"]]],
@@ -1431,6 +1474,38 @@ function showImport(){
  });
 }
 // ===== 合并完整 ECDICT / COCA 词库（7000+ 词） =====
+function autoBilingualSent(w,zh){
+ if(/^(vt|vi|v)\./i.test(zh)){
+  return [
+   "在日常英语交流中，人们经常会用到“_”这个动作。",
+   "请根据上方中文提示，准确拼写出动词“_”。",
+   `In daily English communication, people often need to *${w}* properly.`,
+   `Please recall the context and spell the verb *${w}* accurately.`
+  ];
+ }
+ if(/^a(dj)?\./i.test(zh)){
+  return [
+   "大家都觉得这个情况非常_，给人留下了深刻印象。",
+   "在写作中可以用“_”这个形容词让表达更地道。",
+   `Everyone felt the situation was quite *${w}* and memorable.`,
+   `You can use the adjective *${w}* to make your writing more natural.`
+  ];
+ }
+ if(/^adv\./i.test(zh)){
+  return [
+   "他_地处理好了这件事，大家都点头称赞。",
+   "在句中加入副词“_”能让语气更加准确。",
+   `He handled the matter *${w}*, and everyone nodded in approval.`,
+   `Adding the adverb *${w}* makes the meaning of the sentence clearer.`
+  ];
+ }
+ return [
+  "在阅读英文材料时，我遇到了“_”这个高频核心词。",
+  "请结合语境与发音，准确拼写出单词“_”。",
+  `While reading the English article, I came across the key word *${w}*.`,
+  `Please recall the pronunciation and spell the word *${w}* accurately.`
+ ];
+}
 function mergeExtVocab(){
  if(!window.EXT_VOCAB||!window.EXT_VOCAB.length)return;
  const hasIn=bk=>new Set(bk.words.map(d=>d[1]));
@@ -1438,9 +1513,17 @@ function mergeExtVocab(){
  ["coca","coca_1k","coca_2k","coca_3k","coca_4k","coca_5k","coca_6k","coca_7k","coca_8k","wz_zk","gk"].forEach(k=>sets[k]=hasIn(BOOKS[k]));
  window.EXT_VOCAB.forEach(([w,zh,frq,tags,ph])=>{
   if(ph)PH[w]=ph;
-  if(frq>0)CR[w]=frq;
+  if(frq>0&&!CR[w])CR[w]=frq;
   const band=frq>0?Math.min(8000,Math.ceil(frq/1000)*1000):0;
-  const s1=`请结合语境记住这个高频词：_。`, s2=`根据中文提示写出英文单词：_。`;
+  const im=IELTS_MAP.get(w);
+  let s1,s2;
+  if(im){
+   s1=im.s1;s2=im.s2;
+  }else{
+   const ab=autoBilingualSent(w,zh);
+   s1=ab[0];s2=ab[1];
+   if(!E[w])E[w]=[ab[2],ab[3]];
+  }
   if(frq>=1&&frq<=8000){
    const item=[frq,w,zh,s1,s2,band];
    if(!sets.coca.has(w)){BOOKS.coca.words.push(item);sets.coca.add(w)}
@@ -1457,9 +1540,17 @@ function mergeExtVocab(){
 }
 function mergeIeltsVocab(){
  if(!window.IELTS_DATA||!window.IELTS_DATA.words)return;
+ const sents=window.IELTS_DATA.sents||[];
  const allRows=[], byBook={1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[]};
  window.IELTS_DATA.words.forEach(r=>{
   const idx=r[0], w=r[1], zh=r[2], coca=r[3], s1=r[4], s2=r[5]||r[4];
+  const eIdx1=typeof r[6]==="number"?r[6]:-1, eIdx2=typeof r[7]==="number"?r[7]:eIdx1;
+  const en1=eIdx1>=0&&sents[eIdx1]?markEnWord(sents[eIdx1],w):"";
+  const en2=eIdx2>=0&&sents[eIdx2]?markEnWord(sents[eIdx2],w):en1;
+  if(en1)ES.set(s1+"|"+w,en1);
+  if(en2)ES.set(s2+"|"+w,en2);
+  if(en1&&!E[w])E[w]=[en1,en2||en1];
+  IELTS_MAP.set(w,{s1,s2,en1,en2});
   if(coca>0&&!CR[w])CR[w]=coca;
   const bno=Math.min(9,Math.ceil(idx/500));
   const row=[`第${bno}册#${idx}`,w,zh,s1,s2];
@@ -1508,27 +1599,30 @@ function showWordList(){
   });
   const shown=rows.slice(0,limit);
   $("wlbox").innerHTML=(shown.length?shown.map((d,i)=>{
-   const [r,w,zh,s1]=d, p=P[w];
+   const [r,w,zh,s1]=d, p=P[w], rowEn=getEnRaw(d,0);
    const absIdx=flt==="allbooks"?i:(bookIdxMap.has(w)?bookIdxMap.get(w):i);
    const locked=!isVip()&&!p&&((flt!=="allbooks"&&b.vipOnly)||absIdx>=FREE_LIMIT||freeRemaining()<=0);
    const st=locked?'<span style="color:#d97006;font-size:12px">🔒 会员专享</span>':!p?'<span style="color:#94a3b8;font-size:12px">未学</span>':p.box>=3?'<span style="color:#16a34a;font-size:12px">✅ 已掌握</span>':'<span style="color:#2563eb;font-size:12px">学习中</span>';
    return `<div class="witem${expAll?" open":""}" data-w="${w}">
     <div class="whead">
      <div><b>${absIdx+1}. ${w}</b>${phTag(w)} <span style="color:#334155">${zh}</span> ${CR[w]?`<span class="cr" style="margin:0 0 0 4px">#${CR[w]}</span>`:""}</div>
-     <div style="display:flex;align-items:center;gap:5px">${st}<button type="button" class="spk" data-spk="${w}" style="margin:0;padding:2px 8px">🔊</button><button type="button" class="spk" data-go="${w}" data-lock="${locked?1:0}" style="margin:0;padding:2px 8px;background:${locked?"#fef3c7":"#e0e7ff"};color:${locked?"#92400e":"#3730a3"}">${locked?"👑 解锁":"去背"}</button></div>
+     <div style="display:flex;align-items:center;gap:5px">${st}<button type="button" class="spk" data-spk="${w}" title="朗读单词" style="margin:0;padding:2px 8px">🔊词</button>${rowEn?`<button type="button" class="spk" data-spksent="${i}" title="朗读英文句子" style="margin:0;padding:2px 8px;background:#2563eb;color:#fff">🔊句</button>`:""}<button type="button" class="spk" data-go="${w}" data-lock="${locked?1:0}" style="margin:0;padding:2px 8px;background:${locked?"#fef3c7":"#e0e7ff"};color:${locked?"#92400e":"#3730a3"}">${locked?"👑 解锁":"去背"}</button></div>
     </div>
-    <div class="wdet">${sent(s1,`<span class="w">${w}</span>`)}${en(w,0)}${etym(w)}</div>
+    <div class="wdet">${sent(s1,`<span class="w">${w}</span>`)}${en(d,0)}${etym(w)}</div>
    </div>`;
   }).join(""):'<div style="text-align:center;color:#94a3b8;padding:20px">没有匹配的单词</div>')+
   (rows.length>limit?`<div style="text-align:center;margin-top:12px;display:flex;gap:8px;justify-content:center"><button type="button" class="spk" id="loadMore" style="margin:0;padding:8px 14px;font-size:14px">加载更多（已显示 ${shown.length} / ${rows.length}）</button><button type="button" class="spk" id="loadAll" style="margin:0;padding:8px 14px;font-size:14px">显示全部 ${rows.length} 词</button></div>`:"");
   if($("loadMore"))$("loadMore").onclick=()=>{limit+=200;renderList()};
   if($("loadAll"))$("loadAll").onclick=()=>{limit=rows.length;renderList()};
   $("wlbox").querySelectorAll(".whead").forEach(h=>h.onclick=e=>{
-   if(e.target.dataset.spk||e.target.dataset.go)return;
+   if(e.target.dataset.spk||e.target.dataset.spksent||e.target.dataset.go)return;
    h.parentElement.classList.toggle("open");
   });
   $("wlbox").querySelectorAll("[data-spk]").forEach(btn=>btn.onclick=e=>{
    e.stopPropagation();speak(btn.dataset.spk);
+  });
+  $("wlbox").querySelectorAll("[data-spksent]").forEach(btn=>btn.onclick=e=>{
+   e.stopPropagation();const row=shown[+btn.dataset.spksent];if(row)speakSent(row,0);
   });
   $("wlbox").querySelectorAll("[data-go]").forEach(btn=>btn.onclick=e=>{
    e.stopPropagation();
@@ -1754,8 +1848,8 @@ $("vlist").onclick=showWordList;
 $("imp").onclick=()=>{inWordList=false;showImport()};
 $("vt").onclick=()=>{inWordList=false;startTest()};
 $("vsync").onclick=showSync;
-mergeExtVocab();
 mergeIeltsVocab();
+mergeExtVocab();
 loadCustomBooks();
 updateVtBtn();
 updateVipBtn();

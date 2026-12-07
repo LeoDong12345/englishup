@@ -75,6 +75,7 @@ body.hide-tbl-zh .t-zh.peek{background:#fef3c7;color:#92400e}
 
   <div class="bar">
     <button type="button" class="pill" id="btnMask">🙈 遮住括号释义（猜词义）</button>
+    <button type="button" class="pill" id="btnBilingual" style="background:#dbeafe;color:#1d4ed8">🇬🇧 显示全文英文翻译</button>
     <button type="button" class="pill" id="vtts" style="background:#e0f2fe;color:#0369a1">🔊 音源:有道</button>
     <button type="button" class="pill" id="btnJumpTbl">📋 看本册词表自测</button>
     <button type="button" class="pill" id="vvip" style="background:#fef3c7;color:#92400e;margin-left:auto">🆓 免费版</button>
@@ -120,11 +121,13 @@ body.hide-tbl-zh .t-zh.peek{background:#fef3c7;color:#92400e}
 </div>
 
 <div id="dock">
-  <div>
-    <span class="dw" id="dkW"></span><span class="dph" id="dkPh"></span><span class="dzh" id="dkZh"></span><span class="dcr" id="dkCr"></span>
+  <div style="flex:1;min-width:220px">
+    <div><span class="dw" id="dkW"></span><span class="dph" id="dkPh"></span><span class="dzh" id="dkZh"></span><span class="dcr" id="dkCr"></span></div>
+    <div id="dkEn" style="font-size:13px;color:#cbd5e1;margin-top:5px;line-height:1.45;display:none"></div>
   </div>
   <div class="dacts">
-    <button type="button" id="dkSpk" style="background:#3b82f6;color:#fff">🔊 发音</button>
+    <button type="button" id="dkSpk" style="background:#334155;color:#fff">🔊 读单词</button>
+    <button type="button" id="dkSpkSent" style="background:#2563eb;color:#fff;display:none">🔊 朗读英文句子</button>
     <button type="button" id="dkGo" style="background:#fde68a;color:#78350f">🥪 去三明治拼写</button>
     <button type="button" id="dkClose" style="background:#334155;color:#cbd5e1">✕</button>
   </div>
@@ -329,7 +332,8 @@ function renderCheckin(){
 }
 
 const INLINE_RE=/([A-Za-z][A-Za-z\-']*)（([^（）]*(?:（[^（）]*）[^（）]*)*)）/g;
-function formatPara(p){
+let showBilingual=localStorage.ieltsBilingual==="1";
+function formatPara(p,enIdxs){
  let out="",last=0,m;
  INLINE_RE.lastIndex=0;
  while((m=INLINE_RE.exec(p))!==null){
@@ -340,7 +344,17 @@ function formatPara(p){
   last=m.index+m[0].length;
  }
  out+=esc(p.slice(last));
- return `<p>${out}</p>`;
+ let enBlock="";
+ const sents=DATA.sents||[];
+ if(showBilingual&&Array.isArray(enIdxs)&&enIdxs.length){
+  const items=enIdxs.map(id=>sents[id]).filter(Boolean);
+  if(items.length){
+   enBlock=`<div style="margin:-8px 0 18px;padding:10px 14px;background:#f8fafc;border-left:3px solid #3b82f6;border-radius:8px;font-size:15px;line-height:1.7;color:#334155">`+
+    items.map(s=>`<span class="en-sent" data-ens="${esc(s)}" style="cursor:pointer;margin-right:6px" title="点击朗读这句英文">${esc(s)} <span style="color:#2563eb;font-size:13px">🔊</span></span>`).join(" ")+
+    `</div>`;
+  }
+ }
+ return `<p>${out}</p>${enBlock}`;
 }
 
 function showDock(lw,fallbackZh,el){
@@ -349,10 +363,21 @@ function showDock(lw,fallbackZh,el){
  const row=WMAP[lw];
  const zh=row?row[2]:fallbackZh;
  const coca=row&&row[3]?`COCA #${row[3]}`:"雅思变体/拓展";
+ const sents=DATA.sents||[];
+ const enTxt=(row&&typeof row[6]==="number"&&sents[row[6]])?sents[row[6]]:"";
  $("dkW").textContent=lw;
  $("dkPh").textContent=PH[lw]?`/${PH[lw]}/`:"";
  $("dkZh").textContent=zh;
  $("dkCr").textContent=(row?`第${row[0]}词 · `:"")+coca;
+ if(enTxt){
+  $("dkEn").style.display="block";
+  $("dkEn").textContent="🇬🇧 "+enTxt;
+  $("dkSpkSent").style.display="inline-block";
+  $("dkSpkSent").onclick=()=>speak(enTxt);
+ }else{
+  $("dkEn").style.display="none";
+  $("dkSpkSent").style.display="none";
+ }
  $("dock").style.display="flex";
  $("dkSpk").onclick=()=>speak(lw);
  $("dkGo").onclick=()=>{location.href=`sandwich.html?book=ielts_${curB}&word=${encodeURIComponent(lw)}`};
@@ -372,9 +397,11 @@ function renderStory(){
  });
  const chap=bObj.chapters[curC];
  $("chapTitle").textContent=`第 ${curB} 册 · ${chap.title}`;
- $("storyBody").innerHTML=chap.paragraphs.map(formatPara).join("");
+ const enArr=chap.en||[];
+ $("storyBody").innerHTML=chap.paragraphs.map((p,pi)=>formatPara(p,enArr[pi])).join("");
  $("storyBody").querySelectorAll(".iw").forEach(sp=>sp.onclick=()=>showDock(sp.dataset.w,sp.dataset.zh,sp));
  $("storyBody").querySelectorAll(".izh").forEach(sp=>sp.onclick=()=>{if(document.body.classList.contains("hide-zh"))sp.classList.toggle("peek")});
+ $("storyBody").querySelectorAll(".en-sent").forEach(sp=>sp.onclick=()=>speak(sp.dataset.ens));
  $("prevChap").disabled=(curB===1&&curC===0);
  $("nextChap").disabled=(curB===9&&curC===bObj.chapters.length-1);
 }
@@ -405,6 +432,17 @@ $("btnMask").onclick=()=>{
  $("btnMask").classList.toggle("mask-on",on);
  $("btnMask").textContent=on?"👀 显示括号释义":"🙈 遮住括号释义（猜词义）";
 };
+function updateBilingualBtn(){
+ $("btnBilingual").textContent=showBilingual?"🇬🇧 隐藏全文英文翻译":"🇬🇧 显示全文英文翻译";
+ $("btnBilingual").style.background=showBilingual?"#2563eb":"#dbeafe";
+ $("btnBilingual").style.color=showBilingual?"#fff":"#1d4ed8";
+}
+$("btnBilingual").onclick=()=>{
+ showBilingual=!showBilingual;
+ localStorage.ieltsBilingual=showBilingual?"1":"0";
+ updateBilingualBtn();
+ renderStory();
+};
 
 // ===== 本册单词表自测 =====
 function renderTable(){
@@ -412,18 +450,22 @@ function renderTable(){
  $("tblTitle").textContent=`📋 第 ${curB} 册单词表（词 ${start}–${end}，共 ${end-start+1} 词）`;
  if($("tblWrap").style.display==="none")return;
  const kw=($("tblSearch").value||"").trim().toLowerCase();
+ const sents=DATA.sents||[];
  const slice=DATA.words.slice(start-1,end).filter(r=>!kw||r[1].includes(kw)||r[2].includes(kw));
- $("tblBody").innerHTML=slice.map(([idx,w,zh,coca])=>{
+ $("tblBody").innerHTML=slice.map(r=>{
+  const [idx,w,zh,coca,,,eIdx1]=r;
   const st=P[w]?(P[w].box>=3?"✅":"📘"):"";
+  const enTxt=(typeof eIdx1==="number"&&sents[eIdx1])?sents[eIdx1]:"";
   return `<tr>
    <td style="color:#64748b">${idx} ${st}</td>
-   <td><b style="color:#1d4ed8;cursor:pointer" data-spk="${esc(w)}">${esc(w)}</b>${PH[w]?` <span style="color:#94a3b8;font-size:12px">/${esc(PH[w])}/</span>`:""}</td>
+   <td><b style="color:#1d4ed8;cursor:pointer" data-spk="${esc(w)}">${esc(w)}</b>${PH[w]?` <span style="color:#94a3b8;font-size:12px">/${esc(PH[w])}/</span>`:""}${enTxt?`<div style="font-size:12px;color:#64748b;margin-top:3px">${esc(enTxt)}</div>`:""}</td>
    <td class="t-zh">${esc(zh)}</td>
    <td style="color:#64748b;font-size:12px">${coca||"变体/拓展"}</td>
-   <td><button type="button" class="mini-btn" data-spk="${esc(w)}">🔊</button> <button type="button" class="mini-btn" style="background:#ede9fe;color:#5b21b6" data-go="${esc(w)}">去背</button></td>
+   <td style="white-space:nowrap"><button type="button" class="mini-btn" data-spk="${esc(w)}" title="读单词">🔊词</button> ${enTxt?`<button type="button" class="mini-btn" style="background:#2563eb;color:#fff" data-spks="${esc(enTxt)}" title="朗读英文句子">🔊句</button> `:""}<button type="button" class="mini-btn" style="background:#ede9fe;color:#5b21b6" data-go="${esc(w)}">去背</button></td>
   </tr>`;
  }).join("");
  $("tblBody").querySelectorAll("[data-spk]").forEach(el=>el.onclick=()=>speak(el.dataset.spk));
+ $("tblBody").querySelectorAll("[data-spks]").forEach(el=>el.onclick=()=>speak(el.dataset.spks));
  $("tblBody").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{location.href=`sandwich.html?book=ielts_${curB}&word=${encodeURIComponent(el.dataset.go)}`});
  $("tblBody").querySelectorAll(".t-zh").forEach(td=>td.onclick=()=>{if(document.body.classList.contains("hide-tbl-zh"))td.classList.toggle("peek")});
 }
@@ -454,6 +496,7 @@ function renderAll(){
 }
 updateVipUI();
 updateTtsBtn();
+updateBilingualBtn();
 renderAll();
 </script>
 </body></html>
