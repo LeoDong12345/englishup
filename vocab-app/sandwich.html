@@ -2,31 +2,33 @@
 <html lang="zh"><head><meta charset="UTF-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>三明治法背单词 (COCA 词频)</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#f0f4f8;margin:0;display:flex;justify-content:center}
-#app{width:100%;max-width:520px;padding:20px}
-h1{text-align:center;font-size:20px;margin:6px}
-.sub{text-align:center;color:#666;font-size:13px;margin-bottom:14px}
-.card{background:#fff;border-radius:16px;padding:28px 20px;box-shadow:0 4px 12px #0001;font-size:22px;line-height:1.9}
+html{color-scheme:light}
+body{font-family:system-ui,sans-serif;background:#f0f4f8;color:#1e293b;margin:0;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;padding:20px;color:#1e293b}
+h1{text-align:center;font-size:20px;margin:6px;color:#0f172a}
+.sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:14px}
+.card{background:#fff;color:#1e293b;border-radius:16px;padding:28px 20px;box-shadow:0 4px 12px #0001;font-size:22px;line-height:1.9}
 .w{background:#fde68a;border-radius:6px;padding:0 6px;font-weight:700;color:#b45309}
 .blank{border-bottom:2px solid #3b82f6;padding:0 20px;color:#3b82f6;font-weight:700}
 .tag{font-size:12px;color:#fff;background:#3b82f6;border-radius:10px;padding:2px 10px;margin-bottom:10px;display:inline-block}
 .cr{font-size:12px;color:#92400e;background:#fef3c7;border-radius:10px;padding:2px 9px;margin:0 0 10px 6px;display:inline-block;font-weight:600}
 .spk{font-size:12px;color:#1d4ed8;background:#dbeafe;border:0;border-radius:10px;padding:3px 10px;margin:0 0 10px 6px;cursor:pointer;vertical-align:middle}
 .spk:hover{background:#bfdbfe}
-.opt,.btn{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;font-size:17px;cursor:pointer;background:#fff;box-shadow:0 1px 3px #0002}
+.opt,.btn{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;font-size:17px;cursor:pointer;background:#fff;color:#1e293b;box-shadow:0 1px 3px #0002}
 .btn{background:#3b82f6;color:#fff}
-.ok{background:#bbf7d0!important}.bad{background:#fecaca!important}
-input{width:100%;box-sizing:border-box;margin-top:12px;padding:12px;font-size:20px;border:2px solid #cbd5e1;border-radius:8px}
+.ok{background:#bbf7d0!important;color:#14532d!important}.bad{background:#fecaca!important;color:#7f1d1d!important}
+input{width:100%;box-sizing:border-box;margin-top:12px;padding:12px;font-size:20px;border:2px solid #cbd5e1;border-radius:8px;background:#fff;color:#1e293b}
 .fb{margin-top:12px;font-size:16px;color:#444}
 .etym{margin-top:10px;padding:10px 12px;background:#eef2ff;border-left:4px solid #6366f1;border-radius:8px;font-size:14px;line-height:1.6;color:#334155;text-align:left}
 .etym b{color:#4338ca}
 .stat{text-align:center;margin-top:16px;color:#555;font-size:14px}
 .bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.bar select{flex:1;min-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:#fff}
-.bar button{margin:0;width:auto;padding:10px 12px;font-size:14px;white-space:nowrap}
-textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:10px;font-size:14px;border:2px solid #cbd5e1;border-radius:8px;font-family:inherit;min-height:110px}
-.wlist{margin-top:10px}
-.witem{border-bottom:1px solid #e2e8f0;padding:10px 4px;font-size:15px;line-height:1.5}
+.bar select{flex:1;min-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:#fff;color:#1e293b}
+.bar button{margin:0;width:auto;padding:10px 12px;font-size:14px;white-space:nowrap;color:#1e293b}
+textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:10px;font-size:14px;border:2px solid #cbd5e1;border-radius:8px;font-family:inherit;min-height:110px;background:#fff;color:#1e293b}
+.wlist{margin-top:10px;color:#1e293b}
+.witem{border-bottom:1px solid #e2e8f0;padding:10px 4px;font-size:15px;line-height:1.5;color:#1e293b}
+.witem b{color:#0f172a}
 .witem:last-child{border-bottom:0}
 .whead{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer}
 .wdet{display:none;margin-top:8px;font-size:14px;color:#475569;background:#f8fafc;padding:8px 10px;border-radius:8px}
@@ -533,7 +535,28 @@ function updateSubcatProgress(word){
   if(!isNaN(gi)&&subcat$.options[gi+1])subcat$.options[gi+1].textContent=formatSubcatOption(bk,ws,gi,vip);
  }
 }
+function refreshUnfamiliarBook(){
+ const seen=new Set(), list=[];
+ Object.entries(BOOKS).forEach(([k,bk])=>{
+  if(k==="unfamiliar"||!bk||!bk.words)return;
+  bk.words.forEach(d=>{
+   const w=d[1], p=P[w];
+   if(p&&p.box<3&&!seen.has(w)){seen.add(w);list.push(d)}
+  });
+ });
+ list.sort((a,b)=>((P[a[1]]?.box||0)-(P[b[1]]?.box||0))||((P[a[1]]?.due||0)-(P[b[1]]?.due||0)));
+ if(!BOOKS.unfamiliar){
+  BOOKS.unfamiliar={name:"🔖 不熟悉的单词（0 词）",tag:()=>"不熟悉的单词",words:[]};
+ }
+ BOOKS.unfamiliar.words=list;
+ BOOKS.unfamiliar.name=`🔖 不熟悉的单词（${list.length} 词）`;
+ const opt=book$&&book$.querySelector('option[value="unfamiliar"]');
+ if(opt)opt.textContent=BOOKS.unfamiliar.name;
+ const spOpt=$("sp_bookSel")&&$("sp_bookSel").querySelector('option[value="unfamiliar"]');
+ if(spOpt)spOpt.textContent=BOOKS.unfamiliar.name;
+}
 function refreshBookSelect(){
+ refreshUnfamiliarBook();
  book$.innerHTML="";
  Object.entries(BOOKS).forEach(([k,v])=>book$.add(new Option(v.name,k)));
  if(!BOOKS[curBook])curBook="coca";
@@ -541,10 +564,10 @@ function refreshBookSelect(){
  refreshSubcatSelect(false);
 }
 let inWordList=false;
-book$.onchange=()=>{curBook=book$.value;localStorage.book=curBook;refreshSubcatSelect(false);if(inWordList){showWordList()}else{build();next()}};
+book$.onchange=()=>{curBook=book$.value;localStorage.book=curBook;if(curBook==="unfamiliar")refreshUnfamiliarBook();refreshSubcatSelect(false);if(inWordList){showWordList()}else{build();next()}};
 subcat$.onchange=()=>{curGroup=subcat$.value;saveBookGroup(curBook,curGroup);if(inWordList){showWordList()}else{build();next()}};
 const INT=[0,1,2,4,8,16]; // 天
-const save=(w)=>{localStorage.sandwich=JSON.stringify(P);updateVipBtn();updateSubcatProgress(w)};
+const save=(w)=>{localStorage.sandwich=JSON.stringify(P);refreshUnfamiliarBook();updateVipBtn();updateSubcatProgress(w)};
 const now=()=>Date.now(), DAY=864e5;
 let queue=[],cur=null,done=0;
 function build(force){
@@ -1036,6 +1059,16 @@ const sent=(s,html)=>s.replace("_",html);
 function next(){
  stat();
  if(!queue.length){
+  if(curBook==="unfamiliar"&&!getFullD().length){
+   $("main").innerHTML=`<div class="card" style="text-align:center">
+    <span class="tag" style="background:#f59e0b">🔖 不熟悉的单词</span><br>
+    <b>当前还没有标记为不熟悉的单词</b>
+    <div style="font-size:15px;color:#475569;margin-top:8px;line-height:1.6">背词时答错、模糊或尚未牢固掌握的单词会自动收集到这里；你也可以在「📋 查看词表」里点 <b>🔖</b> 手动加入。</div>
+   </div>
+   <button class="btn" id="goCoca">📚 去背 COCA 词频词库</button>`;
+   $("goCoca").onclick=()=>{curBook="coca";localStorage.book="coca";book$.value="coca";refreshSubcatSelect(false);build();next()};
+   return;
+  }
   const fullLeft=getFullD().filter(d=>!P[d[1]]).length;
   const freeLeft=getD().filter(d=>!P[d[1]]).length;
   if(!isVip()&&(freeRemaining()<=0||(fullLeft>0&&freeLeft===0))){
@@ -1557,8 +1590,9 @@ function mergeIeltsVocab(){
   allRows.push(row);
   byBook[bno].push(row);
  });
- // 将雅思词书插入到词书下拉框靠前位置，方便一键选择
+ // 将「不熟悉的单词」和雅思词书插入到词书下拉框靠前位置，方便一键选择
  const nextBooks={
+  unfamiliar:{name:"🔖 不熟悉的单词（0 词）",tag:()=>"不熟悉的单词",words:[]},
   ielts_all:{name:"📖 雅思四科高频词汇（全九册 4190 词）",tag:r=>`雅思九册 · ${r}`,words:allRows}
  };
  for(let b=1;b<=9;b++){
@@ -1570,9 +1604,10 @@ function mergeIeltsVocab(){
    vipOnly:b>2
   };
  }
- Object.entries(BOOKS).forEach(([k,v])=>{nextBooks[k]=v});
+ Object.entries(BOOKS).forEach(([k,v])=>{if(k!=="unfamiliar")nextBooks[k]=v});
  Object.keys(BOOKS).forEach(k=>delete BOOKS[k]);
  Object.assign(BOOKS,nextBooks);
+ refreshUnfamiliarBook();
 }
 // ===== 查看当前词库所有单词 =====
 function showWordList(){
@@ -1606,7 +1641,7 @@ function showWordList(){
    return `<div class="witem${expAll?" open":""}" data-w="${w}">
     <div class="whead">
      <div><b>${absIdx+1}. ${w}</b>${phTag(w)} <span style="color:#334155">${zh}</span> ${CR[w]?`<span class="cr" style="margin:0 0 0 4px">#${CR[w]}</span>`:""}</div>
-     <div style="display:flex;align-items:center;gap:5px">${st}<button type="button" class="spk" data-spk="${w}" title="朗读单词" style="margin:0;padding:2px 8px">🔊词</button>${rowEn?`<button type="button" class="spk" data-spksent="${i}" title="朗读英文句子" style="margin:0;padding:2px 8px;background:#2563eb;color:#fff">🔊句</button>`:""}<button type="button" class="spk" data-go="${w}" data-lock="${locked?1:0}" style="margin:0;padding:2px 8px;background:${locked?"#fef3c7":"#e0e7ff"};color:${locked?"#92400e":"#3730a3"}">${locked?"👑 解锁":"去背"}</button></div>
+     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end">${st}<button type="button" class="spk" data-spk="${w}" title="朗读单词" style="margin:0;padding:2px 8px">🔊词</button>${rowEn?`<button type="button" class="spk" data-spksent="${i}" title="朗读英文句子" style="margin:0;padding:2px 8px;background:#2563eb;color:#fff">🔊句</button>`:""}<button type="button" class="spk" data-go="${w}" data-lock="${locked?1:0}" style="margin:0;padding:2px 8px;background:${locked?"#fef3c7":"#e0e7ff"};color:${locked?"#92400e":"#3730a3"}">${locked?"👑 解锁":"去背"}</button><button type="button" class="spk" data-unfam="${w}" title="${p&&p.box<3?"已在「不熟悉的单词」中，点击移出":"添加到「不熟悉的单词」"}" style="margin:0;padding:2px 8px;background:${p&&p.box<3?"#fef3c7":"#fee2e2"};color:${p&&p.box<3?"#b45309":"#b91c1c"};font-weight:600">${p&&p.box<3?"✓不熟":"+不熟"}</button></div>
     </div>
     <div class="wdet">${sent(s1,`<span class="w">${w}</span>`)}${en(d,0)}${etym(w)}</div>
    </div>`;
@@ -1615,8 +1650,19 @@ function showWordList(){
   if($("loadMore"))$("loadMore").onclick=()=>{limit+=200;renderList()};
   if($("loadAll"))$("loadAll").onclick=()=>{limit=rows.length;renderList()};
   $("wlbox").querySelectorAll(".whead").forEach(h=>h.onclick=e=>{
-   if(e.target.dataset.spk||e.target.dataset.spksent||e.target.dataset.go)return;
+   if(e.target.dataset.spk||e.target.dataset.spksent||e.target.dataset.go||e.target.dataset.unfam)return;
    h.parentElement.classList.toggle("open");
+  });
+  $("wlbox").querySelectorAll("[data-unfam]").forEach(btn=>btn.onclick=e=>{
+   e.stopPropagation();
+   const w=btn.dataset.unfam;
+   if(P[w]&&P[w].box<3){
+    delete P[w];
+   }else{
+    P[w]={box:0,due:now()};
+   }
+   save(w);
+   if(curBook==="unfamiliar"){showWordList()}else{renderList()}
   });
   $("wlbox").querySelectorAll("[data-spk]").forEach(btn=>btn.onclick=e=>{
    e.stopPropagation();speak(btn.dataset.spk);
