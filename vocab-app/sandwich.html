@@ -102,6 +102,7 @@ body.sphere-open{overflow:hidden}
     <div class="sp-row">
       <button type="button" class="sp-btn" id="sp_popSpeak">🔊 朗读</button>
       <button type="button" class="sp-btn blue" id="sp_popLearn">🥪 去背这词</button>
+      <button type="button" class="sp-btn" id="sp_popUnfam" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca">🔖 +不熟词</button>
       <button type="button" class="sp-btn" id="sp_popCenter">设为中心词</button>
       <button type="button" class="sp-btn" id="sp_popClose">关闭</button>
     </div>
@@ -2120,6 +2121,15 @@ function hit(x,y){
  }
  return best;
 }
+function updatePopUnfamBtn(wl){
+ const btn=$("sp_popUnfam");if(!btn)return;
+ const isUnfam=Boolean(P[wl]&&P[wl].box<3);
+ btn.textContent=isUnfam?"✓ 已在不熟词":"🔖 +不熟词";
+ btn.title=isUnfam?"已在「不熟悉的单词」中，点击移出":"添加到「不熟悉的单词」";
+ btn.style.background=isUnfam?"#fef3c7":"#fee2e2";
+ btn.style.color=isUnfam?"#b45309":"#b91c1c";
+ btn.style.borderColor=isUnfam?"#fde68a":"#fecaca";
+}
 function tap(x,y){
  const it=hit(x,y);if(!it)return;
  speak(it.w);
@@ -2131,6 +2141,7 @@ function tap(x,y){
  p.querySelector(".sp-m").textContent=it.m||"（暂无中文释义）";
  const etBox=p.querySelector(".sp-et"), etTxt=M[wl]||autoEtym(wl).replace(/<[^>]+>/g,"");
  if(etTxt){etBox.style.display="block";etBox.textContent="🧩 "+etTxt;}else{etBox.style.display="none";}
+ updatePopUnfamBtn(wl);
  $("sp_popCenter").style.display=it.isCenter?"none":"";
  p.style.display="block";
  const pw=p.offsetWidth,ph=p.offsetHeight;
@@ -2142,6 +2153,21 @@ function tap(x,y){
 function hidePop(){if($("sp_pop").style.display==="block"){$("sp_pop").style.display="none";paused=false}}
 $("sp_popClose").onclick=hidePop;
 $("sp_popSpeak").onclick=()=>{if(popItem)speak(popItem.w)};
+$("sp_popUnfam").onclick=()=>{
+ if(!popItem)return;
+ const wl=popItem.w.toLowerCase();
+ if(P[wl]&&P[wl].box<3){
+  delete P[wl];
+  save(wl);
+  updatePopUnfamBtn(wl);
+  toast(`已将「${popItem.w}」移出不熟悉的单词`);
+ }else{
+  P[wl]={box:0,due:now()};
+  save(wl);
+  updatePopUnfamBtn(wl);
+  toast(`已将「${popItem.w}」添加到不熟悉的单词`);
+ }
+};
 $("sp_popCenter").onclick=()=>{if(popItem)makeCenter(popItem);hidePop()};
 $("sp_popLearn").onclick=()=>{
  if(!popItem)return;
