@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="UTF-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>《COCA 8000–9000 词频》三明治故事阅读 (87词)</title>
+<title>《COCA 8000–9000 词频》三明治故事阅读 (877词)</title>
 <style>
 html{color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -68,7 +68,7 @@ body.hide-tbl-zh .t-zh.peek{background:#fef3c7;color:#92400e}
 <div id="app">
   <h1>📖 《COCA 8000–9000》三明治故事阅读</h1>
   <div class="sub">
-    共 <b>87</b> 个 COCA 8000–9000 进阶高频词 · 按词频从高到低编入 1 册 1 章通顺中文故事<br>
+    共 <b>877</b> 个 COCA 8000–9000 进阶高频词 · 按词频从高到低编入 2 册 9 章通顺中文故事<br>
     <a id="goSandwichBook" href="sandwich.html?book=coca_9k">🥪 去三明治背 COCA 8000–9000 + 🌐 3D词云</a> ·
     COCA: <a href="coca0.html">0–500</a> · <a href="coca500.html">500–1k</a> · <a href="coca1000.html">1k–2k</a> · <a href="coca2000.html">2k–3k</a> · <a href="coca3000.html">3k–4k</a> · <a href="coca4000.html">4k–5k</a> · <a href="coca5000.html">5k–6k</a> · <a href="coca6000.html">6k–7k</a> · <a href="coca7000.html">7k–8k</a> · <a href="coca9000.html">9k–10k</a> ·
     <a href="ielts.html">📖 雅思九册</a> ·
@@ -144,7 +144,7 @@ body.hide-tbl-zh .t-zh.peek{background:#fef3c7;color:#92400e}
     <div id="vipDesc" style="margin-top:8px;color:#475569;font-size:14px"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:13px">
       <div style="padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0">
-        <b>🆓 免费会员</b><br>• 畅读 COCA 8000–9000 全 1 册 1 章<br>• 三明治学习限 1000 词
+        <b>🆓 免费会员</b><br>• 畅读 COCA 8000–9000 全 2 册 9 章<br>• 三明治学习限 1000 词
       </div>
       <div style="padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d">
         <b style="color:#92400e">👑 高级会员</b><br>• 解锁雅思全九册 4190 词<br>• 解锁 COCA 8000 全词库
@@ -159,8 +159,8 @@ body.hide-tbl-zh .t-zh.peek{background:#fef3c7;color:#92400e}
   </div>
 </div>
 
-<script src="vocab_data.js"></script>
-<script src="coca8000_data.js"></script>
+<script src="vocab_data.js?v=20261230"></script>
+<script src="coca8000_data.js?v=20261230"></script>
 <script>
 const $=id=>document.getElementById(id);
 const P=JSON.parse(localStorage.sandwich||"{}");
@@ -202,14 +202,14 @@ function updateVipUI(){
   btn.style.background="linear-gradient(135deg,#fde68a,#f59e0b)";
   btn.style.color="#78350f";
  }else{
-  btn.textContent="🆓 免费畅读 (87词)";
+  btn.textContent="🆓 免费畅读 (877词)";
   btn.style.background="#fef3c7";
   btn.style.color="#92400e";
  }
 }
 function openVipModal(reason){
  const v=getVipInfo();
- $("vipDesc").innerHTML=reason||(v?`✅ 当前已开通 <b>${v.label}</b>，已解锁全站所有词库与故事！`:"《COCA 8000–9000》全 1 册 1 章（87 词）已免费开放畅读；激活高级会员可同时解锁《雅思词汇九册》全部 4,190 词与 COCA 8000 全词库。");
+ $("vipDesc").innerHTML=reason||(v?`✅ 当前已开通 <b>${v.label}</b>，已解锁全站所有词库与故事！`:"《COCA 8000–9000》全 2 册 9 章（877 词）已免费开放畅读；激活高级会员可同时解锁《雅思词汇九册》全部 4,190 词与 COCA 8000 全词库。");
  $("vipMsg").textContent="";
  $("vipModal").style.display="flex";
 }
