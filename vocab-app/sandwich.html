@@ -411,7 +411,9 @@ const BOOKS={
 };
 const $=id=>document.getElementById(id);
 let curBook="coca";
-let P=JSON.parse(localStorage.sandwich||"{}"); // word -> {box,due}
+const safeGetLS=(k,def)=>{try{const v=localStorage.getItem(k);return v==null?def:v}catch(e){return def}};
+const safeParseLS=(k,def)=>{try{const v=safeGetLS(k,null);return v?JSON.parse(v):def}catch(e){return def}};
+let P=safeParseLS("sandwich",{}); // word -> {box,due}
 // ===== 会员权限控制：免费会员最多学习 1000 词 =====
 const FREE_LIMIT=1000;
 function getVipInfo(){
@@ -1377,8 +1379,8 @@ function tnext(){
   ti++;tnext()}});
 }
 function updateVtBtn(){
- const vt=JSON.parse(localStorage.vocabTest||"null");
- $("vt").textContent=vt?`📊 ≈${Math.round(vt.est)} · 重测`:"📊 测词汇量";
+ const vt=safeParseLS("vocabTest",null);
+ $("vt").textContent=vt&&typeof vt.est==="number"?`📊 ≈${Math.round(vt.est)} · 重测`:"📊 测词汇量";
 }
 function tresult(){
  const est=Object.entries(tscore).reduce((s,[b,c])=>s+c/5*1000,0);
@@ -1410,8 +1412,9 @@ function showWelcome(){
 // ===== 自定义词汇表上传 / 导入 =====
 const BUILTIN_KEYS=new Set(Object.keys(BOOKS));
 function loadCustomBooks(){
- const list=JSON.parse(localStorage.customBooks||"[]");
- list.forEach(b=>{
+ const list=safeParseLS("customBooks",[]);
+ (Array.isArray(list)?list:[]).forEach(b=>{
+  if(!b||!b.id||!Array.isArray(b.words))return;
   BOOKS[b.id]={name:"📁 "+b.name,tag:r=>`${b.name} · ${r}`,words:b.words};
   (b.extra||[]).forEach(([w,en1,en2,et,rk])=>{
    if(en1&&!E[w])E[w]=[en1,en2||en1];
@@ -1419,7 +1422,7 @@ function loadCustomBooks(){
    if(rk&&!CR[w])CR[w]=rk;
   });
  });
- curBook=BOOKS[localStorage.book]?localStorage.book:"coca";
+ curBook=BOOKS[safeGetLS("book","")]?safeGetLS("book",""):"coca";
  refreshBookSelect();
 }
 function parseCSVLine(line){
@@ -1920,17 +1923,17 @@ function mergeCocaStoryVocab(){
   });
  });
 }
-mergeIeltsVocab();
-mergeCocaStoryVocab();
-mergeExtVocab();
-loadCustomBooks();
-updateVtBtn();
-updateVipBtn();
-updateTtsBtn();
+try{mergeIeltsVocab()}catch(e){console.error("mergeIeltsVocab:",e)}
+try{mergeCocaStoryVocab()}catch(e){console.error("mergeCocaStoryVocab:",e)}
+try{mergeExtVocab()}catch(e){console.error("mergeExtVocab:",e)}
+try{loadCustomBooks()}catch(e){console.error("loadCustomBooks:",e);refreshBookSelect()}
+try{updateVtBtn()}catch(e){}
+try{updateVipBtn()}catch(e){}
+try{updateTtsBtn()}catch(e){}
 (function initStart(){
  const qp=new URLSearchParams(location.search);
  const qb=qp.get("book"), qw=qp.get("word"), qg=qp.get("group");
- if(qb&&BOOKS[qb]){curBook=qb;localStorage.book=curBook;book$.value=curBook;refreshSubcatSelect(false);}
+ if(qb&&BOOKS[qb]){curBook=qb;try{localStorage.book=curBook}catch(e){}book$.value=curBook;refreshSubcatSelect(false);}
  if(qg!=null){
   const gv=qg==="all"?"all":String(Math.max(0,parseInt(qg,10)-1));
   curGroup=buildSubcatOptions(subcat$,curBook,gv);
@@ -1938,7 +1941,7 @@ updateTtsBtn();
  }
  if(qw&&jumpToLearnWord(qw))return;
  if(qb&&BOOKS[qb]){build();next();return;}
- if(!localStorage.vocabTest){showWelcome()}else{build();next()}
+ if(!safeGetLS("vocabTest","")){showWelcome()}else{build();next()}
 })();
 
 // ===== 词云记忆球引擎（与三明治词库深度联动） =====
