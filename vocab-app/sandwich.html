@@ -70,11 +70,13 @@ body.sphere-open{overflow:hidden}
 #sphereApp .sp-grid input[type=color]{width:42px;height:28px;padding:2px;margin:0;border:1px solid var(--sp-line);border-radius:6px;background:transparent;cursor:pointer}
 #sphereApp .sp-grid .v{font-size:12px;color:var(--sp-muted);text-align:right}
 #sphereApp .sp-hint{font-size:12px;color:var(--sp-muted);line-height:1.5;margin-top:4px}
-#sp_pop{position:fixed;z-index:1008;min-width:170px;max-width:290px;background:var(--sp-panel);border:1px solid var(--sp-line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:none}
+#sp_pop{position:fixed;z-index:1008;min-width:190px;max-width:340px;background:var(--sp-panel);border:1px solid var(--sp-line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:none}
 #sp_pop .sp-w{font-size:20px;font-weight:700}
 #sp_pop .sp-ph{font-size:13px;color:var(--sp-muted);font-weight:400;margin-left:6px}
 #sp_pop .sp-m{font-size:15px;color:var(--sp-fg);margin:6px 0 8px;white-space:pre-wrap}
-#sp_pop .sp-et{font-size:12px;color:var(--sp-muted);background:rgba(99,102,241,.09);border-left:3px solid #6366f1;padding:6px 8px;border-radius:6px;margin-bottom:10px;line-height:1.45;display:none}
+#sp_pop .sp-et{font-size:12.5px;color:var(--sp-fg);background:rgba(99,102,241,.08);border-left:3px solid #6366f1;padding:7px 9px;border-radius:6px;margin-bottom:10px;line-height:1.5;display:none}
+#sp_pop .sp-et b{color:#4338ca;font-weight:700}
+#sp_pop .sp-et .sp-en{margin-top:4px;font-size:11.5px;color:var(--sp-muted);font-style:italic;line-height:1.45}
 #sp_pop .sp-row .sp-btn{font-size:12px;padding:6px 9px}
 #sp_toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:1020;display:none;pointer-events:none}
 #sp_recBadge{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#ff3b30;color:#fff;padding:5px 12px;border-radius:14px;font-size:13px;z-index:1009;display:none}
@@ -2152,8 +2154,22 @@ function tap(x,y){
  p.querySelector(".sp-w").textContent=it.w;
  p.querySelector(".sp-ph").textContent=PH[wl]?`/${PH[wl]}/`:"";
  p.querySelector(".sp-m").textContent=it.m||"（暂无中文释义）";
- const etBox=p.querySelector(".sp-et"), etTxt=M[wl]||autoEtym(wl).replace(/<[^>]+>/g,"");
- if(etTxt){etBox.style.display="block";etBox.textContent="🧩 "+etTxt;}else{etBox.style.display="none";}
+ const etBox=p.querySelector(".sp-et");
+ const spBk=($("sp_bookSel")&&$("sp_bookSel").value)||curBook;
+ const spRow=(BOOKS[spBk]&&BOOKS[spBk].words&&BOOKS[spBk].words.find(r=>r[1]&&r[1].toLowerCase()===wl))||null;
+ const imRow=IELTS_MAP.get(wl)||null;
+ const rawZh=(spRow&&spRow[3])||(imRow&&imRow.s1)||"";
+ const rawEn=spRow?getEnRaw(spRow,0):((imRow&&imRow.en1)||(E[wl]&&E[wl][0])||"");
+ const escH=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ if(rawZh){
+  const zhHtml=escH(rawZh).replace(/_/g,`<b>${escH(it.w)}</b>`);
+  const enHtml=rawEn?`<div class="sp-en">${escH(rawEn).replace(/\*([^*]+)\*/g,"<b>$1</b>")}</div>`:"";
+  etBox.style.display="block";
+  etBox.innerHTML="🥪 "+zhHtml+enHtml;
+ }else{
+  const etTxt=M[wl]||autoEtym(wl).replace(/<[^>]+>/g,"");
+  if(etTxt){etBox.style.display="block";etBox.textContent="🧩 "+etTxt;}else{etBox.style.display="none";}
+ }
  updatePopUnfamBtn(wl);
  $("sp_popCenter").style.display=it.isCenter?"none":"";
  p.style.display="block";
