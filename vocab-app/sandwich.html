@@ -82,7 +82,7 @@ body.sphere-open{overflow:hidden}
 #sphereApp.sp-play.sp-showui .sp-fab{opacity:1;pointer-events:auto}
 </style></head><body><div id="app">
 <h1>🥪 三明治法背单词</h1>
-<div class="sub">Paul Nation:在中文语境里夹一个英文词 · <a href="ielts.html" style="color:#0d9488;text-decoration:none;font-weight:600">📖 雅思九册</a> · <a href="coca4000.html" style="color:#0284c7;text-decoration:none;font-weight:600">📖 COCA 4k–5k</a> · <a href="coca5000.html" style="color:#0284c7;text-decoration:none;font-weight:600">5k–6k</a> · <a href="coca6000.html" style="color:#0284c7;text-decoration:none;font-weight:600">6k–7k</a> · <a href="coca7000.html" style="color:#0284c7;text-decoration:none;font-weight:600">7k–8k</a> · <a href="zhongkao.html" style="color:#d97706;text-decoration:none;font-weight:600">🏫 温州中考</a> · <a href="gaokao.html" style="color:#7c3aed;text-decoration:none;font-weight:600">🎓 高考词汇</a> · <a href="../nce1-app/index.html" style="color:#16a34a;text-decoration:none;font-weight:600">📘 新概念1</a> · <a href="../nce2-app/index.html" style="color:#16a34a;text-decoration:none;font-weight:600">2</a> · <a href="../nce3-app/index.html" style="color:#16a34a;text-decoration:none;font-weight:600">3</a> · <a href="../index.html" style="color:#3b82f6;text-decoration:none">🏠 返回听说读写主页</a></div>
+<div class="sub">Paul Nation:在中文语境里夹一个英文词 · <a href="ielts.html" style="color:#0d9488;text-decoration:none;font-weight:600">📖 雅思九册</a> · <a href="coca1000.html" style="color:#0284c7;text-decoration:none;font-weight:600">📖 COCA 1k–2k</a> · <a href="coca2000.html" style="color:#0284c7;text-decoration:none;font-weight:600">2k–3k</a> · <a href="coca3000.html" style="color:#0284c7;text-decoration:none;font-weight:600">3k–4k</a> · <a href="coca4000.html" style="color:#0284c7;text-decoration:none;font-weight:600">4k–5k</a> · <a href="coca5000.html" style="color:#0284c7;text-decoration:none;font-weight:600">5k–6k</a> · <a href="coca6000.html" style="color:#0284c7;text-decoration:none;font-weight:600">6k–7k</a> · <a href="coca7000.html" style="color:#0284c7;text-decoration:none;font-weight:600">7k–8k</a> · <a href="coca8000.html" style="color:#0284c7;text-decoration:none;font-weight:600">8k–9k</a> · <a href="coca9000.html" style="color:#0284c7;text-decoration:none;font-weight:600">9k–10k</a> · <a href="zhongkao.html" style="color:#d97706;text-decoration:none;font-weight:600">🏫 温州中考</a> · <a href="gaokao.html" style="color:#7c3aed;text-decoration:none;font-weight:600">🎓 高考词汇</a> · <a href="../nce1-app/index.html" style="color:#16a34a;text-decoration:none;font-weight:600">📘 新概念1</a> · <a href="../nce2-app/index.html" style="color:#16a34a;text-decoration:none;font-weight:600">2</a> · <a href="../nce3-app/index.html" style="color:#16a34a;text-decoration:none;font-weight:600">3</a> · <a href="../index.html" style="color:#3b82f6;text-decoration:none">🏠 返回听说读写主页</a></div>
 <div class="bar"><select id="book"></select><select id="subcat" title="子目录（每 20 词一组）"></select><button class="opt" id="vvip" style="background:#fef3c7;color:#92400e;font-weight:600">🆓 免费版</button><button class="opt" id="vielts" style="background:#ccfbf1;color:#0f766e;font-weight:600">📖 雅思九册</button><button class="opt" id="vcoca5k" style="background:#e0f2fe;color:#0369a1;font-weight:600">📖 COCA 故事</button><button class="opt" id="vsphere" style="background:#ede9fe;color:#5b21b6;font-weight:600">🌐 词云球</button><button class="opt" id="vtts" style="background:#e0f2fe;color:#0369a1">🔊 音源:有道</button><button class="opt" id="vlist">📋 查看词表</button><button class="opt" id="imp">📤 导入词表</button><button class="opt" id="vt">📊 测词汇量</button><button class="opt" id="vsync">☁️ 同步备份</button></div>
 <div id="main"></div><div class="stat" id="stat"></div>
 </div>
@@ -194,10 +194,15 @@ body.sphere-open{overflow:hidden}
 </div>
 <script src="vocab_data.js"></script>
 <script src="ielts_data.js"></script>
+<script src="coca1000_data.js"></script>
+<script src="coca2000_data.js"></script>
+<script src="coca3000_data.js"></script>
 <script src="coca4000_data.js"></script>
 <script src="coca5000_data.js"></script>
 <script src="coca6000_data.js"></script>
 <script src="coca7000_data.js"></script>
+<script src="coca8000_data.js"></script>
+<script src="coca9000_data.js"></script>
 <script src="zhongkao_data.js"></script>
 <script src="gaokao_data.js"></script>
 <script>
@@ -346,6 +351,8 @@ const BOOKS={
  coca_6k:{name:"📚 COCA 5000–6000 词",tag:()=>"COCA 5000–6000",words:bandD(6000)},
  coca_7k:{name:"📚 COCA 6000–7000 词",tag:()=>"COCA 6000–7000",words:bandD(7000)},
  coca_8k:{name:"📚 COCA 7000–8000 词",tag:()=>"COCA 7000–8000",words:bandD(8000)},
+ coca_9k:{name:"📚 COCA 8000–9000 词",tag:()=>"COCA 8000–9000",words:bandD(9000)},
+ coca_10k:{name:"📚 COCA 9000–10000 词",tag:()=>"COCA 9000–10000",words:bandD(10000)},
  wz_zk:{name:"🏫 浙江温州中考核心词汇",tag:r=>`温州中考 · ${r}`,words:[
   ["高频","environment","环境","我们应该一起保护自然_。","安静的_有助于提高学习效率。"],
   ["高频","experience","经验/经历","去支教是一次难忘的_。","这位老师有二十年的教学_。"],
@@ -1553,11 +1560,11 @@ function mergeExtVocab(){
  if(!window.EXT_VOCAB||!window.EXT_VOCAB.length)return;
  const hasIn=bk=>new Set(bk.words.map(d=>d[1]));
  const sets={};
- ["coca","coca_1k","coca_2k","coca_3k","coca_4k","coca_5k","coca_6k","coca_7k","coca_8k","wz_zk","gk"].forEach(k=>sets[k]=hasIn(BOOKS[k]));
+ ["coca","coca_1k","coca_2k","coca_3k","coca_4k","coca_5k","coca_6k","coca_7k","coca_8k","coca_9k","coca_10k","wz_zk","gk"].forEach(k=>sets[k]=hasIn(BOOKS[k]));
  window.EXT_VOCAB.forEach(([w,zh,frq,tags,ph])=>{
   if(ph)PH[w]=ph;
   if(frq>0&&!CR[w])CR[w]=frq;
-  const band=frq>0?Math.min(8000,Math.ceil(frq/1000)*1000):0;
+  const band=frq>0?Math.min(10000,Math.ceil(frq/1000)*1000):0;
   const im=IELTS_MAP.get(w);
   let s1,s2;
   if(im){
@@ -1567,7 +1574,7 @@ function mergeExtVocab(){
    s1=ab[0];s2=ab[1];
    if(!E[w])E[w]=[ab[2],ab[3]];
   }
-  if(frq>=1&&frq<=8000){
+  if(frq>=1&&frq<=10000){
    const item=[frq,w,zh,s1,s2,band];
    if(!sets.coca.has(w)){BOOKS.coca.words.push(item);sets.coca.add(w)}
    const bk="coca_"+(band/1000)+"k";
@@ -1900,8 +1907,8 @@ $("vielts").onclick=()=>{
  location.href=m?`ielts.html?b=${m[1]}`:"ielts.html";
 };
 $("vcoca5k").onclick=()=>{
- const map={coca_5k:"coca4000.html",coca_6k:"coca5000.html",coca_7k:"coca6000.html",coca_8k:"coca7000.html",wz_zk:"zhongkao.html",gk:"gaokao.html"};
- location.href=map[curBook]||"coca4000.html";
+ const map={coca_2k:"coca1000.html",coca_3k:"coca2000.html",coca_4k:"coca3000.html",coca_5k:"coca4000.html",coca_6k:"coca5000.html",coca_7k:"coca6000.html",coca_8k:"coca7000.html",coca_9k:"coca8000.html",coca_10k:"coca9000.html",wz_zk:"zhongkao.html",gk:"gaokao.html"};
+ location.href=map[curBook]||"coca1000.html";
 };
 $("vtts").onclick=cycleTtsMode;
 $("vlist").onclick=showWordList;
@@ -1909,7 +1916,7 @@ $("imp").onclick=()=>{inWordList=false;showImport()};
 $("vt").onclick=()=>{inWordList=false;startTest()};
 $("vsync").onclick=showSync;
 function mergeCocaStoryVocab(){
- [window.COCA4000_DATA,window.COCA5000_DATA,window.COCA6000_DATA,window.COCA7000_DATA,window.ZHONGKAO_DATA,window.GAOKAO_DATA].forEach(ds=>{
+ [window.COCA1000_DATA,window.COCA2000_DATA,window.COCA3000_DATA,window.COCA4000_DATA,window.COCA5000_DATA,window.COCA6000_DATA,window.COCA7000_DATA,window.COCA8000_DATA,window.COCA9000_DATA,window.ZHONGKAO_DATA,window.GAOKAO_DATA].forEach(ds=>{
   if(!ds||!ds.words)return;
   const sents=ds.sents||[];
   ds.words.forEach(r=>{
