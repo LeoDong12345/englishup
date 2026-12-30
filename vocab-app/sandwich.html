@@ -1920,16 +1920,45 @@ $("imp").onclick=()=>{inWordList=false;showImport()};
 $("vt").onclick=()=>{inWordList=false;startTest()};
 $("vsync").onclick=showSync;
 function mergeCocaStoryVocab(){
- [window.COCA0_DATA,window.COCA500_DATA,window.COCA1000_DATA,window.COCA2000_DATA,window.COCA3000_DATA,window.COCA4000_DATA,window.COCA5000_DATA,window.COCA6000_DATA,window.COCA7000_DATA,window.COCA8000_DATA,window.COCA9000_DATA,window.ZHONGKAO_DATA,window.GAOKAO_DATA].forEach(ds=>{
+ const cocaSets=[window.COCA0_DATA,window.COCA500_DATA,window.COCA1000_DATA,window.COCA2000_DATA,window.COCA3000_DATA,window.COCA4000_DATA,window.COCA5000_DATA,window.COCA6000_DATA,window.COCA7000_DATA,window.COCA8000_DATA,window.COCA9000_DATA];
+ const cocaStoryMap=new Map();
+ cocaSets.forEach(ds=>{
   if(!ds||!ds.words)return;
   const sents=ds.sents||[];
   ds.words.forEach(r=>{
-   const w=r[1], coca=r[3], s1=r[4], s2=r[5]||r[4];
+   const w=r[1], wl=w.toLowerCase(), coca=r[3], s1=r[4], s2=r[5]||r[4];
    const eIdx1=typeof r[6]==="number"?r[6]:-1;
    const en1=eIdx1>=0&&sents[eIdx1]?markEnWord(sents[eIdx1],w):"";
    if(en1)ES.set(s1+"|"+w,en1);
-   if(en1&&!E[w])E[w]=[en1,en1];
-   if(!IELTS_MAP.has(w))IELTS_MAP.set(w,{s1,s2,en1,en2:en1});
+   if(en1)E[wl]=[en1,en1];
+   IELTS_MAP.set(wl,{s1,s2,en1,en2:en1});
+   if(!cocaStoryMap.has(wl))cocaStoryMap.set(wl,{s1,s2,en1});
+   if(coca>0&&!CR[w])CR[w]=coca;
+  });
+ });
+ // Replace built-in generic D / BOOKS.coca* sentences with actual COCA story sentences
+ D.forEach(row=>{
+  const st=cocaStoryMap.get(row[1].toLowerCase());
+  if(st){row[3]=st.s1;row[4]=st.s2;if(st.en1)ES.set(st.s1+"|"+row[1],st.en1);}
+ });
+ ["coca","coca_1k","coca_2k","coca_3k","coca_4k","coca_5k","coca_6k","coca_7k","coca_8k","coca_9k","coca_10k"].forEach(k=>{
+  if(!BOOKS[k]||!BOOKS[k].words)return;
+  BOOKS[k].words.forEach(row=>{
+   const st=cocaStoryMap.get(row[1].toLowerCase());
+   if(st){row[3]=st.s1;row[4]=st.s2;if(st.en1)ES.set(st.s1+"|"+row[1],st.en1);}
+  });
+ });
+ // Merge Zhongkao / Gaokao without overwriting COCA story sentences
+ [window.ZHONGKAO_DATA,window.GAOKAO_DATA].forEach(ds=>{
+  if(!ds||!ds.words)return;
+  const sents=ds.sents||[];
+  ds.words.forEach(r=>{
+   const w=r[1], wl=w.toLowerCase(), coca=r[3], s1=r[4], s2=r[5]||r[4];
+   const eIdx1=typeof r[6]==="number"?r[6]:-1;
+   const en1=eIdx1>=0&&sents[eIdx1]?markEnWord(sents[eIdx1],w):"";
+   if(en1&&!ES.has(s1+"|"+w))ES.set(s1+"|"+w,en1);
+   if(en1&&!E[wl])E[wl]=[en1,en1];
+   if(!IELTS_MAP.has(wl))IELTS_MAP.set(wl,{s1,s2,en1,en2:en1});
    if(coca>0&&!CR[w])CR[w]=coca;
   });
  });
