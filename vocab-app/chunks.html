@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>《Oxford OPAL 常用学术语块》三明治故事阅读 + 3D 词云球 (588条)</title>
+<title>《OPAL 学术语块 &amp; Essential Idioms 经典习语》三明治故事 + 3D 词云球 (1062条)</title>
 <style>
 html{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f7fb;color:#1e293b;line-height:1.75}
-#app{max-width:880px;margin:0 auto;padding:22px 16px 64px}
-h1{font-size:24px;margin:0 0 6px;text-align:center;color:#0f172a}
+#app{max-width:900px;margin:0 auto;padding:22px 16px 64px}
+h1{font-size:23px;margin:0 0 6px;text-align:center;color:#0f172a}
 .sub{text-align:center;font-size:13.5px;color:#64748b;margin-bottom:18px;line-height:1.7}
 .sub a{color:#0284c7;text-decoration:none;font-weight:600}
 .sub a:hover{text-decoration:underline}
@@ -20,6 +20,14 @@ h1{font-size:24px;margin:0 0 6px;text-align:center;color:#0f172a}
 .opt.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
 .opt.sphere-btn{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
 .opt.sphere-btn:hover{background:#ddd6fe}
+
+.btabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.btab{border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;transition:.15s}
+.btab:hover{border-color:#3b82f6}
+.btab.on{border:2px solid #2563eb;background:#eff6ff;box-shadow:0 4px 14px rgba(37,99,235,.15)}
+.btab .bt-t{font-size:14.5px;font-weight:700;color:#0f172a}
+.btab.on .bt-t{color:#1d4ed8}
+.btab .bt-s{font-size:12px;color:#64748b;margin-top:2px}
 
 .ctabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
 .ctab{border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
@@ -53,7 +61,7 @@ body.show-en .en-block{display:block}
 /* Table quiz modal */
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:900;display:none;align-items:center;justify-content:center;padding:16px}
 .overlay.on{display:flex}
-.modal{background:#fff;border-radius:18px;width:100%;max-width:860px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:880px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .modal-hd{padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .modal-hd h3{margin:0;font-size:17px}
 .modal-bd{padding:14px 18px;overflow:auto;flex:1}
@@ -62,11 +70,11 @@ body.show-en .en-block{display:block}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{padding:8px 10px;border-bottom:1px solid #f1f5f9;text-align:left;vertical-align:top}
 th{background:#f8fafc;color:#475569;position:sticky;top:0}
-.tag-btn{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 7px;font-size:12px;cursor:pointer;margin-right:4px}
+.tag-btn{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 7px;font-size:12px;cursor:pointer;margin-right:4px;text-decoration:none;color:#334155}
 .tag-btn.unfam{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
 
 /* Detail popup for story click */
-#pop{position:fixed;z-index:950;min-width:220px;max-width:340px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(15,23,42,.22);display:none}
+#pop{position:fixed;z-index:950;min-width:220px;max-width:350px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(15,23,42,.22);display:none}
 #pop .pw{font-size:16px;font-weight:700;color:#1d4ed8}
 #pop .pm{font-size:14px;color:#334155;margin:4px 0 6px}
 #pop .ps{font-size:12px;color:#475569;background:#f8fafc;border-left:3px solid #6366f1;padding:6px 8px;border-radius:6px;margin-bottom:8px;line-height:1.5}
@@ -108,10 +116,11 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
 </head>
 <body>
 <div id="app">
-  <h1>💬 《Oxford OPAL 常用学术语块》三明治故事阅读</h1>
+  <h1>💬 《OPAL 学术语块 &amp; Essential Idioms 经典习语》三明治故事阅读</h1>
   <div class="sub">
-    共 <b>588</b> 条牛津 OPAL 高频多词学术语块 · 编入 1 册 6 章中英对照三明治故事 · 含牛津原声发音与 3D 语块云球<br>
-    <a href="opal.html">🎓 OPAL 学术单词 (1335词)</a> · <a href="sandwich.html">🥪 返回三明治背单词</a> ·
+    共 <b>1,062</b> 条高频多词表达：第 1 册 <b>OPAL 学术语块 (588条)</b> + 第 2–4 册 <b>Essential Idioms 经典习语 (474条 · L1–L39)</b><br>
+    <a href="opal.html">🎓 OPAL 学术单词 (1335词)</a> ·
+    <a href="sandwich.html">🥪 返回三明治背单词</a> ·
     <a href="coca0.html">COCA 0–500</a> · <a href="coca1000.html">1k–2k</a> · <a href="coca5000.html">5k–6k</a> · <a href="coca8000.html">8k–9k</a> · <a href="coca9000.html">9k–10k</a> ·
     <a href="ielts.html">📖 雅思九册</a> · <a href="zhongkao.html">温州中考</a> · <a href="gaokao.html">高考词汇</a> ·
     <a href="../index.html">🏠 主页</a>
@@ -122,14 +131,15 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
     <button type="button" class="opt" id="btnEn">🇬🇧 显示全文英文翻译</button>
     <button type="button" class="opt" id="btnTts">🔊 音源:牛津原声</button>
     <button type="button" class="opt sphere-btn" id="btnSphere">🌐 3D 语块云球</button>
-    <button type="button" class="opt" id="btnTbl">📋 语块表自测 (588)</button>
+    <button type="button" class="opt" id="btnTbl">📋 语块表自测 (1062)</button>
   </div>
 
+  <div class="btabs" id="btabs"></div>
   <div class="ctabs" id="ctabs"></div>
 
   <div class="card">
     <div class="tip">
-      💡 <b>语块记忆法：</b>第一遍通读故事，遇到<b>蓝色粗体短语语块</b>先结合上下文理解整体意思（点击即可听牛津官方美音朗读并查看例句）；第二天点击「🙈 遮住括号释义」再读一遍自测；还可以打开「🌐 3D 语块云球」旋转记忆并收藏不熟语块！
+      💡 <b>语块 &amp; 习语记忆法：</b>第 1 册覆盖牛津 OPAL 学术写作高频语块，第 2–4 册覆盖《Essential Idioms in English》全 39 课常用短语动词与习语。点击<b>蓝色粗体表达</b>即可发音并查看三明治例句；配合「🙈 遮住括号释义」与「🌐 3D 语块云球」反复强化！
     </div>
     <div class="ebbing" id="ebbing"></div>
     <h2 class="ch-title" id="chTitle"></h2>
@@ -159,20 +169,21 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
 <div class="overlay" id="tblOv">
   <div class="modal">
     <div class="modal-hd">
-      <h3>📋 Oxford OPAL 常用语块表（共 588 条）</h3>
+      <h3>📋 语块 &amp; 习语总表（共 1,062 条）</h3>
       <button type="button" class="opt" id="tblClose">关闭</button>
     </div>
     <div class="modal-bd">
       <div class="tbl-tools">
-        <input id="tblQ" placeholder="搜索英文语块或中文释义…" style="flex:1;min-width:180px">
+        <input id="tblQ" placeholder="搜索英文语块/习语或中文释义…" style="flex:1;min-width:180px">
         <select id="tblFlt">
-          <option value="all">全部语块 (588)</option>
-          <option value="unfam">仅不熟语块</option>
+          <option value="all">全部表达 (1062)</option>
+          <option value="book">仅当前分册</option>
           <option value="ch">仅当前章节</option>
+          <option value="unfam">仅不熟表达</option>
         </select>
       </div>
       <table>
-        <thead><tr><th style="width:48px">#</th><th style="width:34%">英文语块</th><th style="width:26%">中文释义</th><th>操作</th></tr></thead>
+        <thead><tr><th style="width:52px">#</th><th style="width:34%">英文语块 / 习语</th><th style="width:24%">中文释义</th><th>操作</th></tr></thead>
         <tbody id="tblBody"></tbody>
       </table>
     </div>
@@ -184,10 +195,10 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
   <canvas id="sp_canvas"></canvas>
   <div id="sp_top">
     <div class="sp-pill">🌐 <select id="sp_src">
-      <option value="ch">当前章节 (98 条)</option>
-      <option value="all60">全部随机 60 条</option>
-      <option value="all90">全部随机 90 条</option>
-      <option value="unfam">🔖 不熟悉的语块</option>
+      <option value="ch">当前章节</option>
+      <option value="book">当前分册随机 70 条</option>
+      <option value="all80">全部随机 80 条</option>
+      <option value="unfam">🔖 不熟悉的表达</option>
     </select></div>
     <button type="button" class="sp-pill" id="sp_shuffle">🔄 换一批</button>
     <button type="button" class="sp-pill" id="sp_pause">⏸ 暂停</button>
@@ -207,24 +218,25 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
       <button type="button" class="sp-btn" id="sp_popClose">关闭</button>
     </div>
   </div>
-  <div id="sp_hint">拖动旋转 3D 语块球 · 点击任意语块听牛津发音 &amp; 查看故事原句</div>
+  <div id="sp_hint">拖动旋转 3D 语块球 · 点击任意表达听发音 &amp; 查看故事原句</div>
 </div>
 
-<script src="chunks_data.js?v=20261231"></script>
+<script src="chunks_data.js?v=20261231b"></script>
 <script>
 const $=id=>document.getElementById(id);
-const DATA=window.CHUNKS_DATA||{words:[],sents:[],books:[{chapters:[]}]};
-const CHAPTERS=(DATA.books[0]&&DATA.books[0].chapters)||[];
+const DATA=window.CHUNKS_DATA||{words:[],sents:[],books:[]};
+const BOOKS=DATA.books||[];
 const WMAP=new Map();
-DATA.words.forEach(r=>WMAP.set(r[1].toLowerCase(),r));
+DATA.words.forEach(r=>{const k=r[1].toLowerCase();if(!WMAP.has(k))WMAP.set(k,r)});
 
 function safeJSON(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
 function safeSet(k,v){try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}catch(e){}}
 
-let curCh=Math.min(Math.max(0,+(safeJSON("opal_curCh",0)||0)),Math.max(0,CHAPTERS.length-1));
+let curB=Math.min(Math.max(0,+(safeJSON("opal_curB",0)||0)),Math.max(0,BOOKS.length-1));
+let curC=Math.min(Math.max(0,+(safeJSON("opal_curCh",0)||0)),Math.max(0,((BOOKS[curB]||{}).chapters||[]).length-1));
 const UNFAM=new Set(safeJSON("opal_unfam",[]));
 const CHECKIN=safeJSON("opal_checkin",{});
-let ttsMode=safeJSON("opal_tts","oxford"); // oxford -> youdao -> sys
+let ttsMode=safeJSON("opal_tts","oxford");
 const TTS_LABELS={oxford:"🔊 音源:牛津原声",youdao:"🔊 音源:有道",sys:"🔊 音源:系统"};
 const MARK_RE=/\{\{([^|{}]+)\|([^{}]+)\}\}/g;
 
@@ -237,26 +249,9 @@ function speak(chunk){
   try{speechSynthesis.cancel()}catch(e){}
   const r=WMAP.get(chunk.toLowerCase());
   const ogg=(r&&r[7])||"";
-  const playSys=()=>{
-    try{
-      const u=new SpeechSynthesisUtterance(cleanSpeakText(chunk));
-      u.lang="en-US";u.rate=0.92;
-      speechSynthesis.speak(u);
-    }catch(e){}
-  };
-  const playYoudao=()=>{
-    const a=new Audio(`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleanSpeakText(chunk))}&type=2`);
-    curAudio=a;
-    a.onerror=playSys;
-    a.play().catch(playSys);
-  };
-  const playOxford=()=>{
-    if(!ogg){playYoudao();return}
-    const a=new Audio(ogg);
-    curAudio=a;
-    a.onerror=playYoudao;
-    a.play().catch(playYoudao);
-  };
+  const playSys=()=>{try{const u=new SpeechSynthesisUtterance(cleanSpeakText(chunk));u.lang="en-US";u.rate=0.92;speechSynthesis.speak(u)}catch(e){}};
+  const playYoudao=()=>{const a=new Audio(`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleanSpeakText(chunk))}&type=2`);curAudio=a;a.onerror=playSys;a.play().catch(playSys)};
+  const playOxford=()=>{if(!ogg){playYoudao();return}const a=new Audio(ogg);curAudio=a;a.onerror=playYoudao;a.play().catch(playYoudao)};
   if(ttsMode==="oxford")playOxford();
   else if(ttsMode==="youdao")playYoudao();
   else playSys();
@@ -272,7 +267,7 @@ function updateTblBtn(){$("btnTbl").textContent=`📋 语块表自测 (${DATA.wo
 
 function markEnPhrase(enTxt,chunk){
   if(!enTxt)return escH(enTxt||"");
-  const core=chunk.replace(/\([^)]*\)/g,"").replace(/…|\?/g,"").split("/")[0].replace(/\s+/g," ").trim();
+  const core=chunk.replace(/^to\s+/i,"").replace(/\([^)]*\)/g,"").replace(/…|\?/g,"").split("/")[0].replace(/\s+/g," ").trim();
   if(core.length>=3){
     const escRe=core.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
     const re=new RegExp("("+escRe+")","i");
@@ -281,31 +276,75 @@ function markEnPhrase(enTxt,chunk){
   return escH(enTxt);
 }
 
-function renderTabs(){
-  $("ctabs").innerHTML=CHAPTERS.map((c,i)=>`<button type="button" class="ctab${i===curCh?" on":""}" data-i="${i}">第 ${i+1} 章</button>`).join("");
-  $("ctabs").querySelectorAll(".ctab").forEach(b=>b.onclick=()=>{curCh=+b.dataset.i;safeSet("opal_curCh",curCh);hideStoryPop();renderChapter()});
+function flatChapters(){
+  const list=[];
+  BOOKS.forEach((b,bi)=>b.chapters.forEach((c,ci)=>list.push({bi,ci})));
+  return list;
+}
+function findRowForChunkInCurrentBook(w){
+  const b=BOOKS[curB];
+  const wl=w.toLowerCase();
+  if(b){
+    const hit=DATA.words.find(r=>r[0]>=b.start&&r[0]<=b.end&&r[1].toLowerCase()===wl);
+    if(hit)return hit;
+  }
+  return WMAP.get(wl);
+}
+function getBookWords(bi){
+  const b=BOOKS[bi];if(!b)return DATA.words;
+  return DATA.words.filter(r=>r[0]>=b.start&&r[0]<=b.end);
+}
+function getChapterWords(bi,ci){
+  const b=BOOKS[bi];if(!b||!b.chapters[ci])return [];
+  const ch=b.chapters[ci];
+  const set=new Set();
+  ch.paragraphs.forEach(p=>{
+    MARK_RE.lastIndex=0;let m;
+    while((m=MARK_RE.exec(p))!==null)set.add(m[1].trim().toLowerCase());
+  });
+  return getBookWords(bi).filter(r=>set.has(r[1].toLowerCase()));
+}
+
+function renderBookTabs(){
+  $("btabs").innerHTML=BOOKS.map((b,i)=>{
+    const cnt=b.end-b.start+1;
+    return `<button type="button" class="btab${i===curB?" on":""}" data-b="${i}">`+
+      `<div class="bt-t">第 ${b.book} 册 · ${escH(b.shortTitle||b.title)}</div>`+
+      `<div class="bt-s">词条 ${b.range} · 共 ${cnt} 条 · ${b.chapters.length} 章</div></button>`;
+  }).join("");
+  $("btabs").querySelectorAll(".btab").forEach(el=>el.onclick=()=>{
+    curB=+el.dataset.b;curC=0;
+    safeSet("opal_curB",curB);safeSet("opal_curCh",curC);
+    hideStoryPop();renderAll();
+  });
+}
+
+function renderChTabs(){
+  const b=BOOKS[curB];if(!b)return;
+  $("ctabs").innerHTML=b.chapters.map((c,i)=>`<button type="button" class="ctab${i===curC?" on":""}" data-c="${i}">第 ${i+1} 章</button>`).join("");
+  $("ctabs").querySelectorAll(".ctab").forEach(el=>el.onclick=()=>{
+    curC=+el.dataset.c;safeSet("opal_curCh",curC);
+    hideStoryPop();renderAll();
+  });
 }
 
 function renderEbbing(){
   const days=["学习日","第2天","第4天","第7天","第15天","第30天"];
-  const key="ch"+curCh;
+  const key=`b${curB}c${curC}`;
   const st=CHECKIN[key]||{};
   $("ebbing").innerHTML=`<span>📅 本章艾宾浩斯打卡：</span>`+days.map((d,i)=>`<label><input type="checkbox" data-d="${i}"${st[i]?" checked":""}> ${d}</label>`).join("");
   $("ebbing").querySelectorAll("input").forEach(cb=>{
-    cb.onchange=()=>{
-      if(!CHECKIN[key])CHECKIN[key]={};
-      CHECKIN[key][cb.dataset.d]=cb.checked;
-      safeSet("opal_checkin",CHECKIN);
-    };
+    cb.onchange=()=>{if(!CHECKIN[key])CHECKIN[key]={};CHECKIN[key][cb.dataset.d]=cb.checked;safeSet("opal_checkin",CHECKIN)};
   });
 }
 
-function renderChapter(){
-  renderTabs();
+function renderAll(){
+  renderBookTabs();
+  renderChTabs();
   renderEbbing();
-  const ch=CHAPTERS[curCh];
-  if(!ch)return;
-  $("chTitle").textContent=ch.title;
+  const b=BOOKS[curB];if(!b)return;
+  const ch=b.chapters[curC];if(!ch)return;
+  $("chTitle").textContent=`第 ${b.book} 册（${b.shortTitle}）· ${ch.title}`;
   let html="";
   ch.paragraphs.forEach((p,pi)=>{
     const pHtml=p.replace(MARK_RE,(full,rw,rzh)=>{
@@ -320,27 +359,26 @@ function renderChapter(){
     }
   });
   $("storyBody").innerHTML=html;
-  $("storyBody").querySelectorAll(".ew").forEach(el=>{
-    el.onclick=e=>{e.stopPropagation();openStoryPop(el.dataset.w,el)};
-  });
-  $("storyBody").querySelectorAll(".gl").forEach(el=>{
-    el.onclick=()=>{if(document.body.classList.contains("mask"))el.classList.toggle("peek")};
-  });
-  $("prevCh").disabled=curCh===0;
-  $("nextCh").disabled=curCh>=CHAPTERS.length-1;
-  $("chStat").textContent=`第 ${curCh+1} / ${CHAPTERS.length} 章 · 已标记不熟 ${UNFAM.size} 条`;
+  $("storyBody").querySelectorAll(".ew").forEach(el=>el.onclick=e=>{e.stopPropagation();openStoryPop(el.dataset.w,el)});
+  $("storyBody").querySelectorAll(".gl").forEach(el=>el.onclick=()=>{if(document.body.classList.contains("mask"))el.classList.toggle("peek")});
+  const flat=flatChapters();
+  const pos=flat.findIndex(x=>x.bi===curB&&x.ci===curC);
+  $("prevCh").disabled=pos<=0;
+  $("nextCh").disabled=pos>=flat.length-1;
+  $("chStat").textContent=`总第 ${pos+1} / ${flat.length} 章 · 已标记不熟 ${UNFAM.size} 条`;
 }
 
 let storyPopW="";
 function openStoryPop(w,el){
   storyPopW=w;
-  const r=WMAP.get(w.toLowerCase());
+  const r=findRowForChunkInCurrentBook(w);
   $("popW").textContent=w;
-  $("popM").textContent=r?r[2]:"";
+  const meta=r&&r[3]>0?` · Lesson ${r[3]}`:"";
+  $("popM").textContent=(r?r[2]:"")+meta;
   const zhS=r&&r[4]?escH(r[4]).replace(/_/g,`<b>${escH(w)}</b>`):"";
   const enS=r&&typeof r[6]==="number"&&DATA.sents[r[6]]?`<div style="margin-top:4px;font-style:italic;color:#64748b">${markEnPhrase(DATA.sents[r[6]],w)}</div>`:"";
   $("popS").innerHTML=(zhS?"🥪 "+zhS:"")+enS;
-  $("popDict").href=(r&&r[8])||`https://www.oxfordlearnersdictionaries.com/search/english/?q=${encodeURIComponent(w)}`;
+  $("popDict").href=(r&&r[8])||`https://www.oxfordlearnersdictionaries.com/search/english/?q=${encodeURIComponent(cleanSpeakText(w))}`;
   updStoryPopUnfam();
   const pop=$("pop");pop.style.display="block";
   const rect=el.getBoundingClientRect();
@@ -365,50 +403,40 @@ $("popUnfam").onclick=()=>{
   $("storyBody").querySelectorAll(`.ew`).forEach(el=>{
     if(el.dataset.w.toLowerCase()===storyPopW.toLowerCase())el.classList.toggle("unfam",UNFAM.has(storyPopW.toLowerCase()));
   });
-  $("chStat").textContent=`第 ${curCh+1} / ${CHAPTERS.length} 章 · 已标记不熟 ${UNFAM.size} 条`;
+  const flat=flatChapters(), pos=flat.findIndex(x=>x.bi===curB&&x.ci===curC);
+  $("chStat").textContent=`总第 ${pos+1} / ${flat.length} 章 · 已标记不熟 ${UNFAM.size} 条`;
 };
 $("popClose").onclick=hideStoryPop;
 document.addEventListener("click",e=>{if(!$("pop").contains(e.target)&&!e.target.classList.contains("ew"))hideStoryPop()});
 
-// Top controls
-$("btnMask").onclick=()=>{
-  document.body.classList.toggle("mask");
-  $("btnMask").classList.toggle("on",document.body.classList.contains("mask"));
-  document.querySelectorAll(".gl.peek").forEach(el=>el.classList.remove("peek"));
-};
-$("btnEn").onclick=()=>{
-  document.body.classList.toggle("show-en");
-  $("btnEn").classList.toggle("on",document.body.classList.contains("show-en"));
-};
+$("btnMask").onclick=()=>{document.body.classList.toggle("mask");$("btnMask").classList.toggle("on",document.body.classList.contains("mask"));document.querySelectorAll(".gl.peek").forEach(el=>el.classList.remove("peek"))};
+$("btnEn").onclick=()=>{document.body.classList.toggle("show-en");$("btnEn").classList.toggle("on",document.body.classList.contains("show-en"))};
 $("btnTts").textContent=TTS_LABELS[ttsMode]||TTS_LABELS.oxford;
-$("btnTts").onclick=()=>{
-  const order=["oxford","youdao","sys"];
-  ttsMode=order[(order.indexOf(ttsMode)+1)%order.length];
-  safeSet("opal_tts",ttsMode);
-  $("btnTts").textContent=TTS_LABELS[ttsMode];
+$("btnTts").onclick=()=>{const order=["oxford","youdao","sys"];ttsMode=order[(order.indexOf(ttsMode)+1)%order.length];safeSet("opal_tts",ttsMode);$("btnTts").textContent=TTS_LABELS[ttsMode]};
+$("prevCh").onclick=()=>{
+  const flat=flatChapters(), pos=flat.findIndex(x=>x.bi===curB&&x.ci===curC);
+  if(pos>0){curB=flat[pos-1].bi;curC=flat[pos-1].ci;safeSet("opal_curB",curB);safeSet("opal_curCh",curC);hideStoryPop();renderAll();window.scrollTo({top:0,behavior:"smooth"})}
 };
-$("prevCh").onclick=()=>{if(curCh>0){curCh--;safeSet("opal_curCh",curCh);hideStoryPop();renderChapter();window.scrollTo({top:0,behavior:"smooth"})}};
-$("nextCh").onclick=()=>{if(curCh<CHAPTERS.length-1){curCh++;safeSet("opal_curCh",curCh);hideStoryPop();renderChapter();window.scrollTo({top:0,behavior:"smooth"})}};
+$("nextCh").onclick=()=>{
+  const flat=flatChapters(), pos=flat.findIndex(x=>x.bi===curB&&x.ci===curC);
+  if(pos<flat.length-1){curB=flat[pos+1].bi;curC=flat[pos+1].ci;safeSet("opal_curB",curB);safeSet("opal_curCh",curC);hideStoryPop();renderAll();window.scrollTo({top:0,behavior:"smooth"})}
+};
 
-// Table modal
-function getChapterWords(ci){
-  const start=ci*98+1, end=(ci+1)*98;
-  return DATA.words.filter(r=>r[0]>=start&&r[0]<=end);
-}
 function renderTbl(){
   const q=($("tblQ").value||"").trim().toLowerCase();
   const flt=$("tblFlt").value;
-  let rows=flt==="ch"?getChapterWords(curCh):(flt==="unfam"?DATA.words.filter(r=>UNFAM.has(r[1].toLowerCase())):DATA.words);
+  let rows=flt==="ch"?getChapterWords(curB,curC):flt==="book"?getBookWords(curB):flt==="unfam"?DATA.words.filter(r=>UNFAM.has(r[1].toLowerCase())):DATA.words;
   if(q)rows=rows.filter(r=>r[1].toLowerCase().includes(q)||(r[2]||"").toLowerCase().includes(q));
-  $("tblBody").innerHTML=rows.map(r=>{
+  $("tblBody").innerHTML=rows.slice(0,600).map(r=>{
     const wl=r[1].toLowerCase(), isU=UNFAM.has(wl);
-    return `<tr><td>${r[0]}</td><td><b>${escH(r[1])}</b></td><td>${escH(r[2])}</td><td>`+
+    const dictUrl=r[8]||`https://www.oxfordlearnersdictionaries.com/search/english/?q=${encodeURIComponent(cleanSpeakText(r[1]))}`;
+    return `<tr><td>${r[0]}</td><td><b>${escH(r[1])}</b>${r[3]>0?` <span style="font-size:11px;color:#64748b">L${r[3]}</span>`:""}</td><td>${escH(r[2])}</td><td>`+
       `<button class="tag-btn" data-spk="${escH(r[1])}">🔊</button>`+
       `<button class="tag-btn${isU?" unfam":""}" data-uf="${escH(r[1])}">${isU?"已不熟":"+不熟"}</button>`+
-      `<a class="tag-btn" href="${escH(r[8]||"#")}" target="_blank" rel="noopener">词典</a></td></tr>`;
-  }).join("")||`<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:24px">暂无匹配语块</td></tr>`;
+      `<a class="tag-btn" href="${escH(dictUrl)}" target="_blank" rel="noopener">词典</a></td></tr>`;
+  }).join("")||`<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:24px">暂无匹配表达</td></tr>`;
   $("tblBody").querySelectorAll("[data-spk]").forEach(b=>b.onclick=()=>speak(b.dataset.spk));
-  $("tblBody").querySelectorAll("[data-uf]").forEach(b=>b.onclick=()=>{toggleUnfam(b.dataset.uf);renderTbl();renderChapter()});
+  $("tblBody").querySelectorAll("[data-uf]").forEach(b=>b.onclick=()=>{toggleUnfam(b.dataset.uf);renderTbl();renderAll()});
 }
 $("btnTbl").onclick=()=>{$("tblOv").classList.add("on");renderTbl()};
 $("tblClose").onclick=()=>$("tblOv").classList.remove("on");
@@ -433,12 +461,12 @@ function resizeSphere(){
 function buildSphere(){
   const src=$("sp_src").value;
   let pool=[];
-  if(src==="ch")pool=getChapterWords(curCh);
+  if(src==="ch")pool=getChapterWords(curB,curC);
+  else if(src==="book")pool=shuffle(getBookWords(curB)).slice(0,70);
   else if(src==="unfam"){
     pool=DATA.words.filter(r=>UNFAM.has(r[1].toLowerCase()));
-    if(!pool.length){spToast("还没有标记不熟的语块，已切换为当前章节");pool=getChapterWords(curCh)}
-  }else if(src==="all60")pool=shuffle(DATA.words).slice(0,60);
-  else pool=shuffle(DATA.words).slice(0,90);
+    if(!pool.length){spToast("还没有标记不熟的表达，已切换为当前章节");pool=getChapterWords(curB,curC)}
+  }else pool=shuffle(DATA.words).slice(0,80);
   if(!pool.length)pool=DATA.words.slice(0,50);
   const center=pool[0];
   const rest=shuffle(pool.slice(1)).slice(0,75);
@@ -460,22 +488,15 @@ function drawSphere(){
   const cx=W/2, cy=H/2+10;
   const cosX=Math.cos(rotX),sinX=Math.sin(rotX),cosY=Math.cos(rotY),sinY=Math.sin(rotY);
   const dark=spOv.classList.contains("dark");
-
-  // Faint halo ring
-  ctx.beginPath();
-  ctx.arc(cx,cy,R*1.06,0,Math.PI*2);
-  ctx.strokeStyle=dark?"rgba(148,163,184,.12)":"rgba(99,102,241,.10)";
-  ctx.lineWidth=1.5;
-  ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,R*1.06,0,Math.PI*2);
+  ctx.strokeStyle=dark?"rgba(148,163,184,.12)":"rgba(99,102,241,.10)";ctx.lineWidth=1.5;ctx.stroke();
 
   projected=items.map(o=>{
     if(o.isCenter)return{...o,px:cx,py:cy,pz:R*0.2,scale:1.12,alpha:1};
     const x1=o.x*cosY-o.z*sinY, z1=o.x*sinY+o.z*cosY;
     const y2=o.y*cosX-z1*sinX, z2=o.y*sinX+z1*cosX;
-    const depth=(z2+1)/2; // 0..1
-    const scale=0.58+depth*0.62;
-    const alpha=0.25+depth*0.75;
-    return{...o,px:cx+x1*R,py:cy+y2*R,pz:z2,scale,alpha};
+    const depth=(z2+1)/2;
+    return{...o,px:cx+x1*R,py:cy+y2*R,pz:z2,scale:0.58+depth*0.62,alpha:0.25+depth*0.75};
   }).sort((a,b)=>a.pz-b.pz);
 
   ctx.textAlign="center";ctx.textBaseline="middle";
@@ -519,7 +540,7 @@ function showSpPop(hit,x,y){
   popItem=hit;
   const r=hit.it, p=$("sp_pop");
   p.querySelector(".sp-w").textContent=r[1];
-  p.querySelector(".sp-m").textContent=r[2]||"";
+  p.querySelector(".sp-m").textContent=(r[2]||"")+(r[3]>0?` · Lesson ${r[3]}`:"");
   const enBox=p.querySelector(".sp-en");
   const zhTxt=r[4]||"";
   const enTxt=typeof r[6]==="number"&&DATA.sents[r[6]]?DATA.sents[r[6]]:"";
@@ -529,7 +550,7 @@ function showSpPop(hit,x,y){
     enBox.style.display="block";
     enBox.innerHTML=zhH+enH;
   }else enBox.style.display="none";
-  $("sp_popDict").href=r[8]||`https://www.oxfordlearnersdictionaries.com/search/english/?q=${encodeURIComponent(r[1])}`;
+  $("sp_popDict").href=r[8]||`https://www.oxfordlearnersdictionaries.com/search/english/?q=${encodeURIComponent(cleanSpeakText(r[1]))}`;
   $("sp_popCenter").style.display=hit.isCenter?"none":"";
   updSpPopUnfam(r[1]);
   p.style.display="block";
@@ -541,29 +562,9 @@ function showSpPop(hit,x,y){
 function hideSpPop(){$("sp_pop").style.display="none";paused=false}
 
 cvs.onpointerdown=e=>{dragging=true;moved=false;lx=sx=e.clientX;ly=sy=e.clientY;cvs.setPointerCapture(e.pointerId)};
-cvs.onpointermove=e=>{
-  if(!dragging)return;
-  const dx=e.clientX-lx,dy=e.clientY-ly;
-  if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;
-  rotY+=dx*0.007;rotX+=dy*0.007;
-  vy=dx*0.0005;vx=dy*0.0005;
-  lx=e.clientX;ly=e.clientY;
-};
-cvs.onpointerup=e=>{
-  dragging=false;
-  if(!moved){
-    const h=hitSphere(e.clientX,e.clientY);
-    if(h)showSpPop(h,e.clientX,e.clientY);
-    else hideSpPop();
-  }
-};
-$("btnSphere").onclick=()=>{
-  spOv.classList.add("on");
-  resizeSphere();
-  buildSphere();
-  cancelAnimationFrame(raf);
-  drawSphere();
-};
+cvs.onpointermove=e=>{if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;rotY+=dx*0.007;rotX+=dy*0.007;vy=dx*0.0005;vx=dy*0.0005;lx=e.clientX;ly=e.clientY};
+cvs.onpointerup=e=>{dragging=false;if(!moved){const h=hitSphere(e.clientX,e.clientY);if(h)showSpPop(h,e.clientX,e.clientY);else hideSpPop()}};
+$("btnSphere").onclick=()=>{spOv.classList.add("on");resizeSphere();buildSphere();cancelAnimationFrame(raf);drawSphere()};
 $("sp_close").onclick=()=>{spOv.classList.remove("on");cancelAnimationFrame(raf);hideSpPop()};
 $("sp_src").onchange=buildSphere;
 $("sp_shuffle").onclick=buildSphere;
@@ -571,29 +572,17 @@ $("sp_pause").onclick=()=>{paused=!paused;$("sp_pause").textContent=paused?"▶ 
 $("sp_theme").onclick=()=>{spOv.classList.toggle("dark");$("sp_theme").textContent=spOv.classList.contains("dark")?"☀ 浅色":"🌙 深色"};
 $("sp_popClose").onclick=hideSpPop;
 $("sp_popSpeak").onclick=()=>{if(popItem)speak(popItem.it[1])};
-$("sp_popUnfam").onclick=()=>{
-  if(!popItem)return;
-  const added=toggleUnfam(popItem.it[1]);
-  updSpPopUnfam(popItem.it[1]);
-  spToast(added?`已将「${popItem.it[1]}」加入不熟语块`:`已移出不熟语块`);
-  renderChapter();
-};
+$("sp_popUnfam").onclick=()=>{if(!popItem)return;const added=toggleUnfam(popItem.it[1]);updSpPopUnfam(popItem.it[1]);spToast(added?`已将「${popItem.it[1]}」加入不熟表达`:`已移出不熟表达`);renderAll()};
 $("sp_popCenter").onclick=()=>{
   if(!popItem)return;
-  const target=popItem.it;
-  const oldC=items.find(x=>x.isCenter);
-  const tgtO=items.find(x=>x.it===target);
-  if(oldC&&tgtO){
-    [oldC.x,oldC.y,oldC.z,tgtO.x,tgtO.y,tgtO.z]=[tgtO.x,tgtO.y,tgtO.z,oldC.x,oldC.y,oldC.z];
-    oldC.isCenter=false;tgtO.isCenter=true;
-  }
+  const oldC=items.find(x=>x.isCenter), tgtO=items.find(x=>x.it===popItem.it);
+  if(oldC&&tgtO){[oldC.x,oldC.y,oldC.z,tgtO.x,tgtO.y,tgtO.z]=[tgtO.x,tgtO.y,tgtO.z,oldC.x,oldC.y,oldC.z];oldC.isCenter=false;tgtO.isCenter=true}
   hideSpPop();
 };
 window.addEventListener("resize",()=>{if(spOv.classList.contains("on"))resizeSphere()});
 
-// Init
 updateTblBtn();
-renderChapter();
+renderAll();
 </script>
 </body>
 </html>
