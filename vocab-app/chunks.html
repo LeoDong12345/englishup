@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《Oxford OPAL 常用学术语块》三明治故事阅读 + 3D 词云球 (588条)</title>
+<style>
+html{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f7fb;color:#1e293b;line-height:1.75}
+#app{max-width:880px;margin:0 auto;padding:22px 16px 64px}
+h1{font-size:24px;margin:0 0 6px;text-align:center;color:#0f172a}
+.sub{text-align:center;font-size:13.5px;color:#64748b;margin-bottom:18px;line-height:1.7}
+.sub a{color:#0284c7;text-decoration:none;font-weight:600}
+.sub a:hover{text-decoration:underline}
+
+.topbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:14px}
+.opt{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+.opt:hover{border-color:#6366f1;color:#4338ca;background:#eef2ff}
+.opt.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.opt.sphere-btn{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+.opt.sphere-btn:hover{background:#ddd6fe}
+
+.ctabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.ctab{border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.ctab:hover{border-color:#3b82f6;color:#2563eb}
+.ctab.on{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 3px 10px rgba(37,99,235,.25)}
+
+.card{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 6px 24px rgba(15,23,42,.06);border:1px solid #e2e8f0}
+.tip{background:#eff6ff;border-left:4px solid #3b82f6;padding:11px 14px;border-radius:10px;font-size:13px;color:#1e3a8a;margin-bottom:14px;line-height:1.6}
+.ebbing{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#854d0e;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ebbing label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+
+h2.ch-title{font-size:19px;margin:0 0 14px;color:#0f172a;padding-bottom:10px;border-bottom:1px solid #f1f5f9}
+.para{font-size:16.5px;line-height:2.05;margin:0 0 16px;text-indent:2em;color:#1e293b}
+.ew{display:inline-block;padding:0 7px;margin:0 2px;border-radius:7px;background:#e0e7ff;color:#1d4ed8;font-weight:700;cursor:pointer;font-size:15px;line-height:1.55;text-indent:0;transition:.15s;border:1px solid transparent}
+.ew:hover{background:#c7d2fe;transform:translateY(-1px)}
+.ew.unfam{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.gl{color:#475569;font-size:14.5px;text-indent:0}
+body.mask .gl{background:#e2e8f0;color:transparent;border-radius:6px;padding:0 4px;cursor:pointer;user-select:none;transition:.15s}
+body.mask .gl.peek{background:#fef9c3;color:#1e293b}
+
+.en-block{margin:6px 0 18px;padding:10px 14px;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:8px;font-size:13.5px;color:#475569;line-height:1.7;display:none}
+body.show-en .en-block{display:block}
+.en-block div{margin-bottom:4px}
+.en-block div:last-child{margin-bottom:0}
+
+.nav-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.nav-foot button{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer}
+.nav-foot button:hover{background:#f1f5f9}
+.nav-foot button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Table quiz modal */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:900;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.on{display:flex}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:860px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-hd{padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.modal-hd h3{margin:0;font-size:17px}
+.modal-bd{padding:14px 18px;overflow:auto;flex:1}
+.tbl-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tbl-tools input,.tbl-tools select{padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid #f1f5f9;text-align:left;vertical-align:top}
+th{background:#f8fafc;color:#475569;position:sticky;top:0}
+.tag-btn{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 7px;font-size:12px;cursor:pointer;margin-right:4px}
+.tag-btn.unfam{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+
+/* Detail popup for story click */
+#pop{position:fixed;z-index:950;min-width:220px;max-width:340px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(15,23,42,.22);display:none}
+#pop .pw{font-size:16px;font-weight:700;color:#1d4ed8}
+#pop .pm{font-size:14px;color:#334155;margin:4px 0 6px}
+#pop .ps{font-size:12px;color:#475569;background:#f8fafc;border-left:3px solid #6366f1;padding:6px 8px;border-radius:6px;margin-bottom:8px;line-height:1.5}
+#pop .ps b{color:#4338ca}
+#pop .prow{display:flex;flex-wrap:wrap;gap:6px}
+#pop button,#pop a{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;text-decoration:none;font-weight:600}
+
+/* 3D Word Cloud Sphere */
+#sphereOverlay{
+  --sp-bg:#f4f7fb;--sp-panel:#fff;--sp-fg:#0f172a;--sp-muted:#64748b;--sp-line:#e2e8f0;
+  position:fixed;inset:0;z-index:1000;background:var(--sp-bg);color:var(--sp-fg);display:none;overflow:hidden;user-select:none
+}
+#sphereOverlay.on{display:block}
+#sphereOverlay.dark{--sp-bg:#0b1120;--sp-panel:#111827;--sp-fg:#f1f5f9;--sp-muted:#94a3b8;--sp-line:#1e293b}
+#sp_canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#sp_canvas:active{cursor:grabbing}
+#sp_top{position:fixed;top:14px;left:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:1005;pointer-events:none}
+#sp_top>*{pointer-events:auto}
+.sp-pill{background:var(--sp-panel);border:1px solid var(--sp-line);color:var(--sp-fg);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sp-pill select{border:none;background:transparent;color:var(--sp-fg);font-size:13px;font-weight:600;outline:none;cursor:pointer}
+#sp_close{margin-left:auto;background:#ef4444;color:#fff;border-color:#ef4444}
+#sp_hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--sp-panel);border:1px solid var(--sp-line);color:var(--sp-muted);font-size:12px;padding:6px 14px;border-radius:999px;z-index:1005;box-shadow:0 4px 12px rgba(0,0,0,.08);white-space:nowrap}
+#sp_toast{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:rgba(15,23,42,.88);color:#fff;padding:7px 15px;border-radius:999px;font-size:13px;z-index:1020;display:none;pointer-events:none}
+#sp_pop{position:fixed;z-index:1012;min-width:220px;max-width:360px;background:var(--sp-panel);border:1px solid var(--sp-line);border-radius:14px;padding:13px 15px;box-shadow:0 12px 34px rgba(0,0,0,.22);display:none}
+#sp_pop .sp-w{font-size:18px;font-weight:700;color:var(--sp-fg)}
+#sp_pop .sp-m{font-size:14.5px;color:var(--sp-fg);margin:5px 0 8px}
+#sp_pop .sp-en{font-size:12.5px;color:var(--sp-fg);background:rgba(99,102,241,.08);border-left:3px solid #6366f1;padding:7px 9px;border-radius:6px;margin-bottom:10px;line-height:1.5;display:none}
+#sp_pop .sp-en b{color:#4338ca;font-weight:700}
+#sp_pop .sp-en .sp-en-sub{margin-top:4px;font-size:11.5px;color:var(--sp-muted);font-style:italic;line-height:1.45}
+#sp_pop .sp-row{display:flex;flex-wrap:wrap;gap:6px}
+.sp-btn{border:1px solid var(--sp-line);background:var(--sp-bg);color:var(--sp-fg);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+
+@media (max-width:600px){
+  .card{padding:16px 14px}
+  .para{font-size:15.5px;line-height:1.95}
+  .ew{font-size:14px;padding:0 5px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>💬 《Oxford OPAL 常用学术语块》三明治故事阅读</h1>
+  <div class="sub">
+    共 <b>588</b> 条牛津 OPAL 高频多词学术语块 · 编入 1 册 6 章中英对照三明治故事 · 含牛津原声发音与 3D 语块云球<br>
+    <a href="sandwich.html">🥪 返回三明治背单词</a> ·
+    <a href="coca0.html">COCA 0–500</a> · <a href="coca1000.html">1k–2k</a> · <a href="coca5000.html">5k–6k</a> · <a href="coca8000.html">8k–9k</a> · <a href="coca9000.html">9k–10k</a> ·
+    <a href="ielts.html">📖 雅思九册</a> · <a href="zhongkao.html">温州中考</a> · <a href="gaokao.html">高考词汇</a> ·
+    <a href="../index.html">🏠 主页</a>
+  </div>
+
+  <div class="topbar">
+    <button type="button" class="opt" id="btnMask">🙈 遮住括号释义（猜词义）</button>
+    <button type="button" class="opt" id="btnEn">🇬🇧 显示全文英文翻译</button>
+    <button type="button" class="opt" id="btnTts">🔊 音源:牛津原声</button>
+    <button type="button" class="opt sphere-btn" id="btnSphere">🌐 3D 语块云球</button>
+    <button type="button" class="opt" id="btnTbl">📋 语块表自测 (588)</button>
+  </div>
+
+  <div class="ctabs" id="ctabs"></div>
+
+  <div class="card">
+    <div class="tip">
+      💡 <b>语块记忆法：</b>第一遍通读故事，遇到<b>蓝色粗体短语语块</b>先结合上下文理解整体意思（点击即可听牛津官方美音朗读并查看例句）；第二天点击「🙈 遮住括号释义」再读一遍自测；还可以打开「🌐 3D 语块云球」旋转记忆并收藏不熟语块！
+    </div>
+    <div class="ebbing" id="ebbing"></div>
+    <h2 class="ch-title" id="chTitle"></h2>
+    <div id="storyBody"></div>
+    <div class="nav-foot">
+      <button type="button" id="prevCh">← 上一章</button>
+      <span id="chStat" style="font-size:13px;color:#64748b"></span>
+      <button type="button" id="nextCh">下一章 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Story inline popup -->
+<div id="pop">
+  <div class="pw" id="popW"></div>
+  <div class="pm" id="popM"></div>
+  <div class="ps" id="popS"></div>
+  <div class="prow">
+    <button type="button" id="popSpeak">🔊 朗读</button>
+    <button type="button" id="popUnfam">🔖 +不熟语块</button>
+    <a id="popDict" href="#" target="_blank" rel="noopener">📖 牛津词典</a>
+    <button type="button" id="popClose">关闭</button>
+  </div>
+</div>
+
+<!-- Table quiz modal -->
+<div class="overlay" id="tblOv">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>📋 Oxford OPAL 常用语块表（共 588 条）</h3>
+      <button type="button" class="opt" id="tblClose">关闭</button>
+    </div>
+    <div class="modal-bd">
+      <div class="tbl-tools">
+        <input id="tblQ" placeholder="搜索英文语块或中文释义…" style="flex:1;min-width:180px">
+        <select id="tblFlt">
+          <option value="all">全部语块 (588)</option>
+          <option value="unfam">仅不熟语块</option>
+          <option value="ch">仅当前章节</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th style="width:48px">#</th><th style="width:34%">英文语块</th><th style="width:26%">中文释义</th><th>操作</th></tr></thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 3D Word Cloud Sphere Overlay -->
+<div id="sphereOverlay">
+  <canvas id="sp_canvas"></canvas>
+  <div id="sp_top">
+    <div class="sp-pill">🌐 <select id="sp_src">
+      <option value="ch">当前章节 (98 条)</option>
+      <option value="all60">全部随机 60 条</option>
+      <option value="all90">全部随机 90 条</option>
+      <option value="unfam">🔖 不熟悉的语块</option>
+    </select></div>
+    <button type="button" class="sp-pill" id="sp_shuffle">🔄 换一批</button>
+    <button type="button" class="sp-pill" id="sp_pause">⏸ 暂停</button>
+    <button type="button" class="sp-pill" id="sp_theme">🌙 深色</button>
+    <button type="button" class="sp-pill" id="sp_close">✕ 退出词云球</button>
+  </div>
+  <div id="sp_toast"></div>
+  <div id="sp_pop">
+    <div class="sp-w"></div>
+    <div class="sp-m"></div>
+    <div class="sp-en"></div>
+    <div class="sp-row">
+      <button type="button" class="sp-btn" id="sp_popSpeak">🔊 朗读</button>
+      <button type="button" class="sp-btn" id="sp_popUnfam" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca">🔖 +不熟语块</button>
+      <button type="button" class="sp-btn" id="sp_popCenter">设为中心词</button>
+      <a class="sp-btn" id="sp_popDict" href="#" target="_blank" rel="noopener">📖 牛津</a>
+      <button type="button" class="sp-btn" id="sp_popClose">关闭</button>
+    </div>
+  </div>
+  <div id="sp_hint">拖动旋转 3D 语块球 · 点击任意语块听牛津发音 &amp; 查看故事原句</div>
+</div>
+
+<script src="chunks_data.js?v=20261231"></script>
+<script>
+const $=id=>document.getElementById(id);
+const DATA=window.CHUNKS_DATA||{words:[],sents:[],books:[{chapters:[]}]};
+const CHAPTERS=(DATA.books[0]&&DATA.books[0].chapters)||[];
+const WMAP=new Map();
+DATA.words.forEach(r=>WMAP.set(r[1].toLowerCase(),r));
+
+function safeJSON(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
+function safeSet(k,v){try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}catch(e){}}
+
+let curCh=Math.min(Math.max(0,+(safeJSON("opal_curCh",0)||0)),Math.max(0,CHAPTERS.length-1));
+const UNFAM=new Set(safeJSON("opal_unfam",[]));
+const CHECKIN=safeJSON("opal_checkin",{});
+let ttsMode=safeJSON("opal_tts","oxford"); // oxford -> youdao -> sys
+const TTS_LABELS={oxford:"🔊 音源:牛津原声",youdao:"🔊 音源:有道",sys:"🔊 音源:系统"};
+const MARK_RE=/\{\{([^|{}]+)\|([^{}]+)\}\}/g;
+
+function escH(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function cleanSpeakText(s){return String(s).replace(/\(|\)|…/g," ").replace(/\//g," or ").replace(/\s+/g," ").trim()}
+
+let curAudio=null;
+function speak(chunk){
+  if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}
+  try{speechSynthesis.cancel()}catch(e){}
+  const r=WMAP.get(chunk.toLowerCase());
+  const ogg=(r&&r[7])||"";
+  const playSys=()=>{
+    try{
+      const u=new SpeechSynthesisUtterance(cleanSpeakText(chunk));
+      u.lang="en-US";u.rate=0.92;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  const playYoudao=()=>{
+    const a=new Audio(`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleanSpeakText(chunk))}&type=2`);
+    curAudio=a;
+    a.onerror=playSys;
+    a.play().catch(playSys);
+  };
+  const playOxford=()=>{
+    if(!ogg){playYoudao();return}
+    const a=new Audio(ogg);
+    curAudio=a;
+    a.onerror=playYoudao;
+    a.play().catch(playYoudao);
+  };
+  if(ttsMode==="oxford")playOxford();
+  else if(ttsMode==="youdao")playYoudao();
+  else playSys();
+}
+
+function saveUnfam(){safeSet("opal_unfam",[...UNFAM]);updateTblBtn()}
+function toggleUnfam(w){
+  const wl=w.toLowerCase();
+  if(UNFAM.has(wl)){UNFAM.delete(wl);saveUnfam();return false}
+  UNFAM.add(wl);saveUnfam();return true;
+}
+function updateTblBtn(){$("btnTbl").textContent=`📋 语块表自测 (${DATA.words.length}${UNFAM.size?" · 不熟"+UNFAM.size:""})`}
+
+function markEnPhrase(enTxt,chunk){
+  if(!enTxt)return escH(enTxt||"");
+  const core=chunk.replace(/\([^)]*\)/g,"").replace(/…|\?/g,"").split("/")[0].replace(/\s+/g," ").trim();
+  if(core.length>=3){
+    const escRe=core.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    const re=new RegExp("("+escRe+")","i");
+    if(re.test(enTxt))return escH(enTxt).replace(re,"<b>$1</b>");
+  }
+  return escH(enTxt);
+}
+
+function renderTabs(){
+  $("ctabs").innerHTML=CHAPTERS.map((c,i)=>`<button type="button" class="ctab${i===curCh?" on":""}" data-i="${i}">第 ${i+1} 章</button>`).join("");
+  $("ctabs").querySelectorAll(".ctab").forEach(b=>b.onclick=()=>{curCh=+b.dataset.i;safeSet("opal_curCh",curCh);hideStoryPop();renderChapter()});
+}
+
+function renderEbbing(){
+  const days=["学习日","第2天","第4天","第7天","第15天","第30天"];
+  const key="ch"+curCh;
+  const st=CHECKIN[key]||{};
+  $("ebbing").innerHTML=`<span>📅 本章艾宾浩斯打卡：</span>`+days.map((d,i)=>`<label><input type="checkbox" data-d="${i}"${st[i]?" checked":""}> ${d}</label>`).join("");
+  $("ebbing").querySelectorAll("input").forEach(cb=>{
+    cb.onchange=()=>{
+      if(!CHECKIN[key])CHECKIN[key]={};
+      CHECKIN[key][cb.dataset.d]=cb.checked;
+      safeSet("opal_checkin",CHECKIN);
+    };
+  });
+}
+
+function renderChapter(){
+  renderTabs();
+  renderEbbing();
+  const ch=CHAPTERS[curCh];
+  if(!ch)return;
+  $("chTitle").textContent=ch.title;
+  let html="";
+  ch.paragraphs.forEach((p,pi)=>{
+    const pHtml=p.replace(MARK_RE,(full,rw,rzh)=>{
+      const wl=rw.trim().toLowerCase();
+      const cls=UNFAM.has(wl)?"ew unfam":"ew";
+      return `<span class="${cls}" data-w="${escH(rw.trim())}">${escH(rw.trim())}</span><span class="gl">（${escH(rzh.trim())}）</span>`;
+    });
+    html+=`<p class="para">${pHtml}</p>`;
+    const enIdxs=(ch.en&&ch.en[pi])||[];
+    if(enIdxs.length){
+      html+=`<div class="en-block">${enIdxs.map(ei=>`<div>${escH(DATA.sents[ei]||"")}</div>`).join("")}</div>`;
+    }
+  });
+  $("storyBody").innerHTML=html;
+  $("storyBody").querySelectorAll(".ew").forEach(el=>{
+    el.onclick=e=>{e.stopPropagation();openStoryPop(el.dataset.w,el)};
+  });
+  $("storyBody").querySelectorAll(".gl").forEach(el=>{
+    el.onclick=()=>{if(document.body.classList.contains("mask"))el.classList.toggle("peek")};
+  });
+  $("prevCh").disabled=curCh===0;
+  $("nextCh").disabled=curCh>=CHAPTERS.length-1;
+  $("chStat").textContent=`第 ${curCh+1} / ${CHAPTERS.length} 章 · 已标记不熟 ${UNFAM.size} 条`;
+}
+
+let storyPopW="";
+function openStoryPop(w,el){
+  storyPopW=w;
+  const r=WMAP.get(w.toLowerCase());
+  $("popW").textContent=w;
+  $("popM").textContent=r?r[2]:"";
+  const zhS=r&&r[4]?escH(r[4]).replace(/_/g,`<b>${escH(w)}</b>`):"";
+  const enS=r&&typeof r[6]==="number"&&DATA.sents[r[6]]?`<div style="margin-top:4px;font-style:italic;color:#64748b">${markEnPhrase(DATA.sents[r[6]],w)}</div>`:"";
+  $("popS").innerHTML=(zhS?"🥪 "+zhS:"")+enS;
+  $("popDict").href=(r&&r[8])||`https://www.oxfordlearnersdictionaries.com/search/english/?q=${encodeURIComponent(w)}`;
+  updStoryPopUnfam();
+  const pop=$("pop");pop.style.display="block";
+  const rect=el.getBoundingClientRect();
+  const pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let left=Math.min(Math.max(10,rect.left+rect.width/2-pw/2),window.innerWidth-pw-10);
+  let top=rect.bottom+8;
+  if(top+ph>window.innerHeight-10)top=Math.max(10,rect.top-ph-8);
+  pop.style.left=left+"px";pop.style.top=top+"px";
+  speak(w);
+}
+function hideStoryPop(){$("pop").style.display="none"}
+function updStoryPopUnfam(){
+  const has=UNFAM.has(storyPopW.toLowerCase());
+  $("popUnfam").textContent=has?"✓ 已标记不熟":"🔖 +不熟语块";
+  $("popUnfam").style.background=has?"#fef3c7":"#fee2e2";
+  $("popUnfam").style.color=has?"#b45309":"#b91c1c";
+}
+$("popSpeak").onclick=()=>{if(storyPopW)speak(storyPopW)};
+$("popUnfam").onclick=()=>{
+  if(!storyPopW)return;
+  toggleUnfam(storyPopW);updStoryPopUnfam();
+  $("storyBody").querySelectorAll(`.ew`).forEach(el=>{
+    if(el.dataset.w.toLowerCase()===storyPopW.toLowerCase())el.classList.toggle("unfam",UNFAM.has(storyPopW.toLowerCase()));
+  });
+  $("chStat").textContent=`第 ${curCh+1} / ${CHAPTERS.length} 章 · 已标记不熟 ${UNFAM.size} 条`;
+};
+$("popClose").onclick=hideStoryPop;
+document.addEventListener("click",e=>{if(!$("pop").contains(e.target)&&!e.target.classList.contains("ew"))hideStoryPop()});
+
+// Top controls
+$("btnMask").onclick=()=>{
+  document.body.classList.toggle("mask");
+  $("btnMask").classList.toggle("on",document.body.classList.contains("mask"));
+  document.querySelectorAll(".gl.peek").forEach(el=>el.classList.remove("peek"));
+};
+$("btnEn").onclick=()=>{
+  document.body.classList.toggle("show-en");
+  $("btnEn").classList.toggle("on",document.body.classList.contains("show-en"));
+};
+$("btnTts").textContent=TTS_LABELS[ttsMode]||TTS_LABELS.oxford;
+$("btnTts").onclick=()=>{
+  const order=["oxford","youdao","sys"];
+  ttsMode=order[(order.indexOf(ttsMode)+1)%order.length];
+  safeSet("opal_tts",ttsMode);
+  $("btnTts").textContent=TTS_LABELS[ttsMode];
+};
+$("prevCh").onclick=()=>{if(curCh>0){curCh--;safeSet("opal_curCh",curCh);hideStoryPop();renderChapter();window.scrollTo({top:0,behavior:"smooth"})}};
+$("nextCh").onclick=()=>{if(curCh<CHAPTERS.length-1){curCh++;safeSet("opal_curCh",curCh);hideStoryPop();renderChapter();window.scrollTo({top:0,behavior:"smooth"})}};
+
+// Table modal
+function getChapterWords(ci){
+  const start=ci*98+1, end=(ci+1)*98;
+  return DATA.words.filter(r=>r[0]>=start&&r[0]<=end);
+}
+function renderTbl(){
+  const q=($("tblQ").value||"").trim().toLowerCase();
+  const flt=$("tblFlt").value;
+  let rows=flt==="ch"?getChapterWords(curCh):(flt==="unfam"?DATA.words.filter(r=>UNFAM.has(r[1].toLowerCase())):DATA.words);
+  if(q)rows=rows.filter(r=>r[1].toLowerCase().includes(q)||(r[2]||"").toLowerCase().includes(q));
+  $("tblBody").innerHTML=rows.map(r=>{
+    const wl=r[1].toLowerCase(), isU=UNFAM.has(wl);
+    return `<tr><td>${r[0]}</td><td><b>${escH(r[1])}</b></td><td>${escH(r[2])}</td><td>`+
+      `<button class="tag-btn" data-spk="${escH(r[1])}">🔊</button>`+
+      `<button class="tag-btn${isU?" unfam":""}" data-uf="${escH(r[1])}">${isU?"已不熟":"+不熟"}</button>`+
+      `<a class="tag-btn" href="${escH(r[8]||"#")}" target="_blank" rel="noopener">词典</a></td></tr>`;
+  }).join("")||`<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:24px">暂无匹配语块</td></tr>`;
+  $("tblBody").querySelectorAll("[data-spk]").forEach(b=>b.onclick=()=>speak(b.dataset.spk));
+  $("tblBody").querySelectorAll("[data-uf]").forEach(b=>b.onclick=()=>{toggleUnfam(b.dataset.uf);renderTbl();renderChapter()});
+}
+$("btnTbl").onclick=()=>{$("tblOv").classList.add("on");renderTbl()};
+$("tblClose").onclick=()=>$("tblOv").classList.remove("on");
+$("tblOv").onclick=e=>{if(e.target===$("tblOv"))$("tblOv").classList.remove("on")};
+$("tblQ").oninput=renderTbl;
+$("tblFlt").onchange=renderTbl;
+
+// ===== 3D Word Cloud Sphere =====
+const spOv=$("sphereOverlay"), cvs=$("sp_canvas"), ctx=cvs.getContext("2d");
+let W=0,H=0,DPR=1,raf=0,rotX=0.18,rotY=0,vx=0,vy=0.0028,dragging=false,moved=false,lx=0,ly=0,sx=0,sy=0,paused=false;
+let items=[],projected=[],popItem=null;
+const COLORS=["#2563eb","#7c3aed","#0891b2","#059669","#d97706","#e11d48","#4f46e5","#0d9488"];
+
+function spToast(msg){const t=$("sp_toast");t.textContent=msg;t.style.display="block";clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.display="none",2000)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function resizeSphere(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth;H=window.innerHeight;
+  cvs.width=W*DPR;cvs.height=H*DPR;cvs.style.width=W+"px";cvs.style.height=H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function buildSphere(){
+  const src=$("sp_src").value;
+  let pool=[];
+  if(src==="ch")pool=getChapterWords(curCh);
+  else if(src==="unfam"){
+    pool=DATA.words.filter(r=>UNFAM.has(r[1].toLowerCase()));
+    if(!pool.length){spToast("还没有标记不熟的语块，已切换为当前章节");pool=getChapterWords(curCh)}
+  }else if(src==="all60")pool=shuffle(DATA.words).slice(0,60);
+  else pool=shuffle(DATA.words).slice(0,90);
+  if(!pool.length)pool=DATA.words.slice(0,50);
+  const center=pool[0];
+  const rest=shuffle(pool.slice(1)).slice(0,75);
+  const N=rest.length, ga=Math.PI*(3-Math.sqrt(5));
+  items=[{it:center,x:0,y:0,z:0,isCenter:true,c:"#ef4444"}];
+  rest.forEach((r,i)=>{
+    const y=1-(i/Math.max(1,N-1))*2;
+    const rad=Math.sqrt(Math.max(0,1-y*y));
+    const th=ga*i;
+    items.push({it:r,x:Math.cos(th)*rad,y,z:Math.sin(th)*rad,isCenter:false,c:COLORS[i%COLORS.length]});
+  });
+  hideSpPop();
+}
+function drawSphere(){
+  if(!spOv.classList.contains("on"))return;
+  if(!dragging&&!paused){rotY+=vy;rotX+=vx;vx*=0.985}
+  ctx.clearRect(0,0,W,H);
+  const R=Math.min(W,H)*0.36;
+  const cx=W/2, cy=H/2+10;
+  const cosX=Math.cos(rotX),sinX=Math.sin(rotX),cosY=Math.cos(rotY),sinY=Math.sin(rotY);
+  const dark=spOv.classList.contains("dark");
+
+  // Faint halo ring
+  ctx.beginPath();
+  ctx.arc(cx,cy,R*1.06,0,Math.PI*2);
+  ctx.strokeStyle=dark?"rgba(148,163,184,.12)":"rgba(99,102,241,.10)";
+  ctx.lineWidth=1.5;
+  ctx.stroke();
+
+  projected=items.map(o=>{
+    if(o.isCenter)return{...o,px:cx,py:cy,pz:R*0.2,scale:1.12,alpha:1};
+    const x1=o.x*cosY-o.z*sinY, z1=o.x*sinY+o.z*cosY;
+    const y2=o.y*cosX-z1*sinX, z2=o.y*sinX+z1*cosX;
+    const depth=(z2+1)/2; // 0..1
+    const scale=0.58+depth*0.62;
+    const alpha=0.25+depth*0.75;
+    return{...o,px:cx+x1*R,py:cy+y2*R,pz:z2,scale,alpha};
+  }).sort((a,b)=>a.pz-b.pz);
+
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  projected.forEach(p=>{
+    const raw=p.it[1];
+    const lbl=raw.length>26?raw.slice(0,25)+"…":raw;
+    const fs=p.isCenter?Math.max(15,Math.min(22,R*0.08)):Math.max(10,13.5*p.scale);
+    ctx.font=`${p.isCenter?"700":"600"} ${fs.toFixed(1)}px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif`;
+    ctx.globalAlpha=p.alpha;
+    if(p.isCenter){
+      const tw=ctx.measureText(lbl).width+22, th=fs+14;
+      ctx.fillStyle=dark?"rgba(30,41,59,.92)":"rgba(255,255,255,.94)";
+      ctx.strokeStyle="#6366f1";ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(p.px-tw/2,p.py-th/2,tw,th,999);ctx.fill();ctx.stroke();
+      ctx.fillStyle=dark?"#e0e7ff":"#3730a3";
+    }else{
+      ctx.fillStyle=UNFAM.has(raw.toLowerCase())?"#e11d48":(dark?"#e2e8f0":p.c);
+    }
+    ctx.fillText(lbl,p.px,p.py);
+    p._hw=ctx.measureText(lbl).width/2+8;
+    p._hh=fs*0.9+6;
+  });
+  ctx.globalAlpha=1;
+  raf=requestAnimationFrame(drawSphere);
+}
+function hitSphere(x,y){
+  for(let i=projected.length-1;i>=0;i--){
+    const p=projected[i];
+    if(Math.abs(x-p.px)<=p._hw&&Math.abs(y-p.py)<=p._hh)return p;
+  }
+  return null;
+}
+function updSpPopUnfam(w){
+  const has=UNFAM.has(w.toLowerCase());
+  const b=$("sp_popUnfam");
+  b.textContent=has?"✓ 已标记不熟":"🔖 +不熟语块";
+  b.style.background=has?"#fef3c7":"#fee2e2";
+  b.style.color=has?"#b45309":"#b91c1c";
+}
+function showSpPop(hit,x,y){
+  popItem=hit;
+  const r=hit.it, p=$("sp_pop");
+  p.querySelector(".sp-w").textContent=r[1];
+  p.querySelector(".sp-m").textContent=r[2]||"";
+  const enBox=p.querySelector(".sp-en");
+  const zhTxt=r[4]||"";
+  const enTxt=typeof r[6]==="number"&&DATA.sents[r[6]]?DATA.sents[r[6]]:"";
+  if(zhTxt||enTxt){
+    const zhH=zhTxt?"🥪 "+escH(zhTxt).replace(/_/g,`<b>${escH(r[1])}</b>`):"";
+    const enH=enTxt?`<div class="sp-en-sub">${markEnPhrase(enTxt,r[1])}</div>`:"";
+    enBox.style.display="block";
+    enBox.innerHTML=zhH+enH;
+  }else enBox.style.display="none";
+  $("sp_popDict").href=r[8]||`https://www.oxfordlearnersdictionaries.com/search/english/?q=${encodeURIComponent(r[1])}`;
+  $("sp_popCenter").style.display=hit.isCenter?"none":"";
+  updSpPopUnfam(r[1]);
+  p.style.display="block";
+  const pw=p.offsetWidth,ph=p.offsetHeight;
+  p.style.left=Math.min(Math.max(10,x-pw/2),W-pw-10)+"px";
+  p.style.top=Math.max(10,(y+20+ph>H-10?y-ph-20:y+20))+"px";
+  paused=true;speak(r[1]);
+}
+function hideSpPop(){$("sp_pop").style.display="none";paused=false}
+
+cvs.onpointerdown=e=>{dragging=true;moved=false;lx=sx=e.clientX;ly=sy=e.clientY;cvs.setPointerCapture(e.pointerId)};
+cvs.onpointermove=e=>{
+  if(!dragging)return;
+  const dx=e.clientX-lx,dy=e.clientY-ly;
+  if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;
+  rotY+=dx*0.007;rotX+=dy*0.007;
+  vy=dx*0.0005;vx=dy*0.0005;
+  lx=e.clientX;ly=e.clientY;
+};
+cvs.onpointerup=e=>{
+  dragging=false;
+  if(!moved){
+    const h=hitSphere(e.clientX,e.clientY);
+    if(h)showSpPop(h,e.clientX,e.clientY);
+    else hideSpPop();
+  }
+};
+$("btnSphere").onclick=()=>{
+  spOv.classList.add("on");
+  resizeSphere();
+  buildSphere();
+  cancelAnimationFrame(raf);
+  drawSphere();
+};
+$("sp_close").onclick=()=>{spOv.classList.remove("on");cancelAnimationFrame(raf);hideSpPop()};
+$("sp_src").onchange=buildSphere;
+$("sp_shuffle").onclick=buildSphere;
+$("sp_pause").onclick=()=>{paused=!paused;$("sp_pause").textContent=paused?"▶ 继续":"⏸ 暂停"};
+$("sp_theme").onclick=()=>{spOv.classList.toggle("dark");$("sp_theme").textContent=spOv.classList.contains("dark")?"☀ 浅色":"🌙 深色"};
+$("sp_popClose").onclick=hideSpPop;
+$("sp_popSpeak").onclick=()=>{if(popItem)speak(popItem.it[1])};
+$("sp_popUnfam").onclick=()=>{
+  if(!popItem)return;
+  const added=toggleUnfam(popItem.it[1]);
+  updSpPopUnfam(popItem.it[1]);
+  spToast(added?`已将「${popItem.it[1]}」加入不熟语块`:`已移出不熟语块`);
+  renderChapter();
+};
+$("sp_popCenter").onclick=()=>{
+  if(!popItem)return;
+  const target=popItem.it;
+  const oldC=items.find(x=>x.isCenter);
+  const tgtO=items.find(x=>x.it===target);
+  if(oldC&&tgtO){
+    [oldC.x,oldC.y,oldC.z,tgtO.x,tgtO.y,tgtO.z]=[tgtO.x,tgtO.y,tgtO.z,oldC.x,oldC.y,oldC.z];
+    oldC.isCenter=false;tgtO.isCenter=true;
+  }
+  hideSpPop();
+};
+window.addEventListener("resize",()=>{if(spOv.classList.contains("on"))resizeSphere()});
+
+// Init
+updateTblBtn();
+renderChapter();
+</script>
+</body>
+</html>
