@@ -148,8 +148,8 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
 
   <div class="topbar">
     <button type="button" class="opt" id="btnMask">🙈 遮住括号释义（猜词义）</button>
-    <button type="button" class="opt on" id="btnNotes">📝 段落解释</button>
-    <button type="button" class="opt on" id="btnEn">🇬🇧 英文例句</button>
+    <button type="button" class="opt on" id="btnNotes">📝 本章 PDF 解释</button>
+    <button type="button" class="opt on" id="btnEn">🇬🇧 英文全文</button>
     <button type="button" class="opt" id="btnTts">🔊 音源:有道</button>
     <button type="button" class="opt sphere-btn" id="btnSphere">🌐 3D 词云记忆球</button>
     <button type="button" class="opt" id="btnTbl">📋 词表自测 (2284)</button>
@@ -240,7 +240,7 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
   <div id="sp_hint">拖动旋转 3D 词云球 · 点击任意单词听发音 &amp; 查看三明治例句</div>
 </div>
 
-<script src="gsl_data.js?v=20270101"></script>
+<script src="gsl_data.js?v=20270101b"></script>
 <script src="gsl_pdf_data.js?v=20270101a"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -320,6 +320,14 @@ function renderAll(){
       return `<span class="${cls}" data-w="${escH(w)}">${escH(w)}</span><span class="gl">（${escH(rzh.trim())}）</span>`;
     });
     html+=`<p class="para">${pHtml}</p>`;
+    if(ch.enStory){
+      html+=`<div class="en-block"><div class="en-hd">🇬🇧 本章完整英文译文：</div><div class="en-line" style="text-indent:2em">${escH(ch.enStory)}</div></div>`;
+    }else{
+      const enIdxs=(ch.en&&ch.en[pi])||[];
+      if(enIdxs.length){
+        html+=`<div class="en-block"><div class="en-hd">🇬🇧 本段英文例句：</div>${enIdxs.map(ei=>`<div class="en-line">${escH(DATA.sents[ei]||"")}</div>`).join("")}</div>`;
+      }
+    }
     if(paraWords.length){
       const pdfMap=(typeof GSL_PDF_DATA!=="undefined"&&GSL_PDF_DATA)?GSL_PDF_DATA:{};
       const items=paraWords.map(({w,zh})=>{
@@ -336,11 +344,7 @@ function renderAll(){
         const def=escH((r?(r[5]||r[2]||zh):zh).replace(/\\[rn]|[\r\n]+/g," ").trim());
         return `<div class="note-item"><span class="${cls}" data-w="${escH(w)}">${escH(w)}</span>${ph}${badge}<span class="note-def">${def}</span></div>`;
       }).join("");
-      html+=`<div class="notes-block"><div class="notes-hd">📝 本段原版 PDF 英文释义与例句：</div>${items}</div>`;
-    }
-    const enIdxs=(ch.en&&ch.en[pi])||[];
-    if(enIdxs.length){
-      html+=`<div class="en-block"><div class="en-hd">🇬🇧 本段英文例句：</div>${enIdxs.map(ei=>`<div class="en-line">${escH(DATA.sents[ei]||"")}</div>`).join("")}</div>`;
+      html+=`<div class="notes-block"><div class="notes-hd">📝 本章原版 PDF 英文释义与例句（共 ${paraWords.length} 词）：</div>${items}</div>`;
     }
   });
   $("storyBody").innerHTML=html;
