@@ -53,14 +53,17 @@ body.show-notes .notes-block{display:block}
 .notes-hd,.en-hd{font-size:12px;font-weight:700;margin-bottom:6px;letter-spacing:.2px}
 .notes-hd{color:#047857}
 .en-hd{color:#475569}
-.note-item{margin-bottom:4px}
-.note-item:last-child{margin-bottom:0}
+.note-item{margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #d1fae5}
+.note-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
 .note-w{display:inline-block;font-weight:700;color:#047857;cursor:pointer;padding:0 5px;border-radius:5px;background:#d1fae5;margin-right:4px;font-size:13px;transition:.15s}
 .note-w:hover{background:#a7f3d0}
 .note-w.unfam{background:#fee2e2;color:#b91c1c}
 .note-ph{font-size:12px;color:#64748b;margin-right:5px}
 .note-badge{display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;margin-right:5px;font-weight:600}
+.note-pdf-pg{display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;margin-right:5px;font-weight:600}
 .note-def{color:#334155}
+.note-pdf{margin:4px 0 0 6px;padding:6px 10px;background:#fff;border:1px solid #d1fae5;border-radius:6px;font-size:12.5px;line-height:1.55;color:#1e293b;white-space:pre-wrap;font-family:ui-serif,Georgia,Cambria,"Times New Roman",Times,serif}
+.note-pdf-more{font-size:11px;color:#64748b;margin-top:3px;font-style:italic}
 
 .en-block{margin:4px 0 22px;padding:10px 14px;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:8px;font-size:13.5px;color:#475569;line-height:1.7;display:none}
 body.show-en .en-block{display:block}
@@ -238,6 +241,7 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
 </div>
 
 <script src="gsl_data.js?v=20270101"></script>
+<script src="gsl_pdf_data.js?v=20270101a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const DATA=window.GSL_DATA||{words:[],sents:[],books:[]};
@@ -317,14 +321,22 @@ function renderAll(){
     });
     html+=`<p class="para">${pHtml}</p>`;
     if(paraWords.length){
+      const pdfMap=(typeof GSL_PDF_DATA!=="undefined"&&GSL_PDF_DATA)?GSL_PDF_DATA:{};
       const items=paraWords.map(({w,zh})=>{
         const wl=w.toLowerCase(), r=WMAP.get(wl), cls=UNFAM.has(wl)?"note-w unfam":"note-w";
         const ph=r&&r[7]?`<span class="note-ph">[${escH(r[7])}]</span>`:"";
         const badge=r?`<span class="note-badge">${r[3]>0?"COCA #"+r[3]:"GSL #"+r[8]}</span>`:"";
+        const pdf=pdfMap[wl];
+        if(pdf&&pdf[1]){
+          const pg=`<span class="note-pdf-pg">PDF p.${pdf[0]}</span>`;
+          const gloss=`<span class="note-def">${escH(zh)}</span>`;
+          const more=pdf[2]?`<div class="note-pdf-more">…（原书该词条较长，已截取前 14 行，详见 PDF 第 ${pdf[0]} 页）</div>`:"";
+          return `<div class="note-item"><div><span class="${cls}" data-w="${escH(w)}">${escH(w)}</span>${ph}${badge}${pg}${gloss}</div><div class="note-pdf">${escH(pdf[1])}${more}</div></div>`;
+        }
         const def=escH((r?(r[5]||r[2]||zh):zh).replace(/\\[rn]|[\r\n]+/g," ").trim());
         return `<div class="note-item"><span class="${cls}" data-w="${escH(w)}">${escH(w)}</span>${ph}${badge}<span class="note-def">${def}</span></div>`;
       }).join("");
-      html+=`<div class="notes-block"><div class="notes-hd">📝 本段词汇解释：</div>${items}</div>`;
+      html+=`<div class="notes-block"><div class="notes-hd">📝 本段原版 PDF 英文释义与例句：</div>${items}</div>`;
     }
     const enIdxs=(ch.en&&ch.en[pi])||[];
     if(enIdxs.length){
