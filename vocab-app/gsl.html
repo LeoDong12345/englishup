@@ -48,10 +48,24 @@ h2.ch-title{font-size:19px;margin:0 0 14px;color:#0f172a;padding-bottom:10px;bor
 body.mask .gl{background:#e2e8f0;color:transparent;border-radius:6px;padding:0 4px;cursor:pointer;user-select:none;transition:.15s}
 body.mask .gl.peek{background:#fef9c3;color:#1e293b}
 
-.en-block{margin:6px 0 18px;padding:10px 14px;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:8px;font-size:13.5px;color:#475569;line-height:1.7;display:none}
+.notes-block{margin:4px 0 8px;padding:10px 14px;background:#f0fdf4;border-left:3px solid #059669;border-radius:8px;font-size:13px;color:#334155;line-height:1.65;display:none}
+body.show-notes .notes-block{display:block}
+.notes-hd,.en-hd{font-size:12px;font-weight:700;margin-bottom:6px;letter-spacing:.2px}
+.notes-hd{color:#047857}
+.en-hd{color:#475569}
+.note-item{margin-bottom:4px}
+.note-item:last-child{margin-bottom:0}
+.note-w{display:inline-block;font-weight:700;color:#047857;cursor:pointer;padding:0 5px;border-radius:5px;background:#d1fae5;margin-right:4px;font-size:13px;transition:.15s}
+.note-w:hover{background:#a7f3d0}
+.note-w.unfam{background:#fee2e2;color:#b91c1c}
+.note-ph{font-size:12px;color:#64748b;margin-right:5px}
+.note-badge{display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;margin-right:5px;font-weight:600}
+.note-def{color:#334155}
+
+.en-block{margin:4px 0 22px;padding:10px 14px;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:8px;font-size:13.5px;color:#475569;line-height:1.7;display:none}
 body.show-en .en-block{display:block}
-.en-block div{margin-bottom:4px}
-.en-block div:last-child{margin-bottom:0}
+.en-block .en-line{margin-bottom:4px}
+.en-block .en-line:last-child{margin-bottom:0}
 
 .nav-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
 .nav-foot button{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -116,7 +130,7 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
 }
 </style>
 </head>
-<body>
+<body class="show-en show-notes">
 <div id="app">
   <h1>📗 《GSL 通用服务词汇》COCA 词频排序三明治阅读</h1>
   <div class="sub">
@@ -131,7 +145,8 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
 
   <div class="topbar">
     <button type="button" class="opt" id="btnMask">🙈 遮住括号释义（猜词义）</button>
-    <button type="button" class="opt" id="btnEn">🇬🇧 显示全文英文翻译</button>
+    <button type="button" class="opt on" id="btnNotes">📝 段落解释</button>
+    <button type="button" class="opt on" id="btnEn">🇬🇧 英文例句</button>
     <button type="button" class="opt" id="btnTts">🔊 音源:有道</button>
     <button type="button" class="opt sphere-btn" id="btnSphere">🌐 3D 词云记忆球</button>
     <button type="button" class="opt" id="btnTbl">📋 词表自测 (2284)</button>
@@ -294,16 +309,30 @@ function renderAll(){
   $("chTitle").textContent=`第 ${b.book} 册（${b.shortTitle}）· ${ch.title}`;
   let html="";
   ch.paragraphs.forEach((p,pi)=>{
+    const paraWords=[], seen=new Set();
     const pHtml=p.replace(MARK_RE,(full,rw,rzh)=>{
-      const wl=rw.trim().toLowerCase(), cls=UNFAM.has(wl)?"ew unfam":"ew";
-      return `<span class="${cls}" data-w="${escH(rw.trim())}">${escH(rw.trim())}</span><span class="gl">（${escH(rzh.trim())}）</span>`;
+      const w=rw.trim(), wl=w.toLowerCase(), cls=UNFAM.has(wl)?"ew unfam":"ew";
+      if(!seen.has(wl)){seen.add(wl);paraWords.push({w,zh:rzh.trim()})}
+      return `<span class="${cls}" data-w="${escH(w)}">${escH(w)}</span><span class="gl">（${escH(rzh.trim())}）</span>`;
     });
     html+=`<p class="para">${pHtml}</p>`;
+    if(paraWords.length){
+      const items=paraWords.map(({w,zh})=>{
+        const wl=w.toLowerCase(), r=WMAP.get(wl), cls=UNFAM.has(wl)?"note-w unfam":"note-w";
+        const ph=r&&r[7]?`<span class="note-ph">[${escH(r[7])}]</span>`:"";
+        const badge=r?`<span class="note-badge">${r[3]>0?"COCA #"+r[3]:"GSL #"+r[8]}</span>`:"";
+        const def=escH((r?(r[5]||r[2]||zh):zh).replace(/\\[rn]|[\r\n]+/g," ").trim());
+        return `<div class="note-item"><span class="${cls}" data-w="${escH(w)}">${escH(w)}</span>${ph}${badge}<span class="note-def">${def}</span></div>`;
+      }).join("");
+      html+=`<div class="notes-block"><div class="notes-hd">📝 本段词汇解释：</div>${items}</div>`;
+    }
     const enIdxs=(ch.en&&ch.en[pi])||[];
-    if(enIdxs.length)html+=`<div class="en-block">${enIdxs.map(ei=>`<div>${escH(DATA.sents[ei]||"")}</div>`).join("")}</div>`;
+    if(enIdxs.length){
+      html+=`<div class="en-block"><div class="en-hd">🇬🇧 本段英文例句：</div>${enIdxs.map(ei=>`<div class="en-line">${escH(DATA.sents[ei]||"")}</div>`).join("")}</div>`;
+    }
   });
   $("storyBody").innerHTML=html;
-  $("storyBody").querySelectorAll(".ew").forEach(el=>el.onclick=e=>{e.stopPropagation();openStoryPop(el.dataset.w,el)});
+  $("storyBody").querySelectorAll(".ew,.note-w").forEach(el=>el.onclick=e=>{e.stopPropagation();openStoryPop(el.dataset.w,el)});
   $("storyBody").querySelectorAll(".gl").forEach(el=>el.onclick=()=>{if(document.body.classList.contains("mask"))el.classList.toggle("peek")});
   const flat=flatChapters(), pos=flat.findIndex(x=>x.bi===curB&&x.ci===curC);
   $("prevCh").disabled=pos<=0;$("nextCh").disabled=pos>=flat.length-1;
@@ -337,14 +366,15 @@ function updStoryPopUnfam(){
 $("popSpeak").onclick=()=>{if(storyPopW)speak(storyPopW)};
 $("popUnfam").onclick=()=>{
   if(!storyPopW)return;toggleUnfam(storyPopW);updStoryPopUnfam();
-  $("storyBody").querySelectorAll(".ew").forEach(el=>{if(el.dataset.w.toLowerCase()===storyPopW.toLowerCase())el.classList.toggle("unfam",UNFAM.has(storyPopW.toLowerCase()))});
+  $("storyBody").querySelectorAll(".ew,.note-w").forEach(el=>{if(el.dataset.w.toLowerCase()===storyPopW.toLowerCase())el.classList.toggle("unfam",UNFAM.has(storyPopW.toLowerCase()))});
   const ch=BOOKS[curB].chapters[curC];
   $("chStat").textContent=`第 ${ch.num} / 25 章 · 已标记不熟 ${UNFAM.size} 词`;
 };
 $("popClose").onclick=hideStoryPop;
-document.addEventListener("click",e=>{if(!$("pop").contains(e.target)&&!e.target.classList.contains("ew"))hideStoryPop()});
+document.addEventListener("click",e=>{if(!$("pop").contains(e.target)&&!e.target.classList.contains("ew")&&!e.target.classList.contains("note-w"))hideStoryPop()});
 
 $("btnMask").onclick=()=>{document.body.classList.toggle("mask");$("btnMask").classList.toggle("on",document.body.classList.contains("mask"));document.querySelectorAll(".gl.peek").forEach(el=>el.classList.remove("peek"))};
+$("btnNotes").onclick=()=>{document.body.classList.toggle("show-notes");$("btnNotes").classList.toggle("on",document.body.classList.contains("show-notes"))};
 $("btnEn").onclick=()=>{document.body.classList.toggle("show-en");$("btnEn").classList.toggle("on",document.body.classList.contains("show-en"))};
 $("btnTts").textContent=TTS_LABELS[ttsMode]||TTS_LABELS.youdao;
 $("btnTts").onclick=()=>{ttsMode=ttsMode==="youdao"?"sys":"youdao";safeSet("gsl_tts",ttsMode);$("btnTts").textContent=TTS_LABELS[ttsMode]};
