@@ -127,9 +127,26 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
 #sp_pop .sp-row{display:flex;flex-wrap:wrap;gap:6px}
 .sp-btn{border:1px solid var(--sp-line);background:var(--sp-bg);color:var(--sp-fg);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
 
+/* Story word cloud sphere list modal */
+.sl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:8px}
+.sl-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.sl-card:hover{border-color:#059669;background:#f0fdf4;transform:translateY(-1px);box-shadow:0 6px 18px rgba(5,150,105,.1)}
+.sl-card.active{border-color:#059669;background:#ecfdf5;box-shadow:0 0 0 2px rgba(5,150,105,.18)}
+.sl-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:#64748b;font-weight:600}
+.sl-book{background:#d1fae5;color:#047857;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700}
+.sl-title{font-size:15px;font-weight:700;color:#0f172a;line-height:1.35}
+.sl-meta{font-size:12px;color:#475569;display:flex;flex-wrap:wrap;gap:8px}
+.sl-meta .sl-uf{color:#b91c1c;font-weight:600}
+.sl-acts{display:flex;gap:6px;margin-top:4px}
+.sl-acts button{flex:1;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.sl-acts button:hover{background:#f1f5f9}
+.sl-acts .sl-open{background:#059669;color:#fff;border-color:#059669}
+.sl-acts .sl-open:hover{background:#047857}
+
 @media (max-width:600px){
   .card{padding:16px 14px}
   .para{font-size:15.5px;line-height:1.95}
+  #sp_hint{white-space:normal;text-align:center;max-width:92vw;border-radius:12px}
 }
 </style>
 </head>
@@ -151,7 +168,8 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
     <button type="button" class="opt on" id="btnNotes">📝 本章 PDF 解释</button>
     <button type="button" class="opt on" id="btnEn">🇬🇧 英文全文</button>
     <button type="button" class="opt" id="btnTts">🔊 音源:有道</button>
-    <button type="button" class="opt sphere-btn" id="btnSphere">🌐 3D 词云记忆球</button>
+    <button type="button" class="opt sphere-btn" id="btnSphere">🌐 本章词云球</button>
+    <button type="button" class="opt sphere-btn" id="btnSphereList">🗂 词云球列表 (25)</button>
     <button type="button" class="opt" id="btnTbl">📋 词表自测 (2284)</button>
   </div>
 
@@ -210,17 +228,39 @@ th{background:#f8fafc;color:#475569;position:sticky;top:0}
   </div>
 </div>
 
+<!-- Story Word Cloud Sphere List Modal -->
+<div class="overlay" id="sphereListOv">
+  <div class="modal" style="max-width:980px">
+    <div class="modal-hd">
+      <h3>🗂 故事词云球列表（共 25 篇 · 点击回忆每篇故事的全部核心词）</h3>
+      <button type="button" class="opt" id="slClose">关闭</button>
+    </div>
+    <div class="modal-bd">
+      <div class="tbl-tools">
+        <input id="slQ" placeholder="搜索故事标题、章节号或单词…" style="flex:1;min-width:180px">
+        <select id="slBook">
+          <option value="all">全部 5 册 (25 篇)</option>
+          <option value="0">第 1 册 · COCA 极高频</option>
+          <option value="1">第 2 册 · COCA 高频前段</option>
+          <option value="2">第 3 册 · COCA 高频中段</option>
+          <option value="3">第 4 册 · COCA 进阶常用</option>
+          <option value="4">第 5 册 · 低频与经典词</option>
+        </select>
+      </div>
+      <div class="sl-grid" id="slGrid"></div>
+    </div>
+  </div>
+</div>
+
 <!-- 3D Word Cloud Sphere -->
 <div id="sphereOverlay">
   <canvas id="sp_canvas"></canvas>
   <div id="sp_top">
-    <div class="sp-pill">🌐 <select id="sp_src">
-      <option value="ch">当前章节</option>
-      <option value="book">当前分册随机 70 词</option>
-      <option value="all80">全部随机 80 词</option>
-      <option value="unfam">🔖 不熟悉的单词</option>
-    </select></div>
-    <button type="button" class="sp-pill" id="sp_shuffle">🔄 换一批</button>
+    <button type="button" class="sp-pill" id="sp_listBtn">🗂 列表</button>
+    <button type="button" class="sp-pill" id="sp_prev" title="上一篇故事词云球">←</button>
+    <div class="sp-pill">🌐 <select id="sp_src"></select></div>
+    <button type="button" class="sp-pill" id="sp_next" title="下一篇故事词云球">→</button>
+    <button type="button" class="sp-pill" id="sp_shuffle">🔄 换布局</button>
     <button type="button" class="sp-pill" id="sp_pause">⏸ 暂停</button>
     <button type="button" class="sp-pill" id="sp_theme">🌙 深色</button>
     <button type="button" class="sp-pill" id="sp_close">✕ 退出词云球</button>
@@ -415,42 +455,163 @@ $("tblClose").onclick=()=>$("tblOv").classList.remove("on");
 $("tblOv").onclick=e=>{if(e.target===$("tblOv"))$("tblOv").classList.remove("on")};
 $("tblQ").oninput=renderTbl;$("tblFlt").onchange=renderTbl;
 
-// ===== 3D Word Cloud Sphere =====
+// ===== 3D Word Cloud Sphere & 25-Story Sphere List =====
 const spOv=$("sphereOverlay"), cvs=$("sp_canvas"), ctx=cvs.getContext("2d");
 let W=0,H=0,DPR=1,raf=0,rotX=0.18,rotY=0,vx=0,vy=0.0028,dragging=false,moved=false,lx=0,ly=0,sx=0,sy=0,paused=false;
-let items=[],projected=[],popItem=null;
+let items=[],projected=[],popItem=null,activeSpBi=null,activeSpCi=null;
 const COLORS=["#059669","#059669","#7c3aed","#059669","#d97706","#e11d48","#4f46e5","#0891b2"];
+
+function populateSpSrc(){
+  const sel=$("sp_src");
+  let h="";
+  BOOKS.forEach((b,bi)=>{
+    h+=`<optgroup label="第${b.book}册 · ${escH(b.shortTitle)}">`;
+    b.chapters.forEach((c,ci)=>{
+      const st=c.storyTitle?`《${c.storyTitle}》`:c.shortTitle;
+      h+=`<option value="s:${bi}:${ci}">第${c.num}章 ${escH(st)}</option>`;
+    });
+    h+=`</optgroup>`;
+  });
+  h+=`<optgroup label="其他词库">`;
+  h+=`<option value="unfam">🔖 全部不熟单词</option>`;
+  h+=`<option value="all80">🎲 全部随机 80 词</option>`;
+  h+=`</optgroup>`;
+  sel.innerHTML=h;
+}
+
+function getStoryTitle(bi,ci){
+  const c=BOOKS[bi]&&BOOKS[bi].chapters[ci];
+  return c?(c.storyTitle?`《${c.storyTitle}》`:c.shortTitle):"";
+}
+
+function extractStoryCtx(bi,ci,word){
+  const c=BOOKS[bi]&&BOOKS[bi].chapters[ci];
+  if(!c||!c.paragraphs||!c.paragraphs.length)return "";
+  const full=c.paragraphs[0], wl=word.toLowerCase();
+  const re=new RegExp(`\\{\\{${word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\|([^{}]+)\\}\\}`,"i");
+  const m=full.match(re);
+  if(!m)return "";
+  const pos=m.index;
+  // Find surrounding sentence boundaries
+  let start=0, end=full.length;
+  for(let i=pos-1;i>=0;i--){if("。！？；\n".includes(full[i])){start=i+1;break}}
+  for(let i=pos+m[0].length;i<full.length;i++){if("。！？；\n".includes(full[i])){end=i+1;break}}
+  let sent=full.slice(start,end).trim();
+  // Replace target marker with placeholder, strip other markers cleanly
+  const tok="__TGT_WORD__";
+  sent=sent.replace(re,tok).replace(/\{\{([^|{}]+)\|([^{}]+)\}\}/g,(f,w,zh)=>zh);
+  const esc=escH(sent).replace(tok,`<b>${escH(word)}</b>（${escH(m[1])}）`);
+  return esc;
+}
 
 function spToast(msg){const t=$("sp_toast");t.textContent=msg;t.style.display="block";clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.display="none",2000)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function resizeSphere(){DPR=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cvs.width=W*DPR;cvs.height=H*DPR;cvs.style.width=W+"px";cvs.style.height=H+"px";ctx.setTransform(DPR,0,0,DPR,0,0)}
+
 function buildSphere(){
-  const src=$("sp_src").value;let pool=[];
-  if(src==="ch")pool=getChapterWords(curB,curC);
-  else if(src==="book")pool=shuffle(getBookWords(curB)).slice(0,70);
-  else if(src==="unfam"){pool=DATA.words.filter(r=>UNFAM.has(r[1].toLowerCase()));if(!pool.length){spToast("还没有标记不熟的单词，已切换为当前单元");pool=getChapterWords(curB,curC)}}
-  else pool=shuffle(DATA.words).slice(0,80);
+  const src=$("sp_src").value;let pool=[], isStory=false, label="";
+  if(src.startsWith("s:")){
+    const parts=src.split(":");
+    activeSpBi=+parts[1];activeSpCi=+parts[2];
+    pool=getChapterWords(activeSpBi,activeSpCi);
+    isStory=true;
+    const c=BOOKS[activeSpBi].chapters[activeSpCi];
+    label=`第${c.num}章 ${getStoryTitle(activeSpBi,activeSpCi)}（全部 ${pool.length} 词）`;
+  }else if(src==="unfam"){
+    activeSpBi=null;activeSpCi=null;
+    pool=DATA.words.filter(r=>UNFAM.has(r[1].toLowerCase()));
+    if(!pool.length){
+      spToast("还没有标记不熟的单词，已切换为当前章节故事");
+      activeSpBi=curB;activeSpCi=curC;
+      $("sp_src").value=`s:${curB}:${curC}`;
+      pool=getChapterWords(curB,curC);isStory=true;
+      const c=BOOKS[curB].chapters[curC];
+      label=`第${c.num}章 ${getStoryTitle(curB,curC)}（全部 ${pool.length} 词）`;
+    }else{
+      label=`全部不熟单词（${pool.length} 词）`;
+    }
+  }else{
+    activeSpBi=null;activeSpCi=null;
+    pool=shuffle(DATA.words).slice(0,80);
+    label=`全部词库随机 ${pool.length} 词`;
+  }
   if(!pool.length)pool=DATA.words.slice(0,50);
-  const center=pool[0], rest=shuffle(pool.slice(1)).slice(0,75), N=rest.length, ga=Math.PI*(3-Math.sqrt(5));
+  // Keep 100% of a story's words on the sphere (no truncation!)
+  const center=pool[0], rest=isStory?shuffle(pool.slice(1)):shuffle(pool.slice(1)).slice(0,79);
+  const N=rest.length, ga=Math.PI*(3-Math.sqrt(5));
   items=[{it:center,x:0,y:0,z:0,isCenter:true,c:"#ef4444"}];
   rest.forEach((r,i)=>{const y=1-(i/Math.max(1,N-1))*2,rad=Math.sqrt(Math.max(0,1-y*y)),th=ga*i;items.push({it:r,x:Math.cos(th)*rad,y,z:Math.sin(th)*rad,isCenter:false,c:COLORS[i%COLORS.length]})});
+  $("sp_hint").textContent=`正在回忆：${label} · 拖动旋转 · 点击单词听发音 & 回顾故事语境`;
+  const flat=flatChapters(), pos=activeSpBi!==null?flat.findIndex(x=>x.bi===activeSpBi&&x.ci===activeSpCi):-1;
+  $("sp_prev").disabled=pos<=0;$("sp_next").disabled=pos<0||pos>=flat.length-1;
   hideSpPop();
 }
+
+function openSphereFor(bi,ci){
+  $("sphereListOv").classList.remove("on");
+  $("sp_src").value=`s:${bi}:${ci}`;
+  spOv.classList.add("on");
+  resizeSphere();
+  buildSphere();
+  cancelAnimationFrame(raf);
+  drawSphere();
+}
+
+function renderSphereList(){
+  const q=($("slQ").value||"").trim().toLowerCase(), bf=$("slBook").value;
+  let cards=[];
+  BOOKS.forEach((b,bi)=>{
+    if(bf!=="all"&&+bf!==bi)return;
+    b.chapters.forEach((c,ci)=>{
+      const ws=getChapterWords(bi,ci);
+      const st=c.storyTitle||c.shortTitle;
+      if(q){
+        const hay=`${c.num} ${st} ${b.shortTitle} ${ws.map(r=>r[1]).join(" ")}`.toLowerCase();
+        if(!hay.includes(q))return;
+      }
+      const ufCnt=ws.filter(r=>UNFAM.has(r[1].toLowerCase())).length;
+      const isAct=bi===curB&&ci===curC;
+      cards.push(
+        `<div class="sl-card${isAct?" active":""}">`+
+        `<div class="sl-hd"><span class="sl-book">第 ${b.book} 册</span><span>第 ${c.num} / 25 章</span></div>`+
+        `<div class="sl-title">《${escH(st)}》</div>`+
+        `<div class="sl-meta"><span>共 <b>${ws.length}</b> 词</span>`+(ufCnt?`<span class="sl-uf">不熟 ${ufCnt} 词</span>`:`<span>全部熟记或未标记</span>`)+`</div>`+
+        `<div class="sl-acts">`+
+        `<button type="button" class="sl-open" data-spopen="${bi}:${ci}">🌐 打开词云球</button>`+
+        `<button type="button" data-read="${bi}:${ci}">📖 读故事</button>`+
+        `</div></div>`
+      );
+    });
+  });
+  $("slGrid").innerHTML=cards.join("")||`<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:32px">没有匹配的故事</div>`;
+  $("slGrid").querySelectorAll("[data-spopen]").forEach(btn=>btn.onclick=()=>{
+    const [bi,ci]=btn.dataset.spopen.split(":").map(Number);
+    openSphereFor(bi,ci);
+  });
+  $("slGrid").querySelectorAll("[data-read]").forEach(btn=>btn.onclick=()=>{
+    const [bi,ci]=btn.dataset.read.split(":").map(Number);
+    curB=bi;curC=ci;safeSet("gsl_curB",curB);safeSet("gsl_curC",curC);
+    $("sphereListOv").classList.remove("on");
+    spOv.classList.remove("on");cancelAnimationFrame(raf);hideSpPop();hideStoryPop();
+    renderAll();window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+
 function drawSphere(){
   if(!spOv.classList.contains("on"))return;
   if(!dragging&&!paused){rotY+=vy;rotX+=vx;vx*=0.985}
   ctx.clearRect(0,0,W,H);
-  const R=Math.min(W,H)*0.36,cx=W/2,cy=H/2+10,cosX=Math.cos(rotX),sinX=Math.sin(rotX),cosY=Math.cos(rotY),sinY=Math.sin(rotY),dark=spOv.classList.contains("dark");
+  const R=Math.min(W,H)*0.37,cx=W/2,cy=H/2+10,cosX=Math.cos(rotX),sinX=Math.sin(rotX),cosY=Math.cos(rotY),sinY=Math.sin(rotY),dark=spOv.classList.contains("dark");
   ctx.beginPath();ctx.arc(cx,cy,R*1.06,0,Math.PI*2);ctx.strokeStyle=dark?"rgba(148,163,184,.12)":"rgba(5,150,105,.12)";ctx.lineWidth=1.5;ctx.stroke();
   projected=items.map(o=>{
     if(o.isCenter)return{...o,px:cx,py:cy,pz:R*0.2,scale:1.15,alpha:1};
     const x1=o.x*cosY-o.z*sinY,z1=o.x*sinY+o.z*cosY,y2=o.y*cosX-z1*sinX,z2=o.y*sinX+z1*cosX,depth=(z2+1)/2;
-    return{...o,px:cx+x1*R,py:cy+y2*R,pz:z2,scale:0.6+depth*0.65,alpha:0.25+depth*0.75};
+    return{...o,px:cx+x1*R,py:cy+y2*R,pz:z2,scale:0.58+depth*0.64,alpha:0.25+depth*0.75};
   }).sort((a,b)=>a.pz-b.pz);
   ctx.textAlign="center";ctx.textBaseline="middle";
   projected.forEach(p=>{
     const lbl=p.it[1];
-    const fs=p.isCenter?Math.max(17,Math.min(26,R*0.095)):Math.max(11,15*p.scale);
+    const fs=p.isCenter?Math.max(17,Math.min(26,R*0.095)):Math.max(11,14.5*p.scale);
     ctx.font=`${p.isCenter?"700":"600"} ${fs.toFixed(1)}px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif`;
     ctx.globalAlpha=p.alpha;
     if(p.isCenter){
@@ -471,8 +632,13 @@ function showSpPop(hit,x,y){
   p.querySelector(".sp-w").textContent=r[1];
   p.querySelector(".sp-ph").textContent=r[7]?`[${r[7]}]`:"";
   p.querySelector(".sp-m").innerHTML=`${escH(r[5]||r[2]||"")} <span class="u-badge">${r[3]>0?"COCA #"+r[3]:"GSL #"+r[8]}</span>`;
-  const enBox=p.querySelector(".sp-en"), zhTxt=r[4]||"", enTxt=typeof r[6]==="number"&&DATA.sents[r[6]]?DATA.sents[r[6]]:"";
-  if(zhTxt||enTxt){
+  const enBox=p.querySelector(".sp-en");
+  const stCtx=(activeSpBi!==null&&activeSpCi!==null)?extractStoryCtx(activeSpBi,activeSpCi,r[1]):"";
+  const zhTxt=r[4]||"", enTxt=typeof r[6]==="number"&&DATA.sents[r[6]]?DATA.sents[r[6]]:"";
+  if(stCtx){
+    enBox.style.display="block";
+    enBox.innerHTML=`📖 <b>${escH(getStoryTitle(activeSpBi,activeSpCi))}</b>：`+stCtx;
+  }else if(zhTxt||enTxt){
     const zhH=zhTxt?"🥪 "+escH(zhTxt).replace(/_/g,`<b>${escH(r[1])}</b>`):"";
     const enH=enTxt?`<div class="sp-en-sub">${markEnWord(enTxt,r[1])}</div>`:"";
     enBox.style.display="block";enBox.innerHTML=zhH+enH;
@@ -488,16 +654,25 @@ function hideSpPop(){$("sp_pop").style.display="none";paused=false}
 cvs.onpointerdown=e=>{dragging=true;moved=false;lx=sx=e.clientX;ly=sy=e.clientY;cvs.setPointerCapture(e.pointerId)};
 cvs.onpointermove=e=>{if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;if(Math.hypot(e.clientX-sx,e.clientY-sy)>5)moved=true;rotY+=dx*0.007;rotX+=dy*0.007;vy=dx*0.0005;vx=dy*0.0005;lx=e.clientX;ly=e.clientY};
 cvs.onpointerup=e=>{dragging=false;if(!moved){const h=hitSphere(e.clientX,e.clientY);if(h)showSpPop(h,e.clientX,e.clientY);else hideSpPop()}};
-$("btnSphere").onclick=()=>{spOv.classList.add("on");resizeSphere();buildSphere();cancelAnimationFrame(raf);drawSphere()};
+
+$("btnSphere").onclick=()=>openSphereFor(curB,curC);
+$("btnSphereList").onclick=()=>{renderSphereList();$("sphereListOv").classList.add("on")};
+$("slClose").onclick=()=>$("sphereListOv").classList.remove("on");
+$("sphereListOv").onclick=e=>{if(e.target===$("sphereListOv"))$("sphereListOv").classList.remove("on")};
+$("slQ").oninput=renderSphereList;$("slBook").onchange=renderSphereList;
+$("sp_listBtn").onclick=()=>{renderSphereList();$("sphereListOv").classList.add("on")};
+$("sp_prev").onclick=()=>{const flat=flatChapters(),pos=flat.findIndex(x=>x.bi===activeSpBi&&x.ci===activeSpCi);if(pos>0)openSphereFor(flat[pos-1].bi,flat[pos-1].ci)};
+$("sp_next").onclick=()=>{const flat=flatChapters(),pos=flat.findIndex(x=>x.bi===activeSpBi&&x.ci===activeSpCi);if(pos>=0&&pos<flat.length-1)openSphereFor(flat[pos+1].bi,flat[pos+1].ci)};
 $("sp_close").onclick=()=>{spOv.classList.remove("on");cancelAnimationFrame(raf);hideSpPop()};
 $("sp_src").onchange=buildSphere;$("sp_shuffle").onclick=buildSphere;
 $("sp_pause").onclick=()=>{paused=!paused;$("sp_pause").textContent=paused?"▶ 继续":"⏸ 暂停"};
 $("sp_theme").onclick=()=>{spOv.classList.toggle("dark");$("sp_theme").textContent=spOv.classList.contains("dark")?"☀ 浅色":"🌙 深色"};
 $("sp_popClose").onclick=hideSpPop;$("sp_popSpeak").onclick=()=>{if(popItem)speak(popItem.it[1])};
-$("sp_popUnfam").onclick=()=>{if(!popItem)return;const added=toggleUnfam(popItem.it[1]);updSpPopUnfam(popItem.it[1]);spToast(added?`已将「${popItem.it[1]}」加入不熟词`:`已移出不熟词`);renderAll()};
+$("sp_popUnfam").onclick=()=>{if(!popItem)return;const added=toggleUnfam(popItem.it[1]);updSpPopUnfam(popItem.it[1]);spToast(added?`已将「${popItem.it[1]}」加入不熟词`:`已移出不熟词`);renderAll();if($("sphereListOv").classList.contains("on"))renderSphereList()};
 $("sp_popCenter").onclick=()=>{if(!popItem)return;const oldC=items.find(x=>x.isCenter),tgtO=items.find(x=>x.it===popItem.it);if(oldC&&tgtO){[oldC.x,oldC.y,oldC.z,tgtO.x,tgtO.y,tgtO.z]=[tgtO.x,tgtO.y,tgtO.z,oldC.x,oldC.y,oldC.z];oldC.isCenter=false;tgtO.isCenter=true}hideSpPop()};
 window.addEventListener("resize",()=>{if(spOv.classList.contains("on"))resizeSphere()});
 
+populateSpSrc();
 updateTblBtn();
 renderAll();
 </script>
