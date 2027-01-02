@@ -209,6 +209,12 @@ body.sphere-open{overflow:hidden}
 <script src="coca9000_data.js?v=20261230b"></script>
 <script src="zhongkao_data.js"></script>
 <script src="gaokao_data.js"></script>
+<script src="gsl_data.js?v=20270101b"></script>
+<script src="ielts_basic_data.js"></script>
+<script src="ielts_speaking_data.js"></script>
+<script src="chunks_data.js"></script>
+<script src="opal_data.js"></script>
+<script src="wordpower_data.js"></script>
 <script>
 // [COCA排名(内容词), 单词, 中文, 学习句(_ 处为该词), 回忆句(新语境)]
 const D=[
@@ -2395,7 +2401,7 @@ function openSphere(autoSync){
 function openWithRows(rows,label){
  if(!rows||!rows.length){alert("当前列表没有可用单词");return;}
  openSphere(false);
- const c=rows[0], rest=rows.slice(1,81);
+ const c=rows[0], rest=rows.slice(1,160);
  $("sp_setName").value=label||"筛选词表";
  $("sp_center").value=`${c[1]} | ${c[2]}`;
  $("sp_words").value=rest.map(d=>`${d[1]} | ${d[2]}`).join("\n");
@@ -2481,4 +2487,4 @@ $("sp_btnLib").onclick=()=>{
 
 window.__wordSphere={open:openSphere,openWithRows,close:closeSphere,items:()=>items,center:()=>center};
 })();
-</script></body></html>
+</script><script src="sandwich_story_hub.js?v=20270102a"></script></body></html>
